@@ -94,6 +94,13 @@ def package(meta,original,display,labels,heat,detail,names,extra_names,raw_heat=
     return gzip.compress(struct.pack('<I',len(header))+header+b''.join(binary),compresslevel=4,mtime=0)
 
 
+def display_mask(occupancy):
+    # A boundary contact with zero overlap can leave approximately 1e-15 in
+    # an interval reduction after an axis flip. Exclude sub-roundoff support
+    # from the rendering percentile. Never modify inputs, gradients or coverage.
+    return occupancy>np.finfo(np.float32).eps
+
+
 def scores(case,structures,ensemble):
     """Directly differentiate and verify the same score used for the call."""
     import torch
@@ -109,7 +116,7 @@ def scores(case,structures,ensemble):
     info=dict(version='WHV-P1',arm=ensemble.arm,target='AD' if expl.called_ad else 'CN',
               p=expl.probability,threshold=expl.threshold,layer=list(expl.layer),
               step=float(case.projector.grid[0,0]),error=expl.error,identity=ensemble.fingerprint[:12])
-    mask=case.features[1]>0
+    mask=display_mask(case.features[1])
     # The displayed overlay excludes background. Report the share of positive
     # map mass on model cells without any segmented brain tissue, before clipping.
     full=expl.target()

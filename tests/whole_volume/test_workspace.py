@@ -66,6 +66,20 @@ class WorkspaceTest(TestCase):
         self.assertEqual(arrays['heat'][0,63,0],255)
         self.assertEqual(arrays['heat'][0,0,0],0)
 
+    def test_axis_roundoff_display_only(self):
+        from cortex.geometry import Projector,axis_matrix
+        source=np.ones((160,20,19),dtype='f')
+        matrix=np.diag([1.,-1.,-1.,1.])
+        target=axis_matrix([-16.,-19.,-18.],3.25)
+        ref=Projector(source.shape,np.eye(4),target).push(source)
+        matrix[:3,3]=[0.,19.,18.]
+        rev=Projector(source.shape,matrix,target).push(source[:,::-1,::-1])
+        self.assertTrue(np.array_equal(scene.display_mask(ref),scene.display_mask(rev)))
+        data=np.array([0.,7e-15,.00001,1.],dtype='f')
+        original=data.copy()
+        self.assertEqual(scene.display_mask(data).tolist(),[False,False,True,True])
+        self.assertTrue(np.array_equal(original,data))
+
     def test_gradient_failure_hides_prediction(self):
         model=self.model()
         model.explain=mock.Mock(side_effect=ValueError('mismatch'))

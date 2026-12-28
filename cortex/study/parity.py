@@ -116,7 +116,15 @@ def audit(resources,source,tensors,run,out):
         diff=abs(observed['p']-expected.probability)
         require(diff<=1e-6 and observed['threshold']==net.threshold
                 and (observed['target']=='AD')==expected.called_ad,'Score or call changed')
-        support=expected.display(reference[1]>0)
+        actual_explanation=net.explain(actual.features if arm=='E' else actual.features[:1])
+        signed_error=float(np.max(abs(actual_explanation.signed-expected.signed)))
+        require(signed_error<=1e-6,'Signed attribution changed')
+        # Independently apply the display-only sub-roundoff occupancy rule.
+        # Keep the same one-byte limit for the rendered overlay.
+        mask=reference[1]>np.finfo(np.float32).eps
+        require(np.array_equal(mask,actual.features[1]>np.finfo(np.float32).eps),
+                'The rendering support differs by orientation')
+        support=expected.display(mask)
         heat=arrays['heat']
         if support is None:
             require(not info['heat'] and not heat.any(),'Unexplained positive map')
@@ -130,6 +138,7 @@ def audit(resources,source,tensors,run,out):
         records.append(dict(input_max_error=err,score_max_error=diff,
                             coverage=info['coverage'],map_byte_error=error,
                             orientation=True,segmentation=True,parity=observed['error'],
+                            signed_max_error=signed_error,readout_error=(observed.get('readout') or {}).get('error'),
                             structures=len(info['regions']),parcels=len(info['parcels'])))
         print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
         del arrays,data,raw,native

@@ -82,3 +82,23 @@ python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/d
 The [two-site aging study](../docs/whole-volume/aging.md) tests distribution changes. The acquisition command pins release 1.0.13. Use a protected machine with sufficient disk space for the original data and working arrays. The manuscript and diagnostic evaluation require separate review. No technical sample can become a negative class merely because another cohort has few controls.
 
 The readout analysis is post hoc. It separates the locked E ensemble's two additive branches in logit space. The signed tissue terms are relative to training-fold measurements. The model's calibrated score is a sigmoid of their sum with the spatial branch and calibration intercept. Withholding one readout is an intervention on the trained model. It cannot estimate the performance of independently retrained systems. The viewer suppresses a numerical breakdown if its reconstructed score or threshold decision does not match. Background is hidden in the display, so the viewer also measures positive map mass on cells with zero segmented tissue before masking. This quantity differs from the 0.1 occupancy convention in the stress study.
+
+## Reproduce the feasibility pilot
+
+The [Apple silicon package list](requirements-macos-py312.txt) records the complete environment used for the local reproduction. Use CPython 3.12.16 and a fresh isolated environment. Install the pinned wheels, run the synthetic tests and verify the segmentation checksum before accessing data. Keep an untouched original run. Inspect each difference, including a different weight archive when raw arrays are equivalent. Never promote the rerun on the basis of these comparisons.
+
+The first comparison replays inference from the original lock. The second starts from the original authorized acquisition files, with a fresh development cache, training output and lock. Set `REPLICA` to a new protected directory outside the checkout. Use the same hardware, seeds, package versions and frozen source. The Apple GPU uses the PyTorch MPS backend. On different hardware numerical differences can occur.
+
+```sh
+python -m cortex.study.evaluate "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/replay"
+python -m cortex.study.reproduce "$PRIVATE" "$PRIVATE/replay" "$PRIVATE/audit" --replay
+python -m cortex.study.prepare "$SOURCE" "$REPLICA/development"
+python -m cortex.study.cache "$REPLICA/development" "$REPLICA/tensors"
+python -m cortex.study.fit "$REPLICA/tensors" "$REPLICA/run" --arms DE --device cpu
+python -m cortex.study.fit "$REPLICA/tensors" "$REPLICA/run" --arms ABCN --device mps
+python -m cortex.study.freeze "$REPLICA/tensors" "$REPLICA/run"
+python -m cortex.study.evaluate "$REPLICA/tensors" "$REPLICA/run" "$REPLICA/report"
+python -m cortex.study.reproduce "$PRIVATE" "$REPLICA" "$PRIVATE/audit"
+```
+
+A successful command records the comparison, including any discrepancies. Check the receipt before claiming agreement. The comparison includes the source roster, input arrays, all 90 fits, out-of-fold scores, calibrations, classification calls, six controls, paired estimates and 66 sets of signed and component attributions. Fit times and the resulting lock hashes are allowed to differ. This is an engineering reproducibility check on the same participants. It adds no independent clinical evidence.
