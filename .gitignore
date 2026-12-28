@@ -7,3 +7,10 @@ __pycache__/
 data/external/
 **/round3_private/
 research/dementia_round3/private/
+
+# Cortex is distributed separately from scans and private inference assets.
+/cortex/atlas/
+/cortex/fine/
+/cortex/weights/
+/cortex/demo/
+/cortex/private/
