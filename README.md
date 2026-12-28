@@ -1,5 +1,13 @@
 # Dementia research repository
 
+## Whole-volume research branch
+
+[Protocol and comparison](docs/whole-volume/protocol.md) · [Cohort criteria](docs/whole-volume/data-eligibility.md) · [Prior failures](docs/whole-volume/previous-cohorts.md) · [Progress](docs/whole-volume/progress.md)
+
+**Important historical result.** The frozen nine-slice Round 2 ensemble called all 19 binary Harvard cases AD, including all 10 controls. It called all 15 OpenNeuro binary cases CN. Both balanced accuracies were 50%. The retained tables below represent a subset of the evidence. The whole-volume pilot is development research only. Clinical utility and external robustness remain unproven.
+
+## Historical snapshot
+
 [Current results and tables](results/current/README.md) · [Regenerated figures](results/current/FIGURES.md) · [Mendeley audit](datasets/mendeley_xx9zzz6t54_v1/README.md) · [OASIS access status](datasets/OASIS_STATUS.md)
 
 The current scope contains legacy four-class image research, retained Besga/OpenNeuro clinical comparisons, trained checkpoints, methods, raw training histories, attribution controls and future-study software. Earlier broader snapshots remain in Git history. The active repository has no fresh external clinical validation and does not establish clinical superiority or readiness.
@@ -26,4 +34,4 @@ Install Python dependencies from `requirements.txt`. Use Git LFS (`git lfs insta
 
 The existing augmented JPEG data lack verified patient/upstream-family independence. The original100 exercise is reused internal data. Grad-CAM is exploratory. MCI and four-class image labels must not be silently converted into clinical AD/CN diagnoses. Tests are software checks, not clinical evidence.
 
-`REPOSITORY_MANIFEST.json` records current file hashes. Legacy package indexes describe historical layouts and are not a current inventory.
+`REPOSITORY_MANIFEST.json` records file hashes for the historical snapshot. Legacy package indexes describe historical layouts and are not a current inventory.
