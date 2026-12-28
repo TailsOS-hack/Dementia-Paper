@@ -110,3 +110,15 @@ export function drawSlices(){
  $('locDot').style.background=color(id);
  text('coords',s.mode==='flat'?'':p.slice().reverse().map(v=>Math.round(v)+1).join(' · '));
 }
+
+export function sourceFrame(){return plane(3).z}
+export function seekSource(index){
+ if(!state.scene||state.scene.mode==='flat')return;
+ change(tiles[3],index);
+ if(state.cut){
+  const axis=Number($('axis').value);
+  const depth=$('depth');
+  depth.value=Math.round(state.point[axis]*100/(state.scene.dims[axis]-1));
+  ramp(depth);
+ }
+}

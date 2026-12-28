@@ -2,6 +2,7 @@ import {zipSync} from "fflate";
 import {$,all,state,percent,el,text,ramp,color,unpack,address,labelAt,move,cutInfo,clamp} from "./data.js";
 import {initSlices,clearSlices,drawSlices} from "./slices.js";
 import {initVolume,mount3D,dispose3D,syncVolume,redraw3D} from "./volume.js";
+import {installProfile,syncProfile} from './profile.js';
 const main=document.querySelector('main'),session=document.querySelector('meta[name=cortex-session]').content;
 const icons={
  info:'M12 11v6m0-10v.2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
@@ -44,7 +45,7 @@ function refresh(){
  if(tick)return;
  tick=requestAnimationFrame(()=>{
   tick=null;if(!state.scene)return;
-  drawSlices();syncVolume();updateFocus();
+  drawSlices();syncVolume();updateFocus();syncProfile();
  });
 }
 function chooseRegion(id,center=true){
@@ -162,6 +163,7 @@ function describe(){
    };b.append(jump)
   }
  }
+ installProfile($('explain'),(a||s.illustration)?.profile);
  if(a?.readout)readout(a);
  if(template&&!s.illustration){
   const b=section($('explain'),'Explore the scan');b.append(el('p','','Click the 3D brain or a slice to link the crosshairs. Select a region to reveal the structures beneath the surface.'));

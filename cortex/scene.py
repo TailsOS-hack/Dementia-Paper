@@ -126,6 +126,16 @@ def scores(case,structures,ensemble):
     if ensemble.arm=='E' and isinstance(ensemble,Ensemble):
         from cortex.readout import explain_readout
         info['readout']=explain_readout(ensemble,x,expl.probability)
+    if isinstance(ensemble,Ensemble):
+        from cortex.sensitivity import source_profile
+        try:
+            profile=source_profile(ensemble,case,structures.original_labels,expl.probability)
+            if profile['active']:
+                info['profile']=profile
+        except (ValueError,RuntimeError,FloatingPointError):
+            # A failed or flat intensity trace does not invalidate a verified
+            # prediction. It cannot be replaced with interpolated heat values.
+            pass
     support=expl.display(mask)
     if support is None:
         return info,None,None
@@ -196,7 +206,7 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
                 info,heat,heat_raw=scores(case,structures,ensemble)
                 if is_template:
                     # Non-patient example. Never expose a threshold, probability or diagnosis.
-                    meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error','outside') if k in info}
+                    meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error','outside','profile') if k in info}
                 else:
                     meta['analysis']=info
                 meta['heat']=heat is not None

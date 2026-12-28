@@ -19,7 +19,7 @@ import platform
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
     '__init__.py','anatomy.py','geometry.py','inference.py','networks.py',
-    'scan.py','readout.py','dicom_io.py','parcels.py','scene.py','server.py','worker.py',
+    'scan.py','readout.py','sensitivity.py','dicom_io.py','parcels.py','scene.py','server.py','worker.py',
     'study/__init__.py','study/prepare.py','web/index.html','web/app.css','web/app.js',
     'atlas/LICENSE-SynthSeg.txt','atlas/README.md','atlas/synthseg-2.0.onnx',
     'fine/LICENSE-SynthSeg.txt','fine/README.md','fine/synthseg2pc_only.onnx',

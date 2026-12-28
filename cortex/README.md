@@ -102,3 +102,19 @@ python -m cortex.study.reproduce "$PRIVATE" "$REPLICA" "$PRIVATE/audit"
 ```
 
 A successful command records the comparison, including any discrepancies. Check the receipt before claiming agreement. The comparison includes the source roster, input arrays, all 90 fits, out-of-fold scores, calibrations, classification calls, six controls, paired estimates and 66 sets of signed and component attributions. Fit times and the resulting lock hashes are allowed to differ. This is an engineering reproducibility check on the same participants. It adds no independent clinical evidence.
+
+## Reading every frame and assessing new cohorts
+
+The optional [source-plane sensitivity](../docs/whole-volume/source-planes.md) graph is linked to the Original view. It uses the transpose of the actual volume reduction and a direct derivative of the frozen ensemble score. It holds segmentation and normalization fixed. The graph measures sensitivity to small intensity changes. It cannot identify a disease location or quantify the importance of the tissue branch. The separate Grad-CAM layer is a signed ensemble map with positive clipping for display. Clear removes both panels.
+
+Run the additional [MiND MCI analysis](../docs/whole-volume/mind.md) and [motion acquisition](../docs/whole-volume/motion.md) only in protected local storage. The former requires the completed development, historical MCI, ON-Harmony and two-site aging inventories and their original inputs. The overlap command checks authorized sources against the full selected Michigan subset. It compares exact file and canonical image content. It cannot guarantee that two datasets do not contain different scans of the same participant. These commands never qualify data for the independent clinical study.
+
+```sh
+python -m cortex.study.source_planes "$PRIVATE" "$PRIVATE/native-sensitivity"
+python -m cortex.study.mind_fetch "$PRIVATE/mind"
+python -m cortex.study.overlap "$PRIVATE" "$SOURCE" "$PRIVATE/overlap"
+python -m cortex.study.mind "$PRIVATE" "$PRIVATE/mind-scores"
+python -m cortex.study.motion_fetch "$PRIVATE/motion"
+```
+
+The public acquisition commands use original CC0 release metadata, versioned annex pointers and released checksums. Review the source terms, privacy posture and institutional requirements before use. If a release or checksum changes, stop and reconcile the source. Retain failures, missing sessions and small cells in the protected audit, and apply a separate disclosure review before sharing aggregates.

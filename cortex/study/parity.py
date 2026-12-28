@@ -19,6 +19,7 @@ from cortex.dicom_io import read_scan
 from cortex.geometry import prepare,reslice
 from cortex.inference import Ensemble
 from cortex.scene import decode
+from cortex.sensitivity import source_profile
 from cortex.study.cache import private,write_json
 from cortex.study.fit import manifest,load_array
 from cortex.study.freeze import verify_lock
@@ -113,6 +114,17 @@ def audit(resources,source,tensors,run,out):
         require(np.allclose(orient,info['transform'],atol=1e-6) and
                 np.allclose(orient@info['inverse'],np.eye(4),atol=1e-6),'Source coordinate error')
         observed=info['analysis']
+        profile=observed.get('profile')
+        verified_trace=source_profile(net,actual,native,expected.probability)
+        require(profile is not None and profile['pixels']==verified_trace['pixels'] and
+                profile['active']==verified_trace['active'] and
+                np.allclose(profile['shares'],verified_trace['shares'],rtol=1e-6,atol=1e-10),
+                'Source sensitivity differs in the packaged viewer')
+        canonical=prepare(v,labels)
+        baseline=source_profile(net,canonical,labels,expected.probability)
+        frame_error=float(np.max(abs(np.asarray(profile['shares'])-baseline['shares'])))
+        require(profile['pixels']==baseline['pixels'] and frame_error<=1e-6,
+                'Source profile orientation mismatch')
         diff=abs(observed['p']-expected.probability)
         require(diff<=1e-6 and observed['threshold']==net.threshold
                 and (observed['target']=='AD')==expected.called_ad,'Score or call changed')
@@ -137,7 +149,7 @@ def audit(resources,source,tensors,run,out):
             require(info['heat'] and error<=1,'Map or orientation changed')
         records.append(dict(input_max_error=err,score_max_error=diff,
                             coverage=info['coverage'],map_byte_error=error,
-                            orientation=True,segmentation=True,parity=observed['error'],
+                            orientation=True,frame_error=frame_error,segmentation=True,parity=observed['error'],
                             signed_max_error=signed_error,readout_error=(observed.get('readout') or {}).get('error'),
                             structures=len(info['regions']),parcels=len(info['parcels'])))
         print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
