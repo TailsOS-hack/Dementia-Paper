@@ -12,13 +12,14 @@ import plistlib
 import shutil
 import struct
 import subprocess
+import tempfile
 import sys
 import platform
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
     '__init__.py','anatomy.py','geometry.py','inference.py','networks.py',
-    'scan.py','dicom_io.py','parcels.py','scene.py','server.py','worker.py',
+    'scan.py','readout.py','dicom_io.py','parcels.py','scene.py','server.py','worker.py',
     'study/__init__.py','study/prepare.py','web/index.html','web/app.css','web/app.js',
     'atlas/LICENSE-SynthSeg.txt','atlas/README.md','atlas/synthseg-2.0.onnx',
     'fine/LICENSE-SynthSeg.txt','fine/README.md','fine/synthseg2pc_only.onnx',
@@ -77,7 +78,10 @@ def runtime(base):
                             'tests','test','direct_url.json','*.ipynb'),copy_function=copy)
         else:
             copy(pkg,dst)
-    test='import sys, pathlib;import torch, pydicom, skimage.measure, nibabel, onnxruntime, fast_simplification, flask, waitress;'
+    # Numpy imports this support module from its test tree at runtime.
+    support=packages/'numpy/_core/tests/_natype.py'
+    copy(Path(sys.prefix)/support,base/support)
+    test='import sys, pathlib;import torch, numpy.testing, pydicom, nibabel, onnxruntime, fast_simplification, flask, waitress;from skimage.measure import marching_cubes;'
     test+='assert pathlib.Path(sys.prefix).resolve()==pathlib.Path(sys.executable).resolve().parents[1]'
     subprocess.run([base/'bin/python3.12','-I','-B','-c',test],check=True)
 
@@ -136,8 +140,23 @@ def application(target,tools,node,refresh=False):
     if any(p.is_symlink() for p in bundle.rglob('*')):
         raise ValueError('Unexpected link in application')
     subprocess.run(['plutil','-lint',bundle/'Info.plist'],check=True)
-    subprocess.run(['codesign','--force','--sign','-',target],check=True)
-    subprocess.run(['codesign','--verify','--strict',target],check=True)
+    subprocess.run([res/'runtime/bin/python3.12','-I','-B',res/'cortex/worker.py'],
+                   input=b'',capture_output=True,check=True,timeout=120)
+    sign(target)
+
+
+def sign(target):
+    # Finder-managed folders can add custom metadata while codesign is running.
+    # Seal a fresh private staging copy, then transfer only our signed executable
+    # and the resource envelope. Never touch security attributes on the host.
+    with tempfile.TemporaryDirectory(prefix='cortex-build-') as folder:
+        stage=Path(folder)/'Cortex.app'
+        shutil.copytree(target,stage,copy_function=copy,ignore=shutil.ignore_patterns('_CodeSignature'))
+        subprocess.run(['codesign','--force','--sign','-',stage],check=True)
+        subprocess.run(['codesign','--verify','--strict',stage],check=True)
+        for f in ('Contents/MacOS/Cortex','Contents/_CodeSignature/CodeResources'):
+            copy(stage/f,target/f)
+    subprocess.run(['codesign','--verify',target],check=True)
 
 
 if __name__=='__main__':

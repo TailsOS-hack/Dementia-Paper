@@ -57,3 +57,28 @@ python -B cortex/server.py --browser
 The optional Apple silicon builder requires a relocatable Python 3.12 environment, Swift, macOS 14 or later and the private build inputs listed in the [builder](macos/build.py). Supply local destinations outside the checkout. It signs a local development build. It does not notarize or publish anything. With an authorized locked model, omit the anatomy-only flag when producing the public reference for the local build. Its illustrative heatmap is labeled separately and the template has no individual classification.
 
 See [secondary studies](../docs/whole-volume/secondary-analyses.md) for the MCI, stress and attribution analyses. Keep each protected data source, derived array and participant-level result outside Git. Never distribute the application or its assets without a fresh rights and disclosure review.
+
+## Post-lock analyses and local installation
+
+Use an isolated private folder for every output. In addition to the primary workflow above, verify the original calibration calculations using an explicit sum-product implementation. Run the technical repeat and aging studies only when the complete, reviewed releases are available. The optional builder and parity audit are for the authorized local machine. Do not copy an application bundle to another computer without reviewing rights and security.
+
+```sh
+python -m cortex.study.numeric_audit "$PRIVATE/tensors" "$PRIVATE/run"
+python -m cortex.study.shuffled "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/permutation"
+python -m cortex.study.stress "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/report" "$PRIVATE/permutation" "$PRIVATE/stress"
+python -m cortex.study.mechanism "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/report" "$PRIVATE/mechanism"
+python -m cortex.study.mci prepare "$PRIVATE/tensors" "$PRIVATE/mci" "$SOURCE"
+python -m cortex.study.mci score "$PRIVATE/tensors" "$PRIVATE/mci" "$PRIVATE/run"
+python -m cortex.study.harmony_evaluate "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/harmony" "$PRIVATE/harmony-tensors" "$PRIVATE/repeats"
+python -m cortex.study.aging_fetch "$PRIVATE/aging"
+python -m cortex.study.aging "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/mci" "$PRIVATE/harmony" "$PRIVATE/aging" "$PRIVATE/aging-scores"
+python -m cortex.study.power "$PRIVATE/simulations"
+python -m cortex.study.install "$PRIVATE/tensors" "$PRIVATE/run"
+python -m cortex.reference
+python cortex/macos/build.py "$BUILD/Cortex.app" "$BUILD/scratch"
+python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/development" "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/app"
+```
+
+The [two-site aging study](../docs/whole-volume/aging.md) tests distribution changes. The acquisition command pins release 1.0.13. Use a protected machine with sufficient disk space for the original data and working arrays. The manuscript and diagnostic evaluation require separate review. No technical sample can become a negative class merely because another cohort has few controls.
+
+The readout analysis is post hoc. It separates the locked E ensemble's two additive branches in logit space. The signed tissue terms are relative to training-fold measurements. The model's calibrated score is a sigmoid of their sum with the spatial branch and calibration intercept. Withholding one readout is an intervention on the trained model. It cannot estimate the performance of independently retrained systems. The viewer suppresses a numerical breakdown if its reconstructed score or threshold decision does not match. Background is hidden in the display, so the viewer also measures positive map mass on cells with zero segmented tissue before masking. This quantity differs from the 0.1 occupancy convention in the stress study.

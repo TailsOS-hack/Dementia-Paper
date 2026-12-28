@@ -84,6 +84,22 @@ function showAtlas(open){
 }
 function fact(node,k,v){const r=el('div','fact');r.append(el('span','',k),el('b','',v));node.append(r)}
 function section(node,title){const b=el('div','section');b.append(el('h3','',title));node.append(b);return b}
+function readout(a){
+ const r=a.readout;if(!r)return;
+ const b=section($('explain'),'How the score adds up');
+ const signed=x=>(x>0?'+':'')+x.toFixed(3);
+ b.append(el('p','','The same model combines tissue measurements and a 3D image network. Positive values raise the AD score. Negative values lower it.'));
+ fact(b,'Calibration offset',signed(r.offset));
+ fact(b,'3D network',signed(r.spatial));
+ fact(b,'Tissue measurements',signed(r.regional));
+ const more=el('details','breakdown');
+ more.append(el('summary','','Eight tissue terms'));
+ for(const t of [...r.terms].sort((x,y)=>Math.abs(y.value)-Math.abs(x.value)))fact(more,t.name,signed(t.value));
+ more.append(el('p','','Each measurement uses a tissue fraction relative to the training group. Terms describe this model only.'));
+ b.append(more);
+ fact(b,'Total log-odds',signed(r.total));
+ b.append(el('p','','The model converts this total to the displayed AD score. Values are rounded and have no clinical reference range.'));
+}
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
  const title=flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
@@ -96,7 +112,7 @@ function describe(){
   const scale=el('div','scale'),bar=el('div'),cut=el('i');bar.style.width=percent(a.p);cut.style.left=percent(a.threshold);scale.append(bar,cut);intro.append(scale);
   fact(intro,'Decision threshold',percent(a.threshold));
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
-  intro.append(el('p','','The label is based on the AD score relative to the threshold. This pilot has no independent clinical validation.'));
+  intro.append(el('p','','The model made 2 errors in 11 development scans. The score cannot estimate a person’s risk or diagnose dementia.'));
  }else{
   intro.append(el('span','badge'+(template?' teal':''),template?'Public template':old?'Sparse archive':flat?'Preview only':'No prediction'));
   intro.append(el('h1','',template?'Reference anatomy':old?'Nine-slice example':flat?'One image received':'Inspection only'));
@@ -115,6 +131,7 @@ function describe(){
  if(raw.source_spacing_mm)fact(f,'Spacing',raw.source_spacing_mm.map(x=>+x.toFixed(2)).join(' × ')+' mm');
  if(!flat)fact(f,'Display',s.dims.slice().reverse().join(' × ')+' · RAS');
  if(counts){
+  fact(f,'Coverage check',counts.covered===counts.brain?'Passed':'Incomplete');
   fact(f,'Brain frames used',counts.covered+' / '+counts.brain);
   fact(f,'Background only',String(counts.background));
   fact(f,'Estimated intracranial volume',s.metrics.ml+' mL');
@@ -131,8 +148,9 @@ function describe(){
    fact(b,'Feature grid',a.layer.join(' × '));
    fact(b,'Score replay',a.error<=1e-6?'Matched':'Failed');
    fact(b,'Weight version',a.identity);
+   if(Number.isFinite(a.outside))fact(b,'Support outside mask',percent(a.outside));
   }else fact(b,'Sampled planes','9 of '+s.dims[0]);
-  b.append(el('p','',s.heat?'Warm colors show positive support for the selected class, scaled within this scan. The map cannot locate disease.':'This scan has no usable positive attribution.'));
+  b.append(el('p','',s.heat?'Warm colors show positive support within estimated anatomy. The display hides background and scales each scan separately. This exploratory map cannot locate disease.':'This scan has no usable positive attribution.'));
   const focus=a||s.illustration;
   if(s.heat&&focus?.peak){
    const jump=el('button','wide',s.illustration?'Explore 3D heatmap':'Go to strongest support');
@@ -140,10 +158,11 @@ function describe(){
     move(focus.peak);state.heat=true;$('heatToggle').checked=true;
     state.cut=true;$('cut').checked=true;$('axis').value='2';
     $('depth').value=Math.round(focus.peak[2]*100/(s.dims[2]-1));ramp($('depth'));
-    switchMode('mri');refresh();if(innerWidth<1001)panel('volume')
+    switchMode('mri');refresh();if(innerWidth<=1010)panel('volume')
    };b.append(jump)
   }
  }
+ if(a?.readout)readout(a);
  if(template&&!s.illustration){
   const b=section($('explain'),'Explore the scan');b.append(el('p','','Click the 3D brain or a slice to link the crosshairs. Select a region to reveal the structures beneath the surface.'));
  }
@@ -173,6 +192,7 @@ function display(data){
  document.querySelector('.heatrow').classList.toggle('off',!s.heat);
  text('heatCaption',s.mode==='legacy'?'Sparse archive · 9 planes only':s.illustration?'Template demo · '+s.illustration.target+' support · no diagnosis':s.heat?'Positive support · '+s.analysis.target+' class · exploratory':s.mode==='template'?'Heatmap available on supported research scans.':'No heatmap for this input.');
  $('head').disabled=!s.anatomy;if(!s.anatomy)$('head').checked=true;
+ for(const b of all('[data-tab=volume]'))b.disabled=s.mode==='flat';
  $('examples').setAttribute('aria-expanded','false');
  panel(s.mode==='flat'?'slices':'volume');switchMode(s.regions.length?'surface':'mri');
  describe();atlas();showAtlas(false);mount3D();refresh();
@@ -181,7 +201,7 @@ function display(data){
 function discard(){
  dispose3D();clearSlices();state.scene=null;state.selected=null;
  for(const id of ['summary','facts','explain','notices','regions','where','coords','selection','measure','caseInfo','pickTag'])$(id).replaceChildren();
- main.classList.remove('big','flat');for(const p of all('.pane'))p.classList.remove('bigPane');
+ main.classList.remove('big','flat');for(const b of all('[data-tab=volume]'))b.disabled=false;for(const p of all('.pane'))p.classList.remove('bigPane');
  $('clear').disabled=true;$('focusCard').hidden=true;
  $('empty').hidden=false;text('caseTitle','No scan loaded');
 }

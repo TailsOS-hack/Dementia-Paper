@@ -1,0 +1,145 @@
+"""Private regression test for a packaged Cortex build, using training inputs only.
+
+No subject identifier, source header or clinical date is placed in the generated
+DICOM. The voxel data are protected even without headers. Do not export them.
+"""
+from __future__ import annotations
+import argparse
+from pathlib import Path
+from io import BytesIO
+import zipfile
+import subprocess
+import json
+import numpy as np
+import torch
+from pydicom.dataset import Dataset, FileMetaDataset
+from pydicom.uid import ExplicitVRLittleEndian, MRImageStorage, generate_uid
+
+from cortex.dicom_io import read_scan
+from cortex.geometry import prepare,reslice
+from cortex.inference import Ensemble
+from cortex.scene import decode
+from cortex.study.cache import private,write_json
+from cortex.study.fit import manifest,load_array
+from cortex.study.freeze import verify_lock
+from cortex.study.prepare import as_byte,digest,require
+
+
+def encode(volume):
+    """Lossless, integer 1 mm fixture with reversed in-plane axes and shuffled files."""
+    raw=volume[:,::-1,::-1].astype('<u2')
+    require(np.array_equal(raw,volume[:,::-1,::-1]),'Requires exact integer samples')
+    d=Dataset()
+    d.file_meta=FileMetaDataset()
+    d.file_meta.TransferSyntaxUID=ExplicitVRLittleEndian
+    d.SOPClassUID=MRImageStorage
+    d.SeriesInstanceUID,d.StudyInstanceUID,d.FrameOfReferenceUID=[generate_uid() for _ in range(3)]
+    d.Modality,d.BodyPartExamined,d.MRAcquisitionType='MR','HEAD','3D'
+    d.SamplesPerPixel,d.Rows,d.Columns=1,*raw.shape[1:]
+    d.BitsAllocated=d.BitsStored=16
+    d.HighBit,d.PixelRepresentation=15,0
+    d.PhotometricInterpretation='MONOCHROME2'
+    d.PixelSpacing,d.SliceThickness,d.SpacingBetweenSlices=[1.,1.],1.,1.
+    d.ImageOrientationPatient=[1,0,0,0,1,0]
+    d.AcquisitionContrast='T1'
+    d.BurnedInAnnotation='NO'
+    out=BytesIO()
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_STORED) as archive:
+        for j,i in enumerate(np.random.default_rng(995).permutation(len(raw))):
+            d.SOPInstanceUID=generate_uid()
+            d.InstanceNumber=j+1
+            d.ImagePositionPatient=[0.,0.,float(i)]
+            d.PixelData=raw[i].tobytes()
+            entry=BytesIO()
+            d.save_as(entry,enforce_file_format=True)
+            archive.writestr(f'image-{j}.dcm',entry.getvalue())
+    return out.getvalue()
+
+
+def worker(resources,payload):
+    p=subprocess.run([resources/'runtime/bin/python3.12','-I','-B',resources/'cortex/worker.py'],
+                     input=payload,cwd=resources,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=900)
+    require(p.returncode==0,'Packaged worker failed')
+    stream=BytesIO(p.stdout)
+    while True:
+        header=json.loads(stream.readline(32768))
+        require('error' not in header and 'choices' not in header,'Unexpected import error')
+        if 'bytes' in header:
+            scene=stream.read()
+            require(len(scene)==header['bytes'],'Truncated scene')
+            return decode(scene)
+
+
+def audit(resources,source,tensors,run,out):
+    private(out)
+    resources=resources.resolve()
+    lock=verify_lock(tensors,run)
+    arm=lock['candidate']
+    net=Ensemble.load(run/'frozen'/f'{arm}.pt',lock['arms'][arm]['sha256'])
+    require(digest(resources/'cortex/weights/candidate.pt')==net.fingerprint,'Wrong packaged candidate')
+    torch.set_num_threads(4)
+    seen=set()
+    records=[]
+    for i,row in enumerate(manifest(tensors)):
+        if row['split']!='train' or row['coverage']['acquired'] in seen:
+            continue
+        seen.add(row['coverage']['acquired'])
+        path=source/f'case_{i:03}.npz'
+        with load_array(tensors,i,row) as ar:
+            require(str(ar['source'])==digest(path),'Development cache changed')
+            reference=ar['x']
+            grid=ar['grid']
+        with np.load(path,allow_pickle=False) as f:
+            v,labels=f['volume'],f['labels']
+        data=encode(v)
+        raw,affine,meta=read_scan(data)
+        require(np.array_equal(raw,v[:,::-1,::-1]),'Lossy DICOM reassembly')
+        expected=net.explain(reference if arm=='E' else reference[:1])
+        print('Checking a training-only image through the packaged DICOM worker',flush=True)
+        info,arrays=worker(resources,data)
+        require(info['analysis'] and info['analysis']['identity']==net.fingerprint[:12] and
+                info['mode']=='scan','No matched research prediction')
+        require(np.array_equal(arrays['display'],as_byte(v)) and
+                np.array_equal(arrays['original'],as_byte(v)[:,::-1,::-1]),'Display changed')
+        require(np.array_equal(arrays['labels'],labels),'Segmentation differs')
+        native=arrays['labels'][:,::-1,::-1]
+        actual=prepare(raw,native,affine)
+        err=float(np.max(abs(actual.features-reference)))
+        require(err<1e-6,'Classifier input discrepancy')
+        require(info['coverage']['covered']==row['coverage']['brain'] and
+                info['coverage']['acquired']==len(v),'Plane coverage changed')
+        orient=np.diag([1.,-1.,-1.,1.])
+        orient[:3,3]=[0,v.shape[1]-1,v.shape[2]-1]
+        require(np.allclose(orient,info['transform'],atol=1e-6) and
+                np.allclose(orient@info['inverse'],np.eye(4),atol=1e-6),'Source coordinate error')
+        observed=info['analysis']
+        diff=abs(observed['p']-expected.probability)
+        require(diff<=1e-6 and observed['threshold']==net.threshold
+                and (observed['target']=='AD')==expected.called_ad,'Score or call changed')
+        support=expected.display(reference[1]>0)
+        heat=arrays['heat']
+        if support is None:
+            require(not info['heat'] and not heat.any(),'Unexplained positive map')
+            error=None
+        else:
+            mapped=reslice(support,grid,np.eye(4),v.shape)
+            mapped[labels==0]=0
+            target=np.rint(np.clip(mapped,0,1)*255).astype('u1')
+            error=int(np.max(abs(heat.astype(int)-target)))
+            require(info['heat'] and error<=1,'Map or orientation changed')
+        records.append(dict(input_max_error=err,score_max_error=diff,
+                            coverage=info['coverage'],map_byte_error=error,
+                            orientation=True,segmentation=True,parity=observed['error'],
+                            structures=len(info['regions']),parcels=len(info['parcels'])))
+        print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
+        del arrays,data,raw,native
+    require(seen=={160,176} and len(records)==2,'Wrong audit inputs')
+    write_json(out/'parity.json',dict(arm=arm,lock=digest(run/'lock.json'),records=records))
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    for k in ('resources','source','tensors','run','out'):
+        cli.add_argument(k,type=Path)
+    a=cli.parse_args()
+    audit(a.resources,a.source,a.tensors,a.run,a.out)

@@ -110,6 +110,15 @@ def scores(case,structures,ensemble):
               p=expl.probability,threshold=expl.threshold,layer=list(expl.layer),
               step=float(case.projector.grid[0,0]),error=expl.error,identity=ensemble.fingerprint[:12])
     mask=case.features[1]>0
+    # The displayed overlay excludes background. Report the share of positive
+    # map mass on model cells without any segmented brain tissue, before clipping.
+    full=expl.target()
+    mass=float(full.sum(dtype='d'))
+    if mass>1e-12:
+        info['outside']=float(full[~mask].sum(dtype='d')/mass)
+    if ensemble.arm=='E' and isinstance(ensemble,Ensemble):
+        from cortex.readout import explain_readout
+        info['readout']=explain_readout(ensemble,x,expl.probability)
     support=expl.display(mask)
     if support is None:
         return info,None,None
@@ -180,7 +189,7 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
                 info,heat,heat_raw=scores(case,structures,ensemble)
                 if is_template:
                     # Non-patient example. Never expose a threshold, probability or diagnosis.
-                    meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error') if k in info}
+                    meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error','outside') if k in info}
                 else:
                     meta['analysis']=info
                 meta['heat']=heat is not None
