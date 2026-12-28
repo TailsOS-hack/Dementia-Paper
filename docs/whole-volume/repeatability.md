@@ -24,3 +24,5 @@ Obtain the public release only after reviewing its current terms. Use a protecte
 python -m cortex.study.harmony_fetch "$PRIVATE/harmony"
 python -m cortex.study.harmony_prepare "$PRIVATE/harmony" "$PRIVATE/harmony-tensors"
 ```
+
+For registration, initialize at the image center and estimate a six-parameter rigid transform on the common physical grid using intensity correlation and linear interpolation. Resample the signed gradients only after the transform is fixed. Require mask Dice of at least 0.85 against the reference to include a map. Reject flat or insufficiently positive maps. Keep all usable scores in score analyses even if alignment fails. Compute the median over pairs for each person, followed by the mean of these summaries. Use the first acceptable reference within each comparison group. Retain acquisition and registration failures separately. The scanner-level tables describe coverage, signal spread and score variation only.

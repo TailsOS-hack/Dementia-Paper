@@ -1,0 +1,225 @@
+"""Build a versioned scene in memory. No DICOM headers or filenames are serialized."""
+from __future__ import annotations
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import numpy as np
+from scipy import ndimage as ndi
+from scipy.sparse import coo_matrix
+from skimage.measure import marching_cubes
+import fast_simplification
+
+from cortex.dicom_io import read_scan
+from cortex.geometry import check, display_grid, prepare, reslice
+from cortex.study.prepare import as_byte
+from cortex.scan import isolate
+
+ROOT = Path(__file__).resolve().parent
+TEMPLATE = '9e8f3e010718989baa51cc2dc601858c1dbf56007659f896d82044753fe0da3f'
+
+
+def mesh(mask,offset):
+    # Extract a closed surface. Restrict processing to the label's local box.
+    padded=np.pad(mask.astype(np.float32),2)
+    level=ndi.gaussian_filter(padded,.52)
+    iso=min(.49,float(level.max())*.68)
+    v,f,_,_=marching_cubes(level,iso,allow_degenerate=False)
+    v=np.ascontiguousarray(v+np.array(offset,dtype='f')-2)
+    f=np.ascontiguousarray(f,dtype=np.int32)
+    if len(f)>1800:
+        goal=max(1500,min(48500,int(len(f)*.41)))
+        v,f=fast_simplification.simplify(v,f,target_count=goal)
+    # A few alternating Laplacian passes soften the voxel stair steps.
+    n=len(v)
+    i,j=f[:,[0,1,2]].ravel(),f[:,[1,2,0]].ravel()
+    adj=coo_matrix((np.ones(len(i),dtype='f'),(i,j)),shape=(n,n)).tocsr()
+    adj=adj+adj.T
+    degree=np.maximum(1,np.asarray(adj.sum(axis=1)))
+    for amount in [.54,-.40,.53,-.37,.48,-.31]:
+        v+=amount*((adj@v)/degree-v)
+    # Outward winding for x=R, y=S, z=P in Three.js.
+    v=v[:,[2,0,1]].copy()
+    v[:,2]*=-1
+    a,b,c=v[f[:,0]],v[f[:,1]],v[f[:,2]]
+    if (np.cross(b-a,c-a)*a).sum()<0:f=f[:,[2,1,0]]
+    return v,f
+
+
+def regions(labels, names, heat, chunks, extra=False, step=1.):
+    records=[]
+    brain=(labels!=0)&(labels!=24)
+    occ=ndi.gaussian_filter(brain.astype('f'),1.6/step)
+    mass=np.bincount(labels.ravel(),weights=heat.ravel(),minlength=256)
+    total=float(mass.sum())
+    for k,box in enumerate(ndi.find_objects(labels),1):
+        if box is None or k not in names or extra!=(k>=101):
+            continue
+        local=labels[box]==k
+        offset=np.array([s.start for s in box])
+        lm=ndi.center_of_mass(local)
+        pts=np.argwhere(local)
+        center=pts[np.argmin(np.square(pts-lm).sum(1))]+offset
+        row=dict(id=k,name=names[k],center=center.tolist(),ml=round(len(pts)*step**3/1000,2),
+                 contribution=float(mass[k]/total) if total>0 else None,n=0,nf=0)
+        if len(pts)>=15:
+            try:
+                v,f=mesh(local,offset)
+                vox=np.stack([v[:,1], -v[:,2], v[:,0]])
+                ao=ndi.map_coordinates(occ,vox,order=1,mode='nearest')
+                packed=np.empty((len(v),4),dtype='<i2')
+                packed[:,:3]=np.rint(v*64)
+                packed[:,3]=np.uint8(np.clip(1.13-.86*ao,.30,1.)*255)
+                chunks.extend([packed.tobytes(),np.asarray(f,dtype='<u4').tobytes()])
+                row.update(n=len(v),nf=len(f))
+            except (ValueError,ArithmeticError,RuntimeError):
+                pass
+        records.append(row)
+    return records
+
+
+def package(meta,original,display,labels,heat,detail,names,extra_names,raw_heat=None):
+    """All spatial fields share a canonical grid except the source frames."""
+    check(display.shape==labels.shape==heat.shape==detail.shape,'Inconsistent scene geometry.')
+    check(np.isfinite(heat).all(),'Invalid attribution.')
+    arrays=[original,display,labels,heat,detail]
+    check(all(a.dtype==np.uint8 for a in arrays),'Expected byte layers.')
+    binary=[a.tobytes() for a in arrays]
+    heat_raw=heat if raw_heat is None else raw_heat
+    meta.update(format=2,original=list(original.shape),dims=list(display.shape))
+    meta['regions']=regions(labels,names,heat_raw,binary,step=meta.get('step',1.)) if labels.any() else []
+    meta['parcels']=regions(detail,extra_names,heat_raw,binary,extra=True) if extra_names else []
+    header=json.dumps(meta,allow_nan=False,separators=(',',':'),ensure_ascii=False).encode()
+    return gzip.compress(struct.pack('<I',len(header))+header+b''.join(binary),compresslevel=4,mtime=0)
+
+
+def scores(case,structures,ensemble):
+    """Directly differentiate and verify the same score used for the call."""
+    import torch
+    torch.set_num_threads(4)
+    from cortex.inference import Ensemble
+    if ensemble is None:
+        card=json.loads((ROOT/'weights'/'release.json').read_text())
+        ensemble=Ensemble.load(ROOT/'weights'/'candidate.pt',card['sha256'])
+        check(card['arm']==ensemble.arm and card['version']=='WHV-P1','Model version mismatch.')
+    check(ensemble.arm in ('D','E'),'A full-volume research model is required.')
+    x=case.features if ensemble.arm=='E' else case.features[:1]
+    expl=ensemble.explain(x)
+    info=dict(version='WHV-P1',arm=ensemble.arm,target='AD' if expl.called_ad else 'CN',
+              p=expl.probability,threshold=expl.threshold,layer=list(expl.layer),
+              step=float(case.projector.grid[0,0]),error=expl.error,identity=ensemble.fingerprint[:12])
+    mask=case.features[1]>0
+    support=expl.display(mask)
+    if support is None:
+        return info,None,None
+    # A single score-conditioned field in physical scan space. Statistics use
+    # positive raw support before percentile clipping for the display.
+    raw=structures.to_display(expl.target(),case)
+    view=structures.to_display(support,case)
+    raw[structures.labels==0]=0
+    view[structures.labels==0]=0
+    if not np.isfinite(view).all() or np.max(view)<1e-7 or raw.max()<=0:
+        return info,None,None
+    info['peak']=[int(i) for i in np.unravel_index(raw.argmax(),raw.shape)]
+    return info,np.rint(np.clip(view,0,1)*255).astype('u1'),raw
+
+
+def basic_meta(source,transform,mode):
+    return dict(source=source,mode=mode,step=1.,transform=transform.tolist(),
+                inverse=np.linalg.inv(transform).tolist(),warnings=[],analysis=None,coverage=None,
+                heat=False,anatomy=False)
+
+
+def simple(raw,matrix,source,warning):
+    """Preserve inspection when only a single frame or an unsupported volume is present."""
+    original=as_byte(raw)
+    if matrix is None:
+        display,transform,mode=original,np.eye(4),'flat'
+    else:
+        aligned,new=display_grid(raw,matrix)
+        display,transform,mode=as_byte(aligned),np.linalg.solve(new,matrix),'view'
+    meta=basic_meta(source,transform,mode)
+    meta['warnings'].append(warning)
+    z=np.zeros_like(display)
+    return package(meta,original,display,z,z,z,{},{})
+
+
+def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,template_cache=True,illustrate=False):
+    notify('Checking files and spatial order',5)
+    raw,matrix,source=read_scan(payload,series)
+    if matrix is None:
+        return simple(raw,None,source,'Single image preview. Add the complete 3D T1 series to run an analysis.')
+    is_template=(raw.shape==(189,233,197) and hashlib.sha256(raw.tobytes()).hexdigest()==TEMPLATE
+                 and np.allclose(matrix,np.diag([1.,-1.,-1.,1.]),atol=1e-5))
+    if is_template and template_cache and (ROOT/'demo'/'reference.gz').is_file():
+        notify('Matched the public MNI152 template',92)
+        return (ROOT/'demo'/'reference.gz').read_bytes()
+    if source.get('explicit_2d') or min(raw.shape)<64:
+        return simple(raw,matrix,source,'This acquisition does not meet the whole-volume requirements. Select a 3D T1 series.')
+    notify('Estimating brain structures',19)
+    try:
+        structures=isolate(raw,matrix)
+    except (RuntimeError,ValueError,ImportError,OSError):
+        return simple(raw,matrix,source,'Anatomy could not be verified. Check scan coverage, contrast and the local segmentation model.')
+    mode='template' if is_template else 'scan'
+    meta=basic_meta(source,structures.original_to_display(),mode)
+    meta['anatomy']=True
+    labels,names=structures.labels,structures.names
+    heat,heat_raw=None,None
+    notify('Verifying full slice coverage',53)
+    if is_template:
+        meta['warnings'].append('Public MNI152 population average. No individual classification is available.')
+    if not is_template or illustrate:
+        try:
+            case=prepare(raw,structures.original_labels,matrix)
+            meta['coverage']=case.coverage
+            meta['metrics']={'ml':case.metrics['ml']}
+            notify('Scoring the complete volume and checking the heatmap',63)
+            try:
+                info,heat,heat_raw=scores(case,structures,ensemble)
+                if is_template:
+                    # Non-patient example. Never expose a threshold, probability or diagnosis.
+                    meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error') if k in info}
+                else:
+                    meta['analysis']=info
+                meta['heat']=heat is not None
+                if heat is None:
+                    meta['warnings'].append('No usable positive map for this decision. The overlay is hidden.')
+            except (OSError,RuntimeError,ImportError,KeyError,ValueError,TypeError):
+                meta['warnings'].append('Prediction unavailable. Check local weights, model integrity and explanation parity.')
+            del case
+        except ValueError as err:
+            # prepare() emits fixed technical reasons only, never DICOM strings.
+            meta['warnings'].append(str(err))
+    display=structures.display
+    if heat is None:
+        heat=np.zeros_like(display)
+    extra,extra_names=np.zeros_like(labels),{}
+    if detail:
+        notify('Identifying cortical regions',73)
+        try:
+            from cortex.parcels import parcellate
+            extra,extra_names,_=parcellate(display,labels,1.)
+        except Exception:
+            meta['warnings'].append('Fine cortical labels unavailable. The primary anatomy is still shown.')
+    notify('Building anatomical surfaces and linked views',89)
+    return package(meta,as_byte(raw),display,labels,heat,extra,names,extra_names,heat_raw)
+
+
+def decode(payload):
+    """Local verification helper for scene version 2."""
+    raw=gzip.decompress(payload)
+    size=struct.unpack_from('<I',raw)[0]
+    meta=json.loads(raw[4:4+size])
+    pos=4+size
+    arrays={}
+    for name in ('original','display','labels','heat','detail'):
+        dims=meta['original' if name=='original' else 'dims']
+        count=int(np.prod(dims))
+        arrays[name]=np.frombuffer(raw,'u1',count,pos).reshape(dims)
+        pos+=count
+    for r in [*meta['regions'],*meta['parcels']]:
+        pos+=8*r['n']+12*r['nf']
+    check(pos==len(raw),'Scene length mismatch.')
+    return meta,arrays

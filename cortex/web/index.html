@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cortex-session" content="__LOCAL_NONCE__">
+<meta name="color-scheme" content="dark"><title>Cortex · MRI workspace</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/app.css"><script type="module" src="/app.js"></script>
+</head><body>
+<header class="top">
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 32c-4 4-11 1-11-4-5-2-5-10-1-13-1-6 4-9 7-9 2-5 7-3 7 1v26c-1 4-6 4-7 1M22 33c3 3 10 1 10-5 6-3 6-10 2-13 1-5-3-9-7-9-2-5-6-3-7 1M6 15c4-2 8 0 8 5M34 15c-3-1-7 0-7 4m-15 6c4-1 8 1 8 5m8-4c-4 0-8-2-8-6M13 6c2 1 2 3 2 4m12-4c-2 2-2 3-2 4"/></g></svg>Cortex</div>
+ <span class="divider"></span><span class="subbrand">MRI workspace</span>
+ <span class="research">Research only</span><span class="grow"></span>
+ <span class="local"><i></i> On this Mac</span>
+ <button id="about" class="icon" title="About Cortex" aria-label="About Cortex" data-icon="info"></button>
+ <button id="clear" class="quiet" data-icon="trash">Clear</button>
+ <button id="open" class="primary" data-icon="upload">Open DICOM</button>
+</header>
+<div class="strip">
+ <div id="caseName"><i class="dot"></i><strong id="caseTitle">Loading reference</strong><span id="caseInfo"></span></div>
+ <span class="grow"></span>
+ <div class="examples"><button id="examples" data-icon="book" aria-expanded="false">Examples <span>⌄</span></button>
+ <div class="dropdown" hidden id="exampleMenu"><button id="reference">MNI152 · all 189 frames</button><button id="legacy">Archive · nine-slice overlay</button><a href="/demo/template.zip" download="Cortex-MNI152-DICOM.zip">Save example DICOM ZIP</a></div></div>
+</div>
+<nav class="mobile" aria-label="Workspace panels">
+ <button data-tab="volume" class="on">3D scan</button><button data-tab="slices">Slices</button><button data-tab="inspector">Analysis</button>
+</nav>
+<main data-panel="volume">
+ <section class="pane" id="volume">
+  <div class="paneTitle"><h2>3D scan</h2><span class="grow"></span><div class="seg small" id="modes"><button id="surface" class="on">Anatomy</button><button id="mri">MRI volume</button></div>
+  <button class="icon" data-icon="expand" data-expand="volume" aria-label="Expand 3D scan" title="Expand"></button></div>
+  <div id="stage">
+   <canvas id="gl" aria-label="Rotatable three-dimensional brain"></canvas><div id="noGl" hidden></div>
+   <div class="toolrack">
+    <button class="icon" id="spin" data-icon="play" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false"></button>
+    <button class="icon" id="zoomIn" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+    <button class="icon" id="zoomOut" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+    <button class="icon" id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button>
+   </div>
+   <div id="hint3d">Drag to rotate · Scroll to zoom</div><canvas id="compass" width="164" height="164" aria-hidden="true"></canvas>
+   <div id="pickTag" hidden></div><div id="crossDot" hidden></div>
+   <div class="focusCard" id="focusCard" hidden><button id="unselect" class="icon" data-icon="x" aria-label="Deselect region"></button><small>SELECTED REGION</small><strong id="selection"></strong>
+    <div><span id="measure"></span><button id="isolate">Isolate</button></div></div>
+  </div>
+  <div class="vcontrols">
+   <div class="row" id="vrcontrols" hidden><label for="density">Density</label><input id="density" type="range" min="5" max="95" value="52"><label class="click"><input id="head" type="checkbox">Full field</label></div>
+   <div class="row"><label class="click" title="Remove the front part of the volume"><input type="checkbox" id="cut" class="switch">Cutaway</label>
+   <select id="axis" aria-label="Cutaway direction"><option value="2">Sagittal</option><option value="1">Coronal</option><option value="0">Axial</option></select>
+   <input type="range" aria-label="Cutaway depth" min="0" max="100" value="50" id="depth">
+   <button id="invert" class="icon" data-icon="flip" title="Reverse cut" aria-label="Reverse cut"></button></div>
+   <div class="row heatrow"><label class="click"><input id="heatToggle" type="checkbox" class="switch">Heatmap</label><span class="thermal"></span>
+    <input id="opacity" aria-label="Heatmap intensity" type="range" min="0" max="100" value="72"><output id="alphaLabel">72%</output></div>
+   <p class="micro" id="heatCaption">Open a study to explore model attribution.</p>
+  </div>
+ </section>
+ <section class="pane" id="slices">
+  <div class="paneTitle"><h2>Linked slices</h2><span class="grow"></span><button id="cross" class="icon on" aria-label="Toggle crosshairs" title="Crosshairs" data-icon="cross"></button><button class="icon" data-expand="slices" aria-label="Expand slices" title="Expand" data-icon="expand"></button></div>
+  <div id="tiles"></div>
+  <div class="sliceBase"><div class="point"><span id="locDot"></span><b id="where">No point selected</b><span class="grow"></span><span id="coords"></span></div>
+   <div class="row"><label for="brightness">Brightness</label><input id="brightness" type="range" value="0" min="-100" max="100"><button class="icon" id="lightReset" title="Reset image settings" aria-label="Reset image settings" data-icon="reset"></button></div>
+   <div class="row"><label for="contrast">Contrast</label><input id="contrast" type="range" value="100" min="35" max="220"><button class="icon" id="center" title="Recenter crosshairs" aria-label="Recenter crosshairs" data-icon="center"></button></div>
+  </div>
+ </section>
+ <section class="pane" id="inspector">
+  <div class="tabs"><button class="on" id="showAnalysis">Analysis</button><button id="showAtlas">Regions <span id="regionN"></span></button></div>
+  <div id="analysis" class="scroll">
+   <div id="summary"></div>
+   <div id="facts"></div>
+   <div id="explain"></div>
+   <div id="notices"></div>
+   <button class="wide" id="browse" data-icon="layers">Explore regions</button>
+   <div class="notice">For research use only. A score describes how the model responds to a scan. It cannot diagnose dementia or estimate personal risk.</div>
+  </div>
+  <div id="atlas" hidden>
+   <div class="atlasbar"><div class="seg"><button id="major" class="on">Major structures</button><button id="fine">Cortical detail</button></div>
+    <label class="search"><span data-icon="search"></span><input type="search" autocomplete="off" id="search" placeholder="Find a brain region" aria-label="Find a brain region"></label>
+    <div class="row"><span id="regionCount"></span><span class="grow"></span><select id="sort" aria-label="Region order"><option value="name">Name</option><option value="size">Volume</option><option value="heat">Map share</option></select></div>
+   </div>
+   <div id="regions" class="scroll"></div><p class="notice">Anatomical boundaries and volumes are estimates. Selected regions link to all views.</p>
+  </div>
+ </section>
+</main>
+<div class="empty" hidden id="empty"><div class="emptyCard"><span data-icon="layers"></span><h1>Open a brain MRI</h1><p>Select a complete, de-identified 3D T1 series or start with the public anatomical reference.</p><button id="emptyOpen" class="primary" data-icon="upload">Open DICOM</button><button class="quiet" id="emptyDemo">Load reference</button></div></div>
+<div class="overlay" id="overlay" hidden>
+ <section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="dialog">
+ <div class="row"><h1 id="dialogTitle">Open DICOM</h1><span class="grow"></span><button class="icon" id="close" data-icon="x" aria-label="Close dialog"></button></div>
+ <div id="upload"><p>Select a complete <b>3D T1 brain MRI</b>. Cortex processes files on this Mac. Filenames and DICOM headers stay out of the workspace.</p>
+  <div id="drop" tabindex="0" role="button"><span data-icon="upload"></span><b>Drop a ZIP, DICOM files or a folder</b><span>Single images open in preview mode</span></div>
+  <label class="consent"><input id="consent" type="checkbox"><span>I have permission to use these de-identified research images. They contain no identifying text or recognizable faces.</span></label>
+  <div class="row"><button id="folder" class="quiet" data-icon="folder">Choose folder</button><button class="primary" id="choose" data-icon="upload">Choose files</button></div>
+  <input id="files" type="file" multiple hidden><input id="directory" type="file" webkitdirectory multiple hidden>
+  <p class="micro">Up to 512 MiB · Uncompressed or RLE lossless MR · Standard ZIP</p><p id="uploadError" class="error" role="alert"></p>
+ </div>
+ <div id="working" hidden><p id="step" aria-live="polite"></p><progress id="progress" max="100" value="0"></progress><p class="micro">Local processing can take a few minutes. You can cancel at any time.</p><div class="row"><button id="stop" class="quiet">Cancel</button><button id="replace" class="primary">Choose another scan</button></div></div>
+ <div id="selectSeries" hidden></div><div id="failed" hidden><p id="reason" class="error"></p><button class="primary" id="retry">Choose another scan</button></div>
+ <div id="info" hidden><p>Cortex is a local research viewer for structural T1 MRI. It processes one series at a time and clears the prior result before a new analysis starts.</p>
+ <p>The WHV-P1 pilot used 32 development participants for training and 11 for validation. It distinguishes two source labels, Alzheimer’s dementia and cognitively normal. It has no validated clinical use. MCI is outside its classification task.</p>
+ <p>Grad-CAM estimates where model features support the displayed class. It cannot locate disease. Changing the view never changes the score. The archived example has only nine sampled planes.</p>
+ <p>Use the mouse wheel or arrow keys over a slice. Click any view to move the crosshair. Press Escape to return from an expanded view.</p>
+ <p class="micro">Template © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. MNI152 2009a via Nilearn. Anatomy estimated with SynthSeg by Billot and colleagues. Three.js powers 3D rendering. Full credits accompany the app.</p></div>
+ </section>
+</div>
+<div id="toast" role="status" hidden></div>
+</body></html>

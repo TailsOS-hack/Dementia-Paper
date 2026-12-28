@@ -35,3 +35,25 @@ The fit command can resume a completed fold after interruption. Do not edit an i
 - Keep signed maps and separate components in private storage. The gradient target is the calibrated ensemble score. The fixed AD map and decision-class map have opposite signs for a CN prediction. Apply positive clipping only after signed combination. Two aligned 2× pools imply feature centres at 1.5 + 4i. No interpolation inserts new evidence between the nine sparse planes.
 
 Clinical readiness, localization of disease and a personal probability of Alzheimer's dementia cannot be inferred from this experiment.
+
+## Local DICOM viewer
+
+The Mac workspace and the browser interface use the same loopback server and web code. Full operation requires private local assets. No model or clinical example is in this branch. Use only authorized, already de-identified and defaced inputs on a trusted computer. This tool does not anonymize images. DICOM headers may be incomplete or incorrect. The input must be confirmed as structural T1 by a qualified user. See the [DICOM confidentiality profiles](https://dicom.nema.org/medical/dicom/current/output/chtml/part15/chapter_E.html).
+
+1. Follow the Python setup above and prepare the verified segmentation asset. Add the [cortical model](https://github.com/tractometry/tractometry-data/releases/download/Synthseg_ONNX/synthseg2pc_only.onnx) to the ignored fine folder. Retain both sets of notices. The [public ICBM 152 reference](https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/) uses the Nilearn 2009a conversion with its copyright notice. The reference script accepts a single verified public array only.
+2. Build the static client using the commands below. Run the local server on a randomly chosen port. It accepts standard DICOM Part 10 MR images in folders or ZIPs, and supported multi-frame inputs. It has no public bind option. One frame is preview only. The client selects one series and sends raw bytes to a short-lived local process. Allow sufficient memory. Use a trusted Mac and keep untrusted local processes away. The random port, same-origin checks and one-use result endpoint are not a substitute for an isolated clinical environment.
+3. The viewer can show valid anatomy when the classification is unavailable. A research build checks a private weight digest in the local release record. It requires the original model lock. A map is suppressed if positive evidence is absent. The viewer never substitutes the nine-plane example for a full-volume prediction. The older educational scene can be converted only from the matching prior release using the legacy helper.
+
+```sh
+cd cortex/web-src
+npm ci
+./node_modules/.bin/esbuild app.js --bundle --format=esm --target=safari16,chrome107 --legal-comments=inline --minify --outfile=../web/app.js
+cd ../..
+python -m cortex.make_demo cortex/atlas/MNI152_T1.nii.gz cortex/demo/template.zip
+python -m cortex.reference --anatomy-only
+python -B cortex/server.py --browser
+```
+
+The optional Apple silicon builder requires a relocatable Python 3.12 environment, Swift, macOS 14 or later and the private build inputs listed in the [builder](macos/build.py). Supply local destinations outside the checkout. It signs a local development build. It does not notarize or publish anything. With an authorized locked model, omit the anatomy-only flag when producing the public reference for the local build. Its illustrative heatmap is labeled separately and the template has no individual classification.
+
+See [secondary studies](../docs/whole-volume/secondary-analyses.md) for the MCI, stress and attribution analyses. Keep each protected data source, derived array and participant-level result outside Git. Never distribute the application or its assets without a fresh rights and disclosure review.
