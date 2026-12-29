@@ -254,7 +254,10 @@ The [pooling study](../docs/whole-volume/pooling.md) needs the P2 seal, original
 ```sh
 python -m cortex.study.pooling "$PRIVATE"
 python -m cortex.study.native_occlusion "$PRIVATE"
+python -m cortex.study.native_verification "$PRIVATE"
 ```
+
+The [additional X2 check](../docs/whole-volume/native-verification.md) requires the completed original analysis. It runs the complete processing path on unchanged originals, verifies the selected native voxels and edited image checksums, and checks paired uncertainty and intervention strength. Keep all caches and per-scan outputs private.
 
 Keep every arm, control and failure. These exploratory analyses reuse development data. Do not change calibration in the app or qualify a diagnostic model from either result.
 
