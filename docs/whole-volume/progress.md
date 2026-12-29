@@ -595,3 +595,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Started the [full image preparation comparison](coverage-replay-execution.md). Each training acquisition contributes one intact image and three paired tests of limited coverage. All versions start with MRI pixels. The segmenter has no access to the reference tissue labels.
 - The independent geometry and label comparison runs locally before the changed arrays are released. Neither a cropped image nor its zero-padded copy is sent to the disease model. The existing scan screen remains unchanged.
+
+## 29 December 2026 UTC · Repeat acquisition after a motion concern
+
+- The [D2 protocol](reacquisition.md) covers ten people in the 56–89 age range with a repeat acquisition during the same visit. D1 continues to use run 1 exclusively. We recorded D2 before retrieving run 2. The planned technical comparison concerns availability, score changes, estimated volumes and explanation stability.
+- Earlier [scanner](repeatability.md) and [motion](motion.md) checks remain separate. Motion-triggered repeat acquisitions cannot estimate reliability for everyone, and a repeat is not a reference diagnosis.
