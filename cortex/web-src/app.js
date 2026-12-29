@@ -104,7 +104,8 @@ function readout(a){
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
  const title=flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
- text('caseTitle',title);text('caseInfo',flat?raw.columns+' × '+raw.rows+' pixels':(old?'Resampled · ':'T1 MRI · ')+s.original[0]+' '+(old?'planes':'source frames')+' · '+(raw.oblique?'Oblique acquisition':'Spatially ordered'));
+ const seriesType=raw.sequence==='T1'||template?'T1 MRI':'MR series';
+ text('caseTitle',title);text('caseInfo',flat?raw.columns+' × '+raw.rows+' pixels':(old?'Resampled · ':seriesType+' · ')+s.original[0]+' '+(old?'planes':'source frames')+' · '+(raw.oblique?'Oblique acquisition':'Spatially ordered'));
  const intro=el('div','intro');
  const container=$('summary');container.replaceChildren(intro);
  if(a){
@@ -112,8 +113,11 @@ function describe(){
   const sc=el('div','score',percent(a.p));sc.append(el('strong','','AD model score'));intro.append(sc);
   const scale=el('div','scale'),bar=el('div'),cut=el('i');bar.style.width=percent(a.p);cut.style.left=percent(a.threshold);scale.append(bar,cut);intro.append(scale);
   fact(intro,'Decision threshold',percent(a.threshold));
+  if(Math.abs(a.p-a.threshold)<.001)intro.append(el('p','motionNote','Very close to the threshold. The class uses unrounded scores.'));
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
-  intro.append(el('p','','The model made 2 errors in 11 development scans. The score cannot estimate a person’s risk or diagnose dementia.'));
+  intro.append(el('p','','Two errors in 11 reused validation scans. Scores also rise with age. This result cannot diagnose dementia or estimate personal risk.'));
+  if(!raw.confirmed_3d||raw.sequence!=='T1')intro.append(el('p','motionNote','The headers do not confirm both 3D and T1. Verify the original acquisition before interpreting this output.'));
+  if(a.members?.changes)intro.append(el('p','motionNote','Unstable decision. Removing a single ensemble member can change the class.'));
   intro.append(el('p','motionNote','Check the original slices for blur, repeated edges and missing anatomy. Severe motion can pass the coverage check. Set the result aside if image quality is uncertain.'));
  }else{
   intro.append(el('span','badge'+(template?' teal':''),template?'Public template':old?'Sparse archive':flat?'Preview only':'No prediction'));
@@ -151,6 +155,10 @@ function describe(){
    fact(b,'Score replay',a.error<=1e-6?'Matched':'Failed');
    fact(b,'Weight version',a.identity);
    if(Number.isFinite(a.outside))fact(b,'Support outside mask',percent(a.outside));
+   if(Number.isFinite(a.positiveFraction)){
+    fact(b,'Positive inside mask',percent(a.positiveFraction));
+    b.append(el('p','',a.positiveFraction<.1?'Fewer than one in ten model cells inside the mask have positive support. Display scaling can make a small response look bright.':'Positive inside mask counts model grid cells with positive support, independent of display opacity.'));
+   }
   }else fact(b,'Sampled planes','9 of '+s.dims[0]);
   b.append(el('p','',s.heat?'Warm colors show positive support within estimated anatomy. The display hides background and scales each scan separately. This exploratory map cannot locate disease.':'This scan has no usable positive attribution.'));
   const focus=a||s.illustration;
@@ -165,6 +173,12 @@ function describe(){
   }
  }
  installProfile($('explain'),(a||s.illustration)?.profile);
+ if(a?.members){
+  const b=section($('explain'),'Decision stability');
+  fact(b,'Score range',percent(a.members.low)+' – '+percent(a.members.high));
+  fact(b,'Class changes',a.members.changes+' of 3');
+  b.append(el('p','','Each check leaves out a different training seed and keeps the same calibration and threshold. This range describes sensitivity to training. It is not a clinical confidence interval.'));
+ }
  if(a?.readout)readout(a);
  if(template&&!s.illustration){
   const b=section($('explain'),'Explore the scan');b.append(el('p','','Click the 3D brain or a slice to link the crosshairs. Select a region to reveal the structures beneath the surface.'));

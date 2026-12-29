@@ -54,6 +54,10 @@ python -m cortex.reference --anatomy-only
 python -B cortex/server.py --browser
 ```
 
+The viewer accepts standard uncompressed MR and RLE, with an additional decoder for constrained grayscale lossless JPEG (including selection value 1), JPEG-LS and single-tile reversible JPEG 2000. It rejects lossy markers, incompatible frame sizes, mixed echoes and unsupported coding options. Some valid DICOM files still require a fresh uncompressed export. No converter can recover information from a previous lossy encoding. The practice scan and all viewer demonstrations are educational. This is not a general PACS reader.
+
+Use a **separate application environment** with the study packages and `python -m pip install -r cortex/macos/requirements-codec.txt`. For the independent synthetic JPEG round trips, add `python -m pip install -r tests/whole_volume/requirements-codec.txt` in a test environment and repeat test discovery. Check that the optional codec tests ran. The application includes only the decoder and its required libraries. The independent encoder is for tests. Keep all assay environments fixed.
+
 The optional Apple silicon builder requires a relocatable Python 3.12 environment, Swift, macOS 14 or later and the private build inputs listed in the [builder](macos/build.py). Supply local destinations outside the checkout. It signs a local development build. It does not notarize or publish anything. With an authorized locked model, omit the anatomy-only flag when producing the public reference for the local build. Its illustrative heatmap is labeled separately and the template has no individual classification.
 
 See [secondary studies](../docs/whole-volume/secondary-analyses.md) for the MCI, stress and attribution analyses. Keep each protected data source, derived array and participant-level result outside Git. Never distribute the application or its assets without a fresh rights and disclosure review.
@@ -77,9 +81,13 @@ python -m cortex.study.install "$PRIVATE/tensors" "$PRIVATE/run"
 python -m cortex.reference
 python cortex/macos/build.py "$BUILD/Cortex.app" "$BUILD/scratch"
 python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/development" "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/app"
+# From the separate independent encoder environment, also exercise lossless import.
+python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/development" "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/app" --compressed
 ```
 
 The [two-site aging study](../docs/whole-volume/aging.md) tests distribution changes. The acquisition command pins release 1.0.13. Use a protected machine with sufficient disk space for the original data and working arrays. The manuscript and diagnostic evaluation require separate review. No technical sample can become a negative class merely because another cohort has few controls.
+
+The viewer displays the minimum and maximum scores obtained when leaving out one seed at a time with the original calibration fixed. This small perturbation is a sensitivity check. It is neither a confidence interval nor a clinical risk estimate. A warning marks a thin positive map when less than one tenth of the foreground grid has positive support. There is no established relation between this display warning and accuracy.
 
 The readout analysis is post hoc. It separates the locked E ensemble's two additive branches in logit space. The signed tissue terms are relative to training-fold measurements. The model's calibrated score is a sigmoid of their sum with the spatial branch and calibration intercept. Withholding one readout is an intervention on the trained model. It cannot estimate the performance of independently retrained systems. The viewer suppresses a numerical breakdown if its reconstructed score or threshold decision does not match. Background is hidden in the display, so the viewer also measures positive map mass on cells with zero segmented tissue before masking. This quantity differs from the 0.1 occupancy convention in the stress study.
 
@@ -178,3 +186,12 @@ python -m cortex.study.dallas_report "$PRIVATE" "$PRIVATE/dallas-scores"
 ```
 
 Keep the linked measures, scores and summary output in the private area. Small or overlapping groups can reveal information. Review aggregate results for disclosure before sharing. The first full acquisition uses only run 1 from each available wave and the specified provider tables, with no raw PET, second run or other MRI sequence. Repeat visits share a person.
+
+## Anatomical age experiment
+
+Read the [G1 specification](../docs/whole-volume/age-training.md) before preparing the reference in a separate private directory. These commands require the earlier source audits, including the Dallas inventory and its exact overlap check. Preserve the timepoint and demographic definitions from the releases.
+
+```sh
+python -m cortex.study.norm_fetch "$PRIVATE/norm" basel temple hongkong
+python -m cortex.study.norm_audit "$PRIVATE"
+```

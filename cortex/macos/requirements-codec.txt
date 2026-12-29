@@ -1,0 +1,2 @@
+# Application only. The locked imaging studies use their original environment.
+python-gdcm==3.2.6

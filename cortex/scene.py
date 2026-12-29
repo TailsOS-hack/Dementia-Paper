@@ -101,6 +101,20 @@ def display_mask(occupancy):
     return occupancy>np.finfo(np.float32).eps
 
 
+def member_sensitivity(expl,ensemble):
+    """Recompute the score with one seed omitted. Keep calibration fixed."""
+    from scipy.special import expit
+    values=np.asarray(expl.raw,'d')
+    check(values.shape==(3,) and np.isfinite(values).all(),'Unexpected ensemble members.')
+    entire=float(expit(values.mean()*ensemble.slope+ensemble.offset))
+    check(abs(entire-expl.probability)<=1e-6,'Member scores do not reproduce prediction.')
+    pairs=(values.sum()-values)/2
+    reduced=expit(pairs*ensemble.slope+ensemble.offset)
+    check(np.isfinite(reduced).all(),'Unstable score.')
+    return dict(low=float(reduced.min()),high=float(reduced.max()),
+                changes=int(np.count_nonzero((reduced>=ensemble.threshold)!=expl.called_ad)))
+
+
 def scores(case,structures,ensemble):
     """Directly differentiate and verify the same score used for the call."""
     import torch
@@ -121,12 +135,15 @@ def scores(case,structures,ensemble):
     # map mass on model cells without any segmented brain tissue, before clipping.
     full=expl.target()
     mass=float(full.sum(dtype='d'))
+    if np.any(mask):
+        info['positiveFraction']=float(np.mean(full[mask]>1e-12))
     if mass>1e-12:
         info['outside']=float(full[~mask].sum(dtype='d')/mass)
     if ensemble.arm=='E' and isinstance(ensemble,Ensemble):
         from cortex.readout import explain_readout
         info['readout']=explain_readout(ensemble,x,expl.probability)
     if isinstance(ensemble,Ensemble):
+        info['members']=member_sensitivity(expl,ensemble)
         from cortex.sensitivity import source_profile
         try:
             profile=source_profile(ensemble,case,structures.original_labels,expl.probability)

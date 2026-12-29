@@ -4,6 +4,7 @@ Run from this directory with: python -m unittest -v test_dicom
 """
 
 import contextlib
+from copy import deepcopy
 import io
 import json
 import logging
@@ -143,7 +144,7 @@ class TestImport(unittest.TestCase):
             load_volume(self.write())
 
     def multiframe(self):
-        ds = self.documents[0].copy()
+        ds = deepcopy(self.documents[0])
         ds.SOPClassUID = ds.file_meta.MediaStorageSOPClassUID = EnhancedMRImageStorage
         ds.NumberOfFrames = len(self.documents)
         ds.SharedFunctionalGroupsSequence = [
@@ -195,6 +196,30 @@ class TestImport(unittest.TestCase):
         ]
         with self.assertRaisesRegex(DicomError, "contrast"):
             load_volume(self.write([ds]))
+
+    def test_reject_identifiable_or_lossy_export(self):
+        ds = self.documents[0]
+        for field,value in (('LossyImageCompression','01'),('RecognizableVisualFeatures','YES'),
+                            ('BurnedInAnnotation','YES'),('PatientIdentityRemoved','NO')):
+            with self.subTest(field=field):
+                setattr(ds,field,value)
+                with self.assertRaises(DicomError):
+                    dicom_io.read_scan(save(ds))
+                delattr(ds,field)
+
+    def test_mr_frame_type_and_timing(self):
+        for tag,field,value in (('FrameContentSequence','TemporalPositionIndex',2),
+                               ('FrameContentSequence','StackID','OtherStack'),
+                               ('MREchoSequence','EffectiveEchoTime',4.4),
+                               ('MRImageFrameTypeSequence','ComplexImageComponent','PHASE'),
+                               ('MRImageFrameTypeSequence','AcquisitionContrast','PROTON_DENSITY'),
+                               ('MRImageFrameTypeSequence','AcquisitionContrast','STIR')):
+            with self.subTest(field=field,value=value):
+                ds=self.multiframe()
+                frame=ds.PerFrameFunctionalGroupsSequence[1]
+                setattr(frame,tag,[group(**{field:value})])
+                with self.assertRaises(DicomError):
+                    dicom_io.read_scan(save(ds))
 
     def test_reject_single_and_discontinuous(self):
         for indexes in [[0], [0, 1, 3, 4], [0, 2, 4], [0, 1, 1, 2, 3, 4]]:

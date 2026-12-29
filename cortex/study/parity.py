@@ -26,13 +26,19 @@ from cortex.study.freeze import verify_lock
 from cortex.study.prepare import as_byte,digest,require
 
 
-def encode(volume):
+def encode(volume,compressed=False):
     """Lossless, integer 1 mm fixture with reversed in-plane axes and shuffled files."""
     raw=volume[:,::-1,::-1].astype('<u2')
     require(np.array_equal(raw,volume[:,::-1,::-1]),'Requires exact integer samples')
     d=Dataset()
     d.file_meta=FileMetaDataset()
     d.file_meta.TransferSyntaxUID=ExplicitVRLittleEndian
+    if compressed:
+        import imagecodecs as ic
+        from pydicom.uid import JPEGLosslessSV1,JPEG2000Lossless
+        from pydicom.encaps import encapsulate
+        d.file_meta.TransferSyntaxUID=JPEGLosslessSV1 if len(raw)==160 else JPEG2000Lossless
+        d.LossyImageCompression='00'
     d.SOPClassUID=MRImageStorage
     d.SeriesInstanceUID,d.StudyInstanceUID,d.FrameOfReferenceUID=[generate_uid() for _ in range(3)]
     d.Modality,d.BodyPartExamined,d.MRAcquisitionType='MR','HEAD','3D'
@@ -50,7 +56,17 @@ def encode(volume):
             d.SOPInstanceUID=generate_uid()
             d.InstanceNumber=j+1
             d.ImagePositionPatient=[0.,0.,float(i)]
-            d.PixelData=raw[i].tobytes()
+            if compressed:
+                plane=np.ascontiguousarray(raw[i])
+                if len(raw)==160:
+                    bits=ic.jpeg8_encode(plane,lossless=True,predictor=1,bitspersample=16)
+                else:
+                    bits=ic.jpeg2k_encode(plane,codecformat='J2K',reversible=True,bitspersample=16,
+                                         numthreads=1)
+                d.PixelData=encapsulate([bits])
+                d['PixelData'].is_undefined_length=True
+            else:
+                d.PixelData=raw[i].tobytes()
             entry=BytesIO()
             d.save_as(entry,enforce_file_format=True)
             archive.writestr(f'image-{j}.dcm',entry.getvalue())
@@ -71,7 +87,7 @@ def worker(resources,payload):
             return decode(scene)
 
 
-def audit(resources,source,tensors,run,out):
+def audit(resources,source,tensors,run,out,compressed=False):
     private(out)
     resources=resources.resolve()
     lock=verify_lock(tensors,run)
@@ -92,7 +108,7 @@ def audit(resources,source,tensors,run,out):
             grid=ar['grid']
         with np.load(path,allow_pickle=False) as f:
             v,labels=f['volume'],f['labels']
-        data=encode(v)
+        data=encode(v,compressed)
         raw,affine,meta=read_scan(data)
         require(np.array_equal(raw,v[:,::-1,::-1]),'Lossy DICOM reassembly')
         expected=net.explain(reference if arm=='E' else reference[:1])
@@ -114,6 +130,14 @@ def audit(resources,source,tensors,run,out):
         require(np.allclose(orient,info['transform'],atol=1e-6) and
                 np.allclose(orient@info['inverse'],np.eye(4),atol=1e-6),'Source coordinate error')
         observed=info['analysis']
+        reduced=observed.get('members')
+        votes=np.array(expected.raw)
+        pairs=np.array([np.delete(votes,k).mean() for k in range(3)])
+        probs=1./(1.+np.exp(-(net.slope*pairs+net.offset)))
+        require(reduced is not None and abs(reduced['low']-probs.min())<1e-6 and
+                abs(reduced['high']-probs.max())<1e-6 and
+                reduced['changes']==int(np.sum((probs>=net.threshold)!=expected.called_ad)),
+                'Member deletion summary changed')
         profile=observed.get('profile')
         verified_trace=source_profile(net,actual,native,expected.probability)
         require(profile is not None and profile['pixels']==verified_trace['pixels'] and
@@ -147,7 +171,7 @@ def audit(resources,source,tensors,run,out):
             target=np.rint(np.clip(mapped,0,1)*255).astype('u1')
             error=int(np.max(abs(heat.astype(int)-target)))
             require(info['heat'] and error<=1,'Map or orientation changed')
-        records.append(dict(input_max_error=err,score_max_error=diff,
+        records.append(dict(input_max_error=err,score_max_error=diff,members_verified=True,
                             coverage=info['coverage'],map_byte_error=error,
                             orientation=True,frame_error=frame_error,segmentation=True,parity=observed['error'],
                             signed_max_error=signed_error,readout_error=(observed.get('readout') or {}).get('error'),
@@ -155,12 +179,14 @@ def audit(resources,source,tensors,run,out):
         print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
         del arrays,data,raw,native
     require(seen=={160,176} and len(records)==2,'Wrong audit inputs')
-    write_json(out/'parity.json',dict(arm=arm,lock=digest(run/'lock.json'),records=records))
+    report='compressed.json' if compressed else 'parity.json'
+    write_json(out/report,dict(arm=arm,lock=digest(run/'lock.json'),records=records))
 
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     for k in ('resources','source','tensors','run','out'):
         cli.add_argument(k,type=Path)
+    cli.add_argument('--compressed',action='store_true',help='Use independent lossless codecs')
     a=cli.parse_args()
-    audit(a.resources,a.source,a.tensors,a.run,a.out)
+    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed)

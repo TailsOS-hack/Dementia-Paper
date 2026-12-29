@@ -56,6 +56,19 @@ class WorkspaceTest(TestCase):
         self.assertFalse(meta['heat'])
         self.assertFalse(arrays['heat'].any())
 
+    def test_leave_one_seed_checks_fixed_calibration(self):
+        from scipy.special import expit
+        raw=[-1.,.5,1.1]
+        ensemble=SimpleNamespace(slope=.5,offset=-.1,threshold=.48)
+        result=SimpleNamespace(raw=raw,probability=float(expit(np.mean(raw)*.5-.1)),called_ad=True)
+        check=scene.member_sensitivity(result,ensemble)
+        self.assertAlmostEqual(check['low'],float(expit(-.25*.5-.1)))
+        self.assertAlmostEqual(check['high'],float(expit(.8*.5-.1)))
+        self.assertEqual(check['changes'],1)
+        result.probability=.55
+        with self.assertRaises(ValueError):
+            scene.member_sensitivity(result,ensemble)
+
     def test_class_sign_and_parity(self):
         meta,arrays=self.inspect(self.model())
         self.assertEqual(meta['analysis']['target'],'CN')

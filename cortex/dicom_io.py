@@ -1,6 +1,6 @@
 """Local reader for an anonymized, contiguous structural MR volume.
 
-Input is Part 10 DICOM with native or lossless RLE monochrome pixels. The outer ZIP
+Input is Part 10 DICOM with native or supported lossless pixels. The outer ZIP
 may use DEFLATE. Coordinates follow DICOM PS3.3 C.7.6.2 and C.7.6.16.2.
 Callers must select a T1-weighted series. Headers alone cannot prove T1
 contrast, full anatomic coverage, absence of burned-in data or clinical utility.
@@ -26,6 +26,7 @@ import nibabel as nib
 from nibabel.processing import resample_to_output
 import numpy as np
 from pydicom import dcmread
+from cortex import lossless
 from pydicom.filereader import _read_file_meta_info, read_preamble
 from pydicom.uid import (
     ExplicitVRBigEndian,
@@ -184,7 +185,8 @@ _TAGS = (
 ImageOrientationPatient PixelSpacing SpacingBetweenSlices SliceThickness PhotometricInterpretation
 SamplesPerPixel BitsAllocated BitsStored HighBit PixelRepresentation RescaleSlope RescaleIntercept
 PixelPaddingValue PixelPaddingRangeLimit ModalityLUTSequence AcquisitionContrast BurnedInAnnotation
-SharedFunctionalGroupsSequence PerFrameFunctionalGroupsSequence PixelData""".split()
+SharedFunctionalGroupsSequence PerFrameFunctionalGroupsSequence LossyImageCompression
+RecognizableVisualFeatures ComplexImageComponent ExtendedOffsetTable ExtendedOffsetTableLengths PixelData""".split()
 )
 
 
@@ -208,7 +210,7 @@ def _read(entry, opener, sizes, header):
     if meta.get("MediaStorageSOPClassUID") not in _MR:
         return None
     _check(
-        meta.get("TransferSyntaxUID") in _NATIVE | {RLELossless},
+        meta.get("TransferSyntaxUID") in _NATIVE | {RLELossless} | lossless.SUPPORTED,
         "Re-export MR images as uncompressed DICOM. ZIP compression is fine.",
     )
     buf.seek(0)
@@ -304,14 +306,18 @@ def _values(ds, k):
         _check(f is None or s is None, "Conflicting shared and per-frame geometry.")
         return f if f is not None else s if s is not None else ds
 
-    contrast = group("MRImageFrameTypeSequence").get(
-        "AcquisitionContrast", ds.get("AcquisitionContrast", "")
-    )
-    _check(
-        contrast
-        not in ("DIFFUSION", "T2", "T2_STAR", "FLUID_ATTENUATED", "PERFUSION", "FLOW_ENCODED"),
-        "Choose a structural T1 series without multiple contrasts.",
-    )
+    image_type = group("MRImageFrameTypeSequence")
+    def attribute(src, name):
+        return str(src.get(name, ds.get(name, ""))).strip().upper()
+    for src in (ds, image_type):
+        _check(attribute(src, "AcquisitionContrast") in ("", "T1", "UNKNOWN"),
+               "Choose a structural T1 series without multiple contrasts.")
+        _check(attribute(src, "ComplexImageComponent") in ("", "MAGNITUDE"),
+               "Choose the reconstructed magnitude image.")
+    echo = group("MREchoSequence").get("EffectiveEchoTime", ds.get("EchoTime"))
+    content = group("FrameContentSequence")
+    temporal = content.get("TemporalPositionIndex", ds.get("TemporalPositionIdentifier"))
+    frame_key = (str(echo), str(temporal), str(content.get("StackID", "")))
     pm = group("PixelMeasuresSequence")
     plane = group("PlanePositionSequence")
     axes = group("PlaneOrientationSequence")
@@ -347,7 +353,7 @@ def _values(ds, k):
         np.isfinite([slope, intercept]).all() and 0 < abs(slope) < 1e10 and abs(intercept) < 1e15,
         "Invalid pixel scaling.",
     )
-    return ip, orient, spacing, spacing_hint, thick, slope, intercept
+    return ip, orient, spacing, spacing_hint, thick, slope, intercept, frame_key
 
 
 def _pixels(ds, shape):
@@ -367,22 +373,33 @@ def _pixels(ds, shape):
         ds.get("AnatomicalOrientationType", "BIPED") == "BIPED",
         "Only human MR orientation is supported.",
     )
-    _check(ds.get("PatientIdentityRemoved","") != "NO",
+    _check(str(ds.get("LossyImageCompression","")).strip() in ("", "00"),
+           "Images marked as previously lossy are unsupported. Use the original lossless MRI.")
+    _check(str(ds.get("RecognizableVisualFeatures","")).strip().upper() != "YES",
+           "Recognizable features are reported. Use an approved defaced export.")
+    _check(str(ds.get("PatientIdentityRemoved","")).strip().upper() != "NO",
            "This file is marked as identifiable. Use an approved, de-identified export.")
     _check(
-        ds.get("BurnedInAnnotation", "NO") != "YES",
+        str(ds.get("BurnedInAnnotation", "NO")).strip().upper() != "YES",
         "Use anonymized images without burned-in annotations.",
     )
     _check(
         "MOSAIC" not in ds.get("ImageType", []), "Choose a structural T1 series without mosaics."
     )
     nbytes = int(np.prod(shape)) * bits // 8
+    syntax = ds.file_meta.TransferSyntaxUID
     _check(
-        "PixelData" in ds and (ds.file_meta.TransferSyntaxUID==RLELossless
+        "PixelData" in ds and (syntax in lossless.SUPPORTED or syntax==RLELossless
                                 or len(ds.PixelData) == nbytes + nbytes % 2),
         "Pixel byte count does not match the declared image dimensions.",
     )
-    raw = ds.pixel_array
+    if syntax in lossless.SUPPORTED:
+        try:
+            raw = lossless.decode(ds,shape)
+        except Exception:
+            raise DicomError("Unsupported lossless frame. Re-export as uncompressed MR DICOM.") from None
+    else:
+        raw = ds.pixel_array
     _check(raw.size == int(np.prod(shape)), "Unexpected number of decoded pixels.")
     return raw.reshape(shape)
 
@@ -441,9 +458,10 @@ def _assemble(group, key, choice, opener, sizes, native=False):
         _check(frame_uid == ds.get("FrameOfReferenceUID"), "Inconsistent spatial reference frames.")
         raw = _pixels(ds, shape)
         for k in range(shape[0]):
-            ip, ori, sp, hint, thick, m, b = _values(ds, k)
+            ip, ori, sp, hint, thick, m, b, frame_key = _values(ds, k)
             if i == 0:
-                base_ori, base_sp = ori, sp
+                base_ori, base_sp, base_key = ori, sp, frame_key
+            _check(frame_key == base_key, "Mixed echoes, time points or stacks. Choose one 3D volume.")
             _check(
                 np.allclose(ori, base_ori, rtol=0, atol=1e-4)
                 and np.allclose(sp, base_sp, rtol=1e-4, atol=1e-5),

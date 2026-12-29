@@ -1,0 +1,3 @@
+# Test-only independent encoder. Do not package it in Cortex.
+-r ../../cortex/macos/requirements-codec.txt
+imagecodecs==2026.11.11
