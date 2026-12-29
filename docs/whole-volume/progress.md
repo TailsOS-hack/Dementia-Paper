@@ -282,3 +282,10 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Documented [lossless anatomy reuse](age-replay.md) between the two age analyses before either evaluation. This applies only to identical 1 mm input arrays. The original age cohort, score, quality, projection and source checks stay in force. All 129 deliberately altered inputs require independent reconstruction.
 - Added checks on label equality, changed inputs, failure identity, missing receipts, restart and isolation from other study paths. All 537 tests and 69 subtests passed with runtime warnings treated as errors. Three SWIG import deprecations remain.
 - In a separate source archive of the reviewed L1 commit, all 42 release and center training tests passed under a reinstalled Python environment. No clinical test, extra transfer of research files or change to the application.
+
+## 29 December 2026 UTC · Independent 3D calculation and technical study code
+
+- Implemented the [L1 secondary checks](center-review.md). The independent formula differentiates the local model’s bounded measurement terms and checks the full 3D attribution against automatic gradients. Deliberate removals of the learned terms retain the original fitted intercept and calibration.
+- Completed the entire explanation calculation on 36 artificial inputs, including three failed cases. All 66 synthetic maps agreed with the separate calculation to within 0.00000000034 per voxel. Unsupported positive regions remained unavailable. These checks do not validate clinical localization.
+- Verified the original 32 training and 96 altered inputs for the stress comparison and the 11 supported inputs among 15 separately designated MCI participants. No historical binary test scan was opened. The new training and evaluation results remain outstanding.
+- The repository passed 561 tests and 69 subtests with runtime warnings treated as errors. The 24 additional tests cover score parity, held-out groups, failure counts, matching, the independent derivative, MCI restrictions and technical pairs. Three SWIG import deprecations remain.
