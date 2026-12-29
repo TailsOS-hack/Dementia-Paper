@@ -470,3 +470,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Implemented the [availability analysis](availability-execution.md). Its checks include 256 patterns of tied or missing scores, exhaustive placements in small samples, and every sensitivity denominator from one through 281.
 - Rehearsed the complete calculation on artificial records with both identical and different score repetitions. Verified the two rank calculations, stage counts, model comparison, decision availability and repeat reporting against the reference assessment.
 - All 889 tests and 310 subtests passed with runtime warnings promoted to errors outside explicit warning tests. The three SWIG import deprecations remain. These are software checks during preparation, before fitting L1.
+
+## 29 December 2026 UTC · Clinical reference review
+
+- Compared the [released group definitions](clinical-reference.md) against the study registry, source reports and data notices. The Besga age criterion and sharing statement need reconciliation with the release. The BrainLat assessment schedule is documented at the study level. Individual dates and independence of the reference assessment remain uncertain.
+- Checked the source identifiers, published criteria, MRI interval and development age range. Preserved the original assignments and all evaluation restrictions. No outcome, model or threshold changed.
