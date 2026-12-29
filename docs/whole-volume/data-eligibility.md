@@ -108,3 +108,7 @@ The [DELCODE catalog review](delcode.md) checks which fields to distinguish, inc
 ## BrainLat development allocation
 
 The [WHV-L1 intake plan](brainlat-development.md) assigns the BrainLat family to research development only. The openly distributed PT010 component is a separate access route with a mapped roster and scan manifest. Use its per-person mapping for duplicate control. The direct Synapse route was not used for imaging. The two qualifying contributing centers have different source class distributions and incomplete acquisition records. The public fields cannot establish assessment timing, complete identity linkage or an independent clinical reference. They do not satisfy the prospective study requirements.
+
+## European scanner mix and lower-field imaging
+
+The [aggregate composition check](source-composition.md) details EDSD and the Alzheimer’s Disease Repository Without Borders (ARWiBo). Confirm the delivered denominator independently. The published EDSD device table counts diffusion images, and the selected ARWiBo sample is age restricted. [neuGRID](https://www.neugrid2.eu/index.php/data-portfolio/) requires a form and data use agreement even for these open-access listings. Neither cohort has been acquired. No center was designated a test site from published counts alone.
