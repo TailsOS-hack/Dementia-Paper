@@ -606,3 +606,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added **Test this map** to the same workspace as the DICOM reader, original frames and 3D view. Compare the score response after changes to normalized signal, estimated anatomy or both. The matches are approximate and the edited inputs are artificial. See the [method](map-intervention.md) and [aggregate results](map-intervention-results.md).
 - The [application tests](dicom-evidence.md) confirmed 216 edits on four representations of two training scans. The [storage tests](orientation-results.md) reproduced every result from 96 orientation trials. Neither comparison adds new participants.
 - The classifier, calibration and decision rule remain frozen. The [model card](model-card.md) distinguishes these engineering checks from missed cases, false alarms and scans the app cannot score. The restricted clinical evaluation remains unopened.
+
+## 29 December 2026 UTC · Three-group training and repeat
+
+- [Full results](center-results.md) cover 281 planned development participants. Each group supplied an assessment that excluded it from training and calibration. The primary comparison of nine versus all axial positions had no overall decision estimate. Even perfect detection among the scored participants could not meet the 90% calibration requirement in two folds.
+- With the separately specified balanced cutoff, the 3D model with estimated anatomy reached 70.9% balanced accuracy versus 54.1% for the all-position axial model. Regional volumes alone gave a similar ranking to the 3D model. These comparisons are exploratory and conditional on these groups.
+- All 84 neural fits, 3,024 epoch records, stored scores and calibrations matched in a second execution. No model met the requirements for a strong performance claim. The application, calibration and independent test remain unchanged.
