@@ -71,7 +71,10 @@ class CustodyTests(unittest.TestCase):
         for label in ('MR-ART','Le Petit Prince Hong Kong','dcm_qa_ge','dfsp-spirit/sub-01',
                       'dcm_qa_philips_enh','Dallas Lifespan Brain Study','MNI-152',
                       'CoBrALab/atlases','Winterburn atlas','5-atlas-subcortical',
-                      'doi:10.1038/sdata.2018.107','doi:10.1016/j.neuroimage.2013.02.003'):
+                      'doi:10.1038/sdata.2018.107','doi:10.1016/j.neuroimage.2013.02.003',
+                      '10.25452/figshare.plus.26075713.v1','10.1038/s41597-025-04586-9',
+                      'ＢＭＣＢＲ','Beijing MRI Center for Brain Research',
+                      'A paired dataset of multi-modal MRI at 3 Tesla and 7 Tesla'):
             s=dict(scan(),source=label)
             r=assess([s,scan(series='later')],[visit(0)],aliases={label:'unknown','original':'fresh'})
             self.assertEqual(r['excluded']['historical_or_pretraining_overlap'],1)

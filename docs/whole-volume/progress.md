@@ -658,3 +658,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - In the [paired resampling results](rank-resampling-results.md) the lowest possible 3D E minus all-axial B ranking difference on all planned records was 0.0599. Its central 95% interval across resamples ran from −0.0167 to 0.1405. The positive endpoint for these records does not establish a positive difference at a new site.
 - A second calculation verified all 150 intervals, 100 exact conditional variances and 50 sets of sign counts. The training and clinical evaluation rules remain unchanged.
+
+## 29 December 2026 UTC · Second anatomical reference
+
+- Defined the [paired anatomical study](paired-anatomy.md) before registering the images or measuring agreement. The 20 people are eligible only for an anatomical measurement check.
+- Added release and center aliases to the prior-use screen for future qualification. The screen cannot establish independent subjects or study approval.
