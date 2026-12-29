@@ -220,3 +220,14 @@ python -m cortex.study.motion_transfer "$PRIVATE"
 ```
 
 An input channel, assessment failure, fold, model or source that has changed requires review. Never replace a published lock to make a new run match a prior claim. The model code uses the common E interface for all of these readouts. The local application retains the original P1 E selection and its required weight digest. The new checkpoints remain private study objects.
+
+## Additional development checks
+
+The [pooling study](../docs/whole-volume/pooling.md) needs the P2 seal, original axial checkpoints, inner checkpoints and P1 validation report. The [native MRI perturbation study](../docs/whole-volume/native-occlusion.md) needs the original P1 canonical MRI, segmentation, tensors, validation report and signed-map archives. Both write only to the private study directory.
+
+```sh
+python -m cortex.study.pooling "$PRIVATE"
+python -m cortex.study.native_occlusion "$PRIVATE"
+```
+
+Keep every arm, control and failure. These exploratory analyses reuse development data. Do not change calibration in the app or qualify a diagnostic model from either result.
