@@ -590,3 +590,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [experiment with equal amounts of change](map-intervention-results.md) checked all 2,322 altered-input scores with a second implementation. The original validation highlights produced an average additional drop of 4.277 points on a 100-point scale. Changing estimated anatomy alone gave 4.270 points. Changing normalized intensity alone gave 0.0066 points.
 - A different reference for the same score reduced the combined difference to 0.088 points. Match quality was imperfect. The inputs are artificial and all 11 validation cases have been inspected before. Keep these limits alongside the result. No change to the app's prediction or the clinical evaluation protocol.
+
+## 29 December 2026 UTC · Running the paired coverage check
+
+- Started the [full image preparation comparison](coverage-replay-execution.md). Each training acquisition contributes one intact image and three paired tests of limited coverage. All versions start with MRI pixels. The segmenter has no access to the reference tissue labels.
+- The independent geometry and label comparison runs locally before the changed arrays are released. Neither a cropped image nor its zero-padded copy is sent to the disease model. The existing scan screen remains unchanged.
