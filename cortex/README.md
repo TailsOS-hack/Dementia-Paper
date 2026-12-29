@@ -432,3 +432,19 @@ python -m cortex.study.motion_penalty "$PRIVATE"
 ```
 
 Keep the entire `motion-training` folder in restricted storage. Never load any of these coefficients into the DICOM viewer. The source and synthetic exercises do not confer permission for clinical use.
+
+## Research-only 3D transformer comparison
+
+See the [prespecified T2 study](../docs/whole-volume/transformer-study.md) and [BrainIAC research license](https://github.com/AIM-KannLab/BrainIAC/blob/ba60f45bed832ee0e5683c678caeaeefe2072f0d/LICENSE). Use only in an isolated noncommercial academic setting. Neither the weights nor derived fits are included here. Keep every model, derivative, local receipt and source image outside the checkout in access-controlled storage. No clinical workflows or commercial uses.
+
+Acquire only `BrainIAC.ckpt` for evaluation from the [authors’ checkpoint distribution](https://github.com/AIM-KannLab/BrainIAC/tree/ba60f45bed832ee0e5683c678caeaeefe2072f0d#model-checkpoints). Leave downstream weights unused. Set `ENCODER_FILE` to that file. The checked member contained 362,119,240 bytes and had SHA-256 `f22bdbcae26823a9d9e8aee883c6f24386ba4617339c12269848b6666cc62693`. This identifies the file we received. It does not establish independent authenticity. Do not run an unreviewed checkpoint loader.
+
+For this reference check only, add MONAI 1.3.2 and einops 0.8.1 to a separate instance of the pinned environment with CPU PyTorch 2.8.0. Run the verifier as its own process without parallel readers.
+
+```sh
+umask 077
+python -m pip install --no-deps monai==1.3.2 einops==0.8.1
+python -W error::RuntimeWarning -m cortex.study.transformer_weights "$PRIVATE" "$ENCODER_FILE"
+```
+
+The [verification program](study/transformer_weights.py) checks file identity and archive layout. It temporarily clears optional deserialization registrations, screens globals and uses PyTorch's restricted weights-only reader. It requires exactly the expected named tensors, dimensions, type and finite entries, with a separate deterministic random control. In this environment, [the functional encoder](study/transformer_encoder.py) must exactly reproduce all intermediate patch representations and final outputs of the reference on a generated tensor. The comparison uses evaluation mode, two CPU threads, fixed model seed 9703 and synthetic input seed 9851. Failures interrupt the experiment. No participant data enter this check. The comparison does not validate diagnostic use or endorse general loading of arbitrary files.
