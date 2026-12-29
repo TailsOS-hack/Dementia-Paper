@@ -167,6 +167,12 @@ Complete the original Michigan analysis before the [post hoc coordinate sensitiv
 python -m cortex.study.mind_coordinates "$PRIVATE" "$PRIVATE/mind-coordinates"
 ```
 
+Run the [technical exclusion analysis](../docs/whole-volume/michigan-selection.md) only after both summaries exist. It verifies the original records and the two coordinate conventions, estimates how much missing scans could change the group comparison and leaves failures unscored.
+
+```sh
+python -m cortex.study.mind_selection "$PRIVATE"
+```
+
 ## Paired retraining
 
 The [post hoc training extension](../docs/whole-volume/paired-training.md) reuses the sealed P1 training runs. Reproduce P1 and retain its 90 source checkpoints, records, original development cache and training tensors. Keep every path protected. Run from the repository root. The two inner-fit calls and fitting-view preparation are independent. F requires completed fitting views. Use MPS for the original planar training setup on this Mac or choose CPU explicitly. Report any change in combination of hardware, environment and seeds.
