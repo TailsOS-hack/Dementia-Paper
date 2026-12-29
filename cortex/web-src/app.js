@@ -161,6 +161,24 @@ function mapTools(s){
  }
  update();
 }
+function cutoffNote(a,box){
+ const r=a.cutoff;
+ if(!r)return;
+ if(r.near===true){
+  box.append(el('p','motionNote','Close to a possible cutoff. Small numerical differences can affect the stability check.'));
+ }else if(r.minimum===1||r.minimum===2){
+  const few=r.minimum===1?'a single record':'two records';
+  box.append(el('p','motionNote','Cutoff sensitive. The class can change if '+few+' from the calibration group '+(r.minimum===1?'is':'are')+' left out.'));
+ }
+}
+function cutoffDetails(a,b){
+ const r=a.cutoff;
+ if(!r)return;
+ const values=['No change found','One record','Two records'];
+ if(r.near!==true&&!(r.near===false&&Number.isInteger(r.minimum)&&r.minimum>=0&&r.minimum<=2))return;
+ fact(b,'Cutoff sensitivity',r.near?'Near a boundary':values[r.minimum]);
+ b.append(el('p','','The cutoff used 32 calibration records. This check asks how few could be left out to change the class. It covers every single record and pair, keeping the trained models fixed. Even an unchanged class can be wrong.'));
+}
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
  const title=flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
@@ -177,6 +195,7 @@ function describe(){
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
   intro.append(el('p','','Two errors in 11 reused validation scans. Scores also rise with age. This result cannot diagnose dementia or estimate personal risk.'));
   if(!raw.confirmed_3d||raw.sequence!=='T1')intro.append(el('p','motionNote','The headers do not confirm both 3D and T1. Verify the original acquisition before interpreting this output.'));
+  cutoffNote(a,intro);
   if(a.members?.changes)intro.append(el('p','motionNote','Unstable decision. Removing a single ensemble member can change the class.'));
   intro.append(el('p','motionNote','Check the original slices for blur, repeated edges and missing anatomy. Severe motion can pass the coverage check. Set the result aside if image quality is uncertain.'));
  }else{
@@ -234,7 +253,8 @@ function describe(){
   const b=section($('explain'),'Decision stability');
   fact(b,'Score range',percent(a.members.low)+' – '+percent(a.members.high));
   fact(b,'Class changes',a.members.changes+' of 3');
-  b.append(el('p','','Each check leaves out a different training seed and keeps the same calibration and threshold. This range describes sensitivity to training. It is not a clinical confidence interval.'));
+  b.append(el('p','','Each check leaves out one trained model and keeps the same threshold. The range does not measure clinical confidence.'));
+  cutoffDetails(a,b);
  }
  if(a?.readout)readout(a);
  if(template&&!s.illustration){

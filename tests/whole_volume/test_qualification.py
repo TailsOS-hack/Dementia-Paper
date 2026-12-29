@@ -69,7 +69,9 @@ class CustodyTests(unittest.TestCase):
             path='https://doi.org/10.18112/openneuro.ds'+label+'.v2.1.0'
             self.assertFalse(assess([scan()],[visit(0)],aliases={'original':path})['primary_private'])
         for label in ('MR-ART','Le Petit Prince Hong Kong','dcm_qa_ge','dfsp-spirit/sub-01',
-                      'dcm_qa_philips_enh','Dallas Lifespan Brain Study','MNI-152'):
+                      'dcm_qa_philips_enh','Dallas Lifespan Brain Study','MNI-152',
+                      'CoBrALab/atlases','Winterburn atlas','5-atlas-subcortical',
+                      'doi:10.1038/sdata.2018.107','doi:10.1016/j.neuroimage.2013.02.003'):
             s=dict(scan(),source=label)
             r=assess([s,scan(series='later')],[visit(0)],aliases={label:'unknown','original':'fresh'})
             self.assertEqual(r['excluded']['historical_or_pretraining_overlap'],1)

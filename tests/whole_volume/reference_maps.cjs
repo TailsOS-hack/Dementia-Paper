@@ -38,7 +38,20 @@ async function main(){
    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
    const sliders=await one('#depth,#traceFrame,#opacity,.tile input').evaluateAll(es=>es.map(e=>e.value));
    const slices=(await one('.tile canvas').evaluateAll(es=>es.map(e=>e.toDataURL()))).map(hash);
-   const volume=hash(await one('#gl').screenshot({animations:'disabled'}));
+   const gl=one('#gl');
+   // The app queues a redraw on the next frame. Wait for submitted GPU work
+   // and its composition. Do not compare a stale preview under high CPU load.
+   await gl.evaluate(e=>{
+    const ctx=e.getContext('webgl2');
+    if(!ctx||ctx.isContextLost())throw Error('WebGL unavailable');
+    ctx.finish();
+   });
+   const snap=async()=>{
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+    return hash(await gl.screenshot({animations:'disabled'}));
+   };
+   const volume=await snap();
+   assert.equal(await snap(),volume,'Display still changing after GPU completion');
    const shares=hash(await one('#regions').textContent());
    return {sliders,slices,volume,shares};
   };

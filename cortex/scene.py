@@ -163,6 +163,10 @@ def scores(case,structures,ensemble,*,comparison=None):
     if ensemble.arm=='E' and isinstance(ensemble,Ensemble):
         from cortex.readout import explain_readout
         info['readout']=explain_readout(ensemble,x,expl.probability)
+        from cortex.cutoff import local
+        calibration=local(ensemble,expl)
+        if calibration is not None:
+            info['cutoff']=calibration
     if isinstance(ensemble,Ensemble):
         info['members']=member_sensitivity(expl,ensemble)
         from cortex.sensitivity import source_profile

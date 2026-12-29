@@ -92,7 +92,7 @@ def derive(y,inner,outer,cal):
 
 
 def run(root):
-    torch.set_num_threads(2)
+    torch.set_num_threads(4)  # Match the original WHV-P1 validation environment.
     out=root/'cutoff-band'
     private(out)
     lock=freeze.verify_lock(root/'tensors',root/'run')

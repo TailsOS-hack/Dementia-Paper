@@ -16,7 +16,8 @@ _PREVIOUS = ('besga','3935636','dataverse29352','dvn29352','harvard29352','ds007
       'ds007857','ds004173','ds004332','ds004856','ds004711','ds005123','ds004718',
       'onharmony','michiganneuraldistinctiveness','mrart','dallaslifespan',
       'agerisk','lpphk','lepetitprincehongkong','socialrewardandnonsocialrewardprocessing',
-      'dcmqage','dcmqaphilipsenh','dfspspiritsub01','22697454','icbm152','mni152')
+      'dcmqage','dcmqaphilipsenh','dfspspiritsub01','22697454','icbm152','mni152',
+      'cobralab','winterburnatlas','5atlassubcortical','sdata2018107','neuroimage201302003')
 
 def source_form(value):
     if not isinstance(value, str) or not value or value != value.strip():

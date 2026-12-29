@@ -146,7 +146,29 @@ def verify_alternatives(net,case,frame,info,arrays):
     return dict(maps=errors,score_error=checks['score'],bounds=True,peaks=True,overlap=True)
 
 
-def audit(resources,source,tensors,run,out,compressed=False,comparison=False):
+def verify_cutoff(expected,observed,lock,tensors):
+    """Independent brute-force omission check on the fixed validation rule."""
+    from itertools import combinations
+    y=[r['y'] for r in manifest(tensors) if r['split']=='train']
+    scores=[sum(row)/3 for row in lock['arms']['E']['oof_logits']]
+    require(len(scores)==len(y)==32 and sum(y)==21,'Wrong calibration cohort')
+    raw=sum(expected.raw)/3
+    changes={}
+    for d in (0,1,2):
+        count=0
+        for sorted_out in combinations(range(len(y)),d):
+            keep=[s for j,s in enumerate(scores) if j not in sorted_out and y[j]]
+            # Highest possible raw cutoff preserving 90% empirical sensitivity.
+            t=max(v for v in keep if 10*sum(s>=v for s in keep)>=9*len(keep))
+            count+=int((raw>=t)!=expected.called_ad)
+        changes[d]=count
+    minimum=next((n for n in (1,2) if changes[n]),0)
+    require(changes[0]==0 and observed.get('cutoff')==dict(near=False,minimum=minimum),
+            'Cutoff summary changed or is too close to reproduce')
+    return True
+
+
+def audit(resources,source,tensors,run,out,compressed=False,comparison=False,cutoff=False):
     private(out)
     resources=resources.resolve()
     lock=verify_lock(tensors,run)
@@ -235,6 +257,9 @@ def audit(resources,source,tensors,run,out,compressed=False,comparison=False):
                             orientation=True,frame_error=frame_error,segmentation=True,parity=observed['error'],
                             signed_max_error=signed_error,readout_error=(observed.get('readout') or {}).get('error'),
                             structures=len(info['regions']),parcels=len(info['parcels'])))
+        if cutoff:
+            records[-1]['cutoff_verified']=verify_cutoff(expected,observed,lock,tensors)
+            print('Checked both cutoff challenges against enumeration',flush=True)
         if comparison:
             records[-1]['comparison']=verify_alternatives(net,actual,affine@orient,info,arrays)
             print('Verified both alternate overlays, region shares, peaks, overlap and bounds',flush=True)
@@ -251,5 +276,6 @@ if __name__=='__main__':
         cli.add_argument(k,type=Path)
     cli.add_argument('--compressed',action='store_true',help='Use independent lossless codecs')
     cli.add_argument('--comparison',action='store_true',help='Check both E reference variants via autograd')
+    cli.add_argument('--cutoff',action='store_true',help='Verify WHV-U2 with all 528 calibration omissions')
     a=cli.parse_args()
-    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed,a.comparison)
+    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed,a.comparison,a.cutoff)

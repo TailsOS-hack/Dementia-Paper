@@ -60,7 +60,7 @@ Use a **separate application environment** with the study packages and `python -
 
 The optional Apple silicon builder requires a relocatable Python 3.12 environment, Swift, macOS 14 or later and the private build inputs listed in the [builder](macos/build.py). Supply local destinations outside the checkout. It signs a local development build. It does not notarize or publish anything. With an authorized locked model, omit the anatomy-only flag when producing the public reference for the local build. Its illustrative heatmap is labeled separately and the template has no individual classification.
 
-With a verified WHV-P1 E model, Cortex 1.2 provides up to three reference views for the same positive predicted-class Grad-CAM. Select **Explore 3D heatmap** on the public example or **Go to strongest support** after an eligible prediction. Under the 3D view, switch **Original**, **Whole brain** and **Tissue**. Switching references preserves location, opacity and the original model decision. It turns on the overlay, updates the 3D rendering, all four slice views, peak navigation and region shares. Each map has its own 99.5th-percentile color scale. The slice chart tracks a separate input derivative and stays fixed. Older examples can have just one map.
+With a verified WHV-P1 E model, Cortex 1.2 and later versions provide up to three reference views for the same positive predicted-class Grad-CAM. Select **Explore 3D heatmap** on the public example or **Go to strongest support** after an eligible prediction. Under the 3D view, switch **Original**, **Whole brain** and **Tissue**. Switching references preserves location, opacity and the original model decision. It turns on the overlay, updates the 3D rendering, all four slice views, peak navigation and region shares. Each map has its own 99.5th-percentile color scale. The slice chart tracks a separate input derivative and stays fixed. Older examples can have just one map.
 
 The original attribution uses the uncentered terminal features. Whole brain and Tissue allocate the same eight subtractions to different locations, as in [X4](../docs/whole-volume/reference-fields.md). The analytic implementation rechecks the original field, scores and class. Missing or failed alternatives do not replace the primary result. The panel compares matching sets of the top tenth of model cells with over 10% brain occupancy. A set requires enough positive support. In **Analysis**, expand **How stable is the highlight?** for [pointwise sign checks](../docs/whole-volume/reference-bounds.md) in that original top set. The choices can differ by location. The stricter check requires both signs to exceed 1% of the largest absolute original field value inside that comparison mask. Neither check validates a disease location. The separately reported background and regional shares use the broader display support before color scaling.
 
@@ -89,7 +89,19 @@ python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/d
 python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/development" "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/app" --compressed
 ```
 
-On local 1.2 builds with the frozen E model and both original training fixtures, add `--comparison` to each parity invocation to check the alternate maps, regional shares, peaks, overlap and sign bounds against independent automatic differentiation. Keep all generated records private. See the [viewer audit](../docs/whole-volume/dicom-evidence.md).
+On local builds from 1.2 onward with the frozen E model and both original training fixtures, add `--comparison` to each parity invocation to check the alternate maps, regional shares, peaks, overlap and sign bounds against independent automatic differentiation. Keep all generated records private. See the [viewer audit](../docs/whole-volume/dicom-evidence.md).
+
+To reproduce [U2](../docs/whole-volume/cutoff-band-results.md) on the **original** research tree, run the following steps before building the app. The analysis uses the four CPU threads of P1 validation. Record any non-exact comparison, including the additional thread sensitivity report. The initial two-thread replay stopped at the exact comparison. It cannot be used to sign off the calculation.
+
+```sh
+python -m cortex.study.cutoff_band "$PRIVATE"
+python -m cortex.study.cutoff_threads "$PRIVATE"
+python -m cortex.study.install "$PRIVATE/tensors" "$PRIVATE/run" --with-cutoff
+```
+
+Cortex 1.3 can use this optional private descriptor to check whether a different class is possible after one or two records are removed from the calibration subset while holding the fitted network fixed. The installation command verifies the original model and audit. Rebuild locally and add `--cutoff` to both parity commands to compare the worker against independent enumeration. Without verified bounds, the viewer omits this additional check. Recompute the standard installation command without the option for a build without these data. Keep the fitted limits and private release file off GitHub.
+
+Run `node tests/whole_volume/cutoff_ui.cjs PORT` with Playwright against a dedicated local test server. The test creates temporary synthetic predictions inside the browser using only the public template. It checks both directions, no change, the boundary warning and the absence of fitted limits.
 
 The [two-site aging study](../docs/whole-volume/aging.md) tests distribution changes. The acquisition command pins release 1.0.13. Use a protected machine with sufficient disk space for the original data and working arrays. The manuscript and diagnostic evaluation require separate review. No technical sample can become a negative class merely because another cohort has few controls.
 

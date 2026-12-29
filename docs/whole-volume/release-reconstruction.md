@@ -17,3 +17,9 @@ Where only previously extracted originals are available, use the final 65,536 by
 ## What matched
 
 The reconstruction agreed with the original preparation and a separate local rebuild for all 32 training and 11 reused validation participants. Clinical archive checksum, directory membership, source length and CRC, split and order, outcome, age, recorded gender code, source SHA-256, canonical pixel SHA-256, cached arrays, segmenter identity, cache checksum and intracranial counts agreed. This tests linkage to the same provider release. It does not independently confirm the medical reference standard or the anatomical labels.
+
+## Complete provider stream, 29 December 2026 UTC
+
+A subsequent independent HTTPS stream reached exactly 5,280,797,009 bytes of the provider T1 archive. Its MD5 matched the value published by Zenodo. SHA-256 for the final 65,536-byte ZIP64 directory region matched the pinned value. For each of the 43 selected file entries, a streaming reader checked the local file header, member name, stored length and uncompressed storage method. The 43 SHA-256 values matched the original inputs directly, covering 389,216,573 bytes of compressed NIfTI files. The transport check consumed the other archive bytes without decoding or retaining any excluded scan. The clinical archive MD5 had already matched separately.
+
+These checks establish agreement with the release at the file, ordered roster, decoded voxel and development cache levels. The complete-stream check does not establish external reproducibility, privacy clearance, or the clinical validity of the labels.

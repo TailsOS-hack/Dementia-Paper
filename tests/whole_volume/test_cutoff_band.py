@@ -123,3 +123,29 @@ class Replay(unittest.TestCase):
                 (self.y,self.inner,[],self.cal),(self.y,self.inner,[np.nan],self.cal)):
             with self.assertRaises(ValueError):
                 audit.derive(y,i,x,c)
+
+
+class ThreadDiagnostic(unittest.TestCase):
+    def test_differences(self):
+        from cortex.study.cutoff_threads import differences
+        self.assertEqual(differences([1,1.5],[1,1.25]),dict(n=2,different=1,maximum=.25))
+        for a,b in (([1],[2,3]),([1],[np.nan]),([],[])):
+            with self.assertRaises(ValueError):
+                differences(a,b)
+
+    def test_enumerated_cutoffs(self):
+        from cortex.study.cutoff_threads import cutoff_direct,verify_limits
+        y=[1]*21+[0]*11
+        raw=[[i]*3 for i in range(32)]
+        self.assertEqual(cutoff_direct(raw,y,[]),2)
+        self.assertEqual(cutoff_direct(raw,y,[0]),3)
+        self.assertEqual(cutoff_direct(raw,y,[18,19]),1)
+        self.assertEqual(cutoff_direct(raw,y,[30]),2)
+        inputs=[[2]*3]*11
+        counts={str(i):dict(changed=11*c,affected=11) for i,c in [(1,3),(2,36)]}
+        verify_limits(raw,y,dict(endpoints=[1,2,3]),inputs,counts)
+        with self.assertRaises(ValueError):
+            verify_limits(raw,y,dict(endpoints=[0,2,3]),inputs,counts)
+        counts['2']['changed']+=1
+        with self.assertRaises(ValueError):
+            verify_limits(raw,y,dict(endpoints=[1,2,3]),inputs,counts)
