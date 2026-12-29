@@ -52,7 +52,7 @@
   </div>
  </section>
  <section class="pane" id="slices">
-  <div class="paneTitle"><h2>Linked slices</h2><span class="grow"></span><button id="cross" class="icon on" aria-label="Toggle crosshairs" title="Crosshairs" data-icon="cross"></button><button class="icon" data-expand="slices" aria-label="Expand slices" title="Expand" data-icon="expand"></button></div>
+  <div class="paneTitle"><h2>Linked slices</h2><span class="grow"></span><button id="playStack" disabled class="quiet" title="Play original slices in order" data-icon="play"><span>Play all</span></button><button id="cross" class="icon on" aria-label="Toggle crosshairs" title="Crosshairs" data-icon="cross"></button><button class="icon" data-expand="slices" aria-label="Expand slices" title="Expand" data-icon="expand"></button></div>
   <div id="tiles"></div>
   <div class="sliceBase"><div class="point"><span id="locDot"></span><b id="where">No point selected</b><span class="grow"></span><span id="coords"></span></div>
    <div class="row"><label for="brightness">Brightness</label><input id="brightness" type="range" value="0" min="-100" max="100"><button class="icon" id="lightReset" title="Reset image settings" aria-label="Reset image settings" data-icon="reset"></button></div>
@@ -94,6 +94,7 @@
  <div id="info" hidden><p>Cortex is a local research viewer for structural T1 MRI. It processes one series at a time and clears the prior result before a new analysis starts.</p>
  <p>The WHV-P1 pilot used 32 development participants for training and 11 for validation. It distinguishes two source labels, Alzheimer’s dementia and cognitively normal. The locked 3D model used MRI intensity and estimated tissue volumes. It classified 9 of 11 development scans correctly. The matched nine-slice model classified 10 of 11 correctly. There is no independent clinical validation. MCI is outside this classification task.</p>
  <p>Grad-CAM estimates where model features support the displayed class. It cannot locate disease. Some map patterns persisted after training with shuffled labels. The model relied heavily on tissue measurements in development tests. Changing the view never changes the score. The public template illustrates the response to an average brain. The separate archived example has only nine sampled planes.</p>
+ <p>Check the scan with the heatmap off. Use Play all to step through the original slices in order. Watch for motion blur, repeated edges and missing anatomy. A coverage check can pass on a scan with severe artifacts. If image quality is uncertain, set the prediction aside.</p>
  <p>Use the mouse wheel or arrow keys over a slice. Click any view to move the crosshair. Press Escape to return from an expanded view.</p>
  <p class="micro">Template © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. MNI152 2009a via Nilearn. Anatomy estimated with SynthSeg by Billot and colleagues. Three.js powers 3D rendering. Full credits accompany the app.</p></div>
  </section>

@@ -6,6 +6,7 @@ T.Mesh.prototype.raycast=acceleratedRaycast;
 const V=(...x)=>new T.Vector3(...x);
 const group=new T.Group(),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,2400);
 let renderer,orbit,box,tex,labelsTex,stage,canvas,moved,interact,dirty=false,built=false,req=null,tip=null;
+let renderedSettings=null;
 let scanSize=200,home=400,needsColor=true,lastColors='',clipPlane=null,volumeMesh,uniforms;
 const meshes=new Map(),raycaster=new T.Raycaster();raycaster.firstHitOnly=true;
 const pos=([z,y,x])=>{const [d,h,w]=state.scene.dims;return V(x-(w-1)/2,z-(d-1)/2,(h-1)/2-y)};
@@ -145,6 +146,15 @@ function setCut(){
 export function syncVolume(){
  if(!renderer||!built||!state.scene)return;
  const s=state.scene,volume=state.mode==='mri';
+ // A cursor move without a cut cannot change any voxel, mesh or light.
+ // Update its HTML projection without rerendering the full GPU scene.
+ const key=[volume,state.fine,state.selected,state.solo,state.heat,state.opacity,
+  state.brightness,state.contrast,$('density').value,$('head').checked,
+  stage.clientWidth,stage.clientHeight,devicePixelRatio].join('|');
+ if(!state.cut&&key===renderedSettings&&!orbit.autoRotate&&!interact){
+  projectCursor();return;
+ }
+ renderedSettings=state.cut?null:key;
  const relevant=state.fine?[...s.regions.filter(r=>r.id!==3&&r.id!==42),...s.parcels]:s.regions;
  if(!volume)for(const r of relevant)if(!meshes.has(r.id)){addMesh(r);needsColor=true}
  if(volume&&!volumeMesh)loadVolume();
@@ -195,13 +205,16 @@ function frame(){
  camera.aspect=w/h;
  if(uniforms)uniforms.stride.value=fast?2.1:1.;
  camera.updateProjectionMatrix();orbit.update();
- renderer.render(scene,camera);compass();
+ renderer.render(scene,camera);compass();projectCursor();
+ if(orbit.autoRotate)redraw3D();
+}
+function projectCursor(){
+ const w=stage.clientWidth,h=stage.clientHeight;
  $('crossDot').hidden=!state.showPoint||!state.cross;
  if(!$('crossDot').hidden){
   const q=pos(state.point).project(camera);
   $('crossDot').style.left=((q.x+1)*w/2)+'px';$('crossDot').style.top=((1-q.y)*h/2)+'px';
  }
- if(orbit.autoRotate)redraw3D();
 }
 export function redraw3D(){if(!req&&renderer&&built)req=requestAnimationFrame(frame)}
 function ray(e,hover=false){
@@ -247,7 +260,7 @@ export function mount3D(){
 }
 export function dispose3D(){
  if(!renderer)return;
- setSpin(false);built=false;needsColor=true;
+ setSpin(false);built=false;needsColor=true;renderedSettings=null;
  for(const m of meshes.values()){m.geometry.boundsTree=null;m.geometry.dispose();m.material.dispose()}
  group.clear();meshes.clear();tex?.dispose();labelsTex?.dispose();
  if(volumeMesh){scene.remove(volumeMesh);volumeMesh.geometry.dispose();volumeMesh.material.dispose()}

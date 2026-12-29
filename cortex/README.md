@@ -133,10 +133,31 @@ python -m cortex.study.motion_score "$PRIVATE" "$PRIVATE/motion-scores"
 python -m cortex.study.motion_report "$PRIVATE" "$PRIVATE/motion-scores" "$PRIVATE/motion-comparison"
 ```
 
-For manual inspection, turn Heatmap off. Use the Original slider to review every frame for blur, ghosting and incomplete coverage. Keep uncertain inputs out of clinical decision-making. The coverage check alone cannot detect all artifacts.
+For manual inspection, turn Heatmap off. Under Linked slices, choose Play all to follow the original sequence, pause when needed and use the Original slider for any frame. The playback stops at the end or on manual navigation. Check for blur, ghosting and incomplete coverage. Keep uncertain inputs out of clinical decision-making. The coverage check alone cannot detect all artifacts.
 
 Complete the original Michigan analysis before the [post hoc coordinate sensitivity](../docs/whole-volume/michigan-coordinates.md). It preserves original failures and scores both permitted coordinate definitions in a separate folder.
 
 ```sh
 python -m cortex.study.mind_coordinates "$PRIVATE" "$PRIVATE/mind-coordinates"
 ```
+
+## Paired retraining
+
+The [post hoc training extension](../docs/whole-volume/paired-training.md) reuses the sealed P1 training runs. Reproduce P1 and retain its 90 source checkpoints, records, original development cache and training tensors. Keep every path protected. Run from the repository root. The two inner-fit calls and fitting-view preparation are independent. F requires completed fitting views. Use MPS for the original planar training setup on this Mac or choose CPU explicitly. Report any change in combination of hardware, environment and seeds.
+
+```sh
+python -m cortex.study.paired_fit "$PRIVATE" "$PRIVATE/p2" --arms ABCN --device mps
+python -m cortex.study.paired_fit "$PRIVATE" "$PRIVATE/p2" --arms DE --device cpu
+python -m cortex.study.paired_views "$PRIVATE" "$PRIVATE/p2" train
+python -m cortex.study.paired_fit "$PRIVATE" "$PRIVATE/p2" --arms F --device cpu
+python -m cortex.study.paired_seal "$PRIVATE" "$PRIVATE/p2"
+```
+
+Preserve a separate protected copy of the selection digest before the following commands. The second stage regenerates segmentation after three new degradations per scan. Retain every failure and never substitute the degraded images for new independent participants.
+
+```sh
+python -m cortex.study.paired_views "$PRIVATE" "$PRIVATE/p2" assessment
+python -m cortex.study.paired_report "$PRIVATE" "$PRIVATE/p2"
+```
+
+For optional browser testing use Playwright with Chromium and a fresh local server instance serving only the built-in public reference. From the repository root, run `node tests/whole_volume/stack.cjs "$PORT"`. This checks all 189 frames and linked views. The test blocks analysis and off-origin requests. It never selects a local patient image.

@@ -34,6 +34,7 @@ function change(t,newZ,pointer){
 }
 export function initSlices(moveCallback,redraw,showBig){
  onMove=moveCallback;requestDraw=redraw;expand=showBig;
+ setupPlayback();
  for(let a=0;a<4;a++){
   const tile=el('div','tile');tile.dataset.axis=a;
   tile.innerHTML='<div class="tileTitle"><b></b><span class="grow"></span><small></small><button class="icon" data-icon="expand" title="Expand slice"></button></div><div class="slicePic"><canvas tabindex="0"></canvas></div><div class="tileBase"><button title="Previous slice">‹</button><input type="range" min="1" max="1" value="1"><button title="Next slice">›</button></div>';
@@ -55,6 +56,8 @@ export function initSlices(moveCallback,redraw,showBig){
  }
 }
 export function clearSlices(){
+ stopPlayback(false);
+ $('playStack').disabled=true;
  for(const t of tiles){t.canvas.width=t.temp.width=1;t.caption.textContent='';t.tile.classList.remove('large')}
  $('slices').classList.remove('oneTile');
 }
@@ -121,4 +124,59 @@ export function seekSource(index){
   depth.value=Math.round(state.point[axis]*100/(state.scene.dims[axis]-1));
   ramp(depth);
  }
+}
+
+// Explicit, one-pass review of the acquired stack. No frame is skipped to
+// catch up with a slow renderer. A new scan can never inherit playback.
+let playback=null, resumeIndex=null;
+function playbackLabel(label){
+ const button=$('playStack'), running=label==='Pause';
+ button.querySelector('span').textContent=label;
+ button.classList.toggle('on',running);
+ button.title=running?'Pause original slices':label==='Resume'?'Resume original slices':'Play all original slices from the first frame';
+ const icon=button.querySelector('path');
+ if(icon)icon.setAttribute('d',running?'M9 5v14M15 5v14':'M6 4v16l14-8z');
+}
+function stopPlayback(pause){
+ const active=playback;
+ if(active){clearTimeout(active.wait);cancelAnimationFrame(active.frame)}
+ playback=null;
+ resumeIndex=pause&&state.scene&&active?active.next:null;
+ if(resumeIndex!==null&&resumeIndex>=state.scene.original[0])resumeIndex=null;
+ playbackLabel(resumeIndex===null?'Play all':'Resume');
+}
+function setupPlayback(){
+ const button=$('playStack');
+ button.onclick=()=>{
+  if(playback){stopPlayback(true);return}
+  const current=state.scene;
+  if(!current||button.disabled)return;
+  if($('slices').classList.contains('oneTile')&&!tiles[3].tile.classList.contains('large'))expand(3);
+  const action=playback={next:resumeIndex??0,frame:0,wait:0};
+  resumeIndex=null;
+  playbackLabel('Pause');
+  const advance=()=>{
+   if(playback!==action)return;
+   if(state.scene!==current||document.hidden||!$('overlay').hidden||action.next>=current.original[0]){
+    stopPlayback(false);return;
+   }
+   const index=action.next;
+   seekSource(index);
+   // The viewer registered refresh() first. Wait until its render callback
+   // has run before scheduling the next frame, including on slow GPUs.
+   action.frame=requestAnimationFrame(()=>{
+    if(playback!==action)return;
+    if(sourceFrame()!==index||!tiles[3].canvas.clientWidth){stopPlayback(false);return}
+    action.next=index+1;
+    action.wait=setTimeout(advance,210);
+   });
+  };
+  advance();
+ };
+ const interrupt=e=>{
+  if((playback||resumeIndex!==null)&&!button.contains(e.target))stopPlayback(false);
+ };
+ for(const kind of ['pointerdown','keydown','input','click'])document.addEventListener(kind,interrupt,true);
+ $('tiles').addEventListener('wheel',interrupt,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playback)stopPlayback(true)});
 }

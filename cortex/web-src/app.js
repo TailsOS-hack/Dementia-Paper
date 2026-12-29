@@ -114,6 +114,7 @@ function describe(){
   fact(intro,'Decision threshold',percent(a.threshold));
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
   intro.append(el('p','','The model made 2 errors in 11 development scans. The score cannot estimate a person’s risk or diagnose dementia.'));
+  intro.append(el('p','motionNote','Check the original slices for blur, repeated edges and missing anatomy. Severe motion can pass the coverage check. Set the result aside if image quality is uncertain.'));
  }else{
   intro.append(el('span','badge'+(template?' teal':''),template?'Public template':old?'Sparse archive':flat?'Preview only':'No prediction'));
   intro.append(el('h1','',template?'Reference anatomy':old?'Nine-slice example':flat?'One image received':'Inspection only'));
@@ -189,7 +190,8 @@ function display(data){
  Object.assign(state,{point:s.dims.map(v=>Math.floor(v/2)),selected:null,solo:false,fine:false,showPoint:false,cut:false,reverse:false,
    heat:!!s.heat&&!s.illustration,opacity:.72,cross:true,brightness:0,contrast:1});
  $('empty').hidden=true;main.classList.toggle('flat',s.mode==='flat');
- resetVisuals();$('clear').disabled=false;$('surface').disabled=!s.regions.length;
+ resetVisuals();$('clear').disabled=false;
+ $('playStack').disabled=s.mode==='flat'||s.mode==='legacy'||s.original[0]<2;$('surface').disabled=!s.regions.length;
  $('heatToggle').checked=state.heat;$('opacity').disabled=$('heatToggle').disabled=!s.heat;
  document.querySelector('.heatrow').classList.toggle('off',!s.heat);
  text('heatCaption',s.mode==='legacy'?'Sparse archive · 9 planes only':s.illustration?'Template demo · '+s.illustration.target+' support · no diagnosis':s.heat?'Positive support · '+s.analysis.target+' class · exploratory':s.mode==='template'?'Heatmap available on supported research scans.':'No heatmap for this input.');
