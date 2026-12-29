@@ -464,3 +464,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - During preparation we found enough scan rejections to make the planned sensitivity criterion unreachable in at least two training rotations. The acquisition screens, failure denominators and target remain fixed.
 - Documented the exploratory [availability and ranking analysis](center-availability.md) before any L1 fitting. It distinguishes intake rejection, image quality and missing decision rules. It will quantify how much an observed ranking comparison can depend on the omitted pairs.
+
+## 29 December 2026 UTC · Checking missing-score calculations
+
+- Implemented the [availability analysis](availability-execution.md). Its checks include 256 patterns of tied or missing scores, exhaustive placements in small samples, and every sensitivity denominator from one through 281.
+- Rehearsed the complete calculation on artificial records with both identical and different score repetitions. Verified the two rank calculations, stage counts, model comparison, decision availability and repeat reporting against the reference assessment.
+- All 889 tests and 310 subtests passed with runtime warnings promoted to errors outside explicit warning tests. The three SWIG import deprecations remain. These are software checks during preparation, before fitting L1.
