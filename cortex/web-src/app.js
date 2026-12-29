@@ -181,9 +181,10 @@ function cutoffDetails(a,b){
 }
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
- const title=flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
+ const stack=flat&&s.original[0]>1;
+ const title=stack?'DICOM frames':flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
  const seriesType=raw.sequence==='T1'||template?'T1 MRI':'MR series';
- text('caseTitle',title);text('caseInfo',flat?raw.columns+' × '+raw.rows+' pixels':(old?'Resampled · ':seriesType+' · ')+s.original[0]+' '+(old?'planes':'source frames')+' · '+(raw.oblique?'Oblique acquisition':'Spatially ordered'));
+ text('caseTitle',title);text('caseInfo',stack?s.original[0]+' original frames · 2D preview':flat?raw.columns+' × '+raw.rows+' pixels':(old?'Resampled · ':seriesType+' · ')+s.original[0]+' '+(old?'planes':'source frames')+' · '+(raw.oblique?'Oblique acquisition':'Spatially ordered'));
  const intro=el('div','intro');
  const container=$('summary');container.replaceChildren(intro);
  if(a){
@@ -200,7 +201,7 @@ function describe(){
   intro.append(el('p','motionNote','Check the original slices for blur, repeated edges and missing anatomy. Severe motion can pass the coverage check. Set the result aside if image quality is uncertain.'));
  }else{
   intro.append(el('span','badge'+(template?' teal':''),template?'Public template':old?'Sparse archive':flat?'Preview only':'No prediction'));
-  intro.append(el('h1','',template?'Reference anatomy':old?'Nine-slice example':flat?'One image received':'Inspection only'));
+  intro.append(el('h1','',template?'Reference anatomy':old?'Nine-slice example':stack?'Original frames only':flat?'One image received':'Inspection only'));
   intro.append(el('p','',template?(s.illustration?'Explore a population average. Turn on Heatmap to see the 3D model respond to this example.':'Explore an average brain in 3D. Open a complete T1 series for local model analysis.'):old?'The older viewer sampled nine planes. Gaps between them are intentional.':'No research score or map was generated.'));
  }
  if((template||old)&&s.regions.length){
@@ -213,7 +214,7 @@ function describe(){
  $('facts').replaceChildren();$('explain').replaceChildren();
  const f=section($('facts'),flat?'Image details':'Scan details');
  fact(f,'Source matrix',raw.columns+' × '+raw.rows+' × '+s.original[0]);
- if(raw.source_spacing_mm)fact(f,'Spacing',raw.source_spacing_mm.map(x=>+x.toFixed(2)).join(' × ')+' mm');
+ if(raw.source_spacing_mm&&!stack)fact(f,'Spacing',raw.source_spacing_mm.map(x=>+x.toFixed(2)).join(' × ')+' mm');
  if(!flat)fact(f,'Display',s.dims.slice().reverse().join(' × ')+' · RAS');
  if(counts){
   fact(f,'Coverage check',counts.covered===counts.brain?'Passed':'Incomplete');
@@ -282,7 +283,7 @@ function display(data){
    heat:!!s.heat&&!s.illustration,opacity:.72,cross:true,brightness:0,contrast:1});
  $('empty').hidden=true;main.classList.toggle('flat',s.mode==='flat');
  resetVisuals();$('clear').disabled=false;
- $('playStack').disabled=s.mode==='flat'||s.mode==='legacy'||s.original[0]<2;$('surface').disabled=!s.regions.length;
+ $('playStack').disabled=s.mode==='legacy'||s.original[0]<2;$('surface').disabled=!s.regions.length;
  $('heatToggle').checked=state.heat;$('opacity').disabled=$('heatToggle').disabled=!s.heat;
  document.querySelector('.heatrow').classList.toggle('off',!s.heat);
  text('heatCaption',s.mode==='legacy'?'Sparse archive · 9 planes only':s.illustration?'Template demo · '+s.illustration.target+' support · no diagnosis':s.heat?'Positive support · '+s.analysis.target+' class · exploratory':s.mode==='template'?'Heatmap available on supported research scans.':'No heatmap for this input.');

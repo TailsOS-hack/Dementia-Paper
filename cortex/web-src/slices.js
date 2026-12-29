@@ -109,14 +109,14 @@ export function drawSlices(){
   c.shadowBlur=0;
  }
  const p=state.point,i=address(s.dims,p),id=labelAt(s,i,state.fine),region=s.lookup.get(id);
- text('where',s.mode==='flat'?'Single image':region?.name||(s.anatomy?'Outside labeled structures':'MRI intensity'));
+ text('where',s.mode==='flat'?(s.original[0]>1?'Original frames':'Single image'):region?.name||(s.anatomy?'Outside labeled structures':'MRI intensity'));
  $('locDot').style.background=color(id);
  text('coords',s.mode==='flat'?'':p.slice().reverse().map(v=>Math.round(v)+1).join(' · '));
 }
 
 export function sourceFrame(){return plane(3).z}
 export function seekSource(index){
- if(!state.scene||state.scene.mode==='flat')return;
+ if(!state.scene||state.scene.original[0]<2)return;
  change(tiles[3],index);
  if(state.cut){
   const axis=Number($('axis').value);

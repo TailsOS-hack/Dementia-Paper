@@ -26,7 +26,7 @@ import nibabel as nib
 from nibabel.processing import resample_to_output
 import numpy as np
 from pydicom import dcmread
-from cortex import lossless
+from cortex import lossless, series_scope
 from pydicom.filereader import _read_file_meta_info, read_preamble
 from pydicom.uid import (
     ExplicitVRBigEndian,
@@ -180,7 +180,7 @@ def _sources(path):
 
 _HEADER = "Modality SeriesInstanceUID StudyInstanceUID FrameOfReferenceUID Rows Columns NumberOfFrames SOPClassUID PixelSpacing SliceThickness SpacingBetweenSlices MRAcquisitionType AcquisitionContrast".split()
 _TAGS = (
-    _HEADER
+    _HEADER + series_scope.TAGS
     + """SOPInstanceUID ImageType AnatomicalOrientationType PatientIdentityRemoved PatientID EchoNumbers EchoTime TemporalPositionIdentifier BodyPartExamined ImagePositionPatient
 ImageOrientationPatient PixelSpacing SpacingBetweenSlices SliceThickness PhotometricInterpretation
 SamplesPerPixel BitsAllocated BitsStored HighBit PixelRepresentation RescaleSlope RescaleIntercept
@@ -424,6 +424,7 @@ def _assemble(group, key, choice, opener, sizes, native=False):
     uids = set()
     identity = None
     acquisition_types = set()
+    review = series_scope.Review()
     positions = []
     spacing_tags = []
     frame_uid = None
@@ -456,6 +457,7 @@ def _assemble(group, key, choice, opener, sizes, native=False):
         if i == 0:
             frame_uid = ds.get("FrameOfReferenceUID")
         _check(frame_uid == ds.get("FrameOfReferenceUID"), "Inconsistent spatial reference frames.")
+        review.add(ds,shape[0])
         raw = _pixels(ds, shape)
         for k in range(shape[0]):
             ip, ori, sp, hint, thick, m, b, frame_key = _values(ds, k)
@@ -519,6 +521,7 @@ def _assemble(group, key, choice, opener, sizes, native=False):
     affine[:3, :3] = np.column_stack([row * dx, col * dy, normal * step])
     affine[:3, 3] = first
     affine[:2, :] *= -1  # LPS to RAS
+    reasons=review.reasons()
     if native:
         sar=affine[np.ix_([2,1,0,3],[2,1,0,3])]
         # Use a local coordinate system. Absolute scanner positions stay private.
@@ -531,7 +534,8 @@ def _assemble(group, key, choice, opener, sizes, native=False):
         return volume,sar,dict(series=choice["id"],slices=nz,rows=ny,columns=nx,
             source_spacing_mm=sizes3,modality="MR",oblique=oblique,flat=False,
             confirmed_3d="3D" in acquisition_types,explicit_2d="2D" in acquisition_types,
-            sequence=choice["sequence"])
+            sequence=choice["sequence"],inspection=reasons)
+    _check(not reasons,'Use a complete original pre-contrast structural 3D T1 series.')
     image = nib.Nifti1Image(volume.transpose(2, 1, 0), affine)
     extent = np.abs(affine[:3, :3]) @ np.array([nx - 1, ny - 1, nz - 1])
     _check(

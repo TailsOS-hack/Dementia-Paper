@@ -12,6 +12,7 @@ from skimage.measure import marching_cubes
 import fast_simplification
 
 from cortex.dicom_io import read_scan
+from cortex.series_scope import WARNINGS, ORIGINAL_ONLY
 from cortex.geometry import check, display_grid, prepare, reslice
 from cortex.study.prepare import as_byte
 from cortex.scan import isolate
@@ -217,7 +218,7 @@ def simple(raw,matrix,source,warning):
         aligned,new=display_grid(raw,matrix)
         display,transform,mode=as_byte(aligned),np.linalg.solve(new,matrix),'view'
     meta=basic_meta(source,transform,mode)
-    meta['warnings'].append(warning)
+    meta['warnings'].extend([warning] if isinstance(warning,str) else warning)
     z=np.zeros_like(display)
     return package(meta,original,display,z,z,z,{},{})
 
@@ -227,6 +228,13 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
     raw,matrix,source=read_scan(payload,series)
     if matrix is None:
         return simple(raw,None,source,'Single image preview. Add the complete 3D T1 series to run an analysis.')
+    reasons=source.get('inspection',[])
+    if reasons:
+        # Check restrictions before matching cached templates or invoking a model.
+        if ORIGINAL_ONLY.intersection(reasons):
+            matrix=None
+            source={**source,'flat':True}
+        return simple(raw,matrix,source,[WARNINGS[k] for k in reasons])
     is_template=(raw.shape==(189,233,197) and hashlib.sha256(raw.tobytes()).hexdigest()==TEMPLATE
                  and np.allclose(matrix,np.diag([1.,-1.,-1.,1.]),atol=1e-5))
     if is_template and template_cache and (ROOT/'demo'/'reference.gz').is_file():

@@ -9,7 +9,7 @@ export const inside=(d,p)=>p.every((v,i)=>v>=-.49999 && v<d[i]-.5);
 export const transform=(m,p)=>m.slice(0,3).map(r=>r[0]*p[0]+r[1]*p[1]+r[2]*p[2]+r[3]);
 export const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e};
 export const text=(id,value)=>$(id).textContent=value;
-export const ramp=el=>el.style.setProperty('--at',((el.value-el.min)/(el.max-el.min))*100+'%');
+export const ramp=el=>el.style.setProperty('--at',(Number(el.max)>Number(el.min)?(el.value-el.min)*100/(el.max-el.min):0)+'%');
 export const rgb=hex=>[1,3,5].map(i=>parseInt(hex.substring(i,i+2),16));
 const palette={2:'#efc9ae',3:'#cc9d99',4:'#67b8d4',5:'#6299b7',7:'#94b9ba',8:'#80aaa6',10:'#b799d6',11:'#ec9a7e',12:'#c68f5b',13:'#f2cb74',14:'#588dae',15:'#6797c5',16:'#bbc59a',17:'#5ddcc0',18:'#eaac77',24:'#477197',26:'#a89ae2',28:'#82b8bf',41:'#eac6b3',42:'#c9a7a5',43:'#7bbcd4',44:'#82aecb',46:'#91b7be',47:'#8bafaf',49:'#bd9dd9',50:'#efa484',51:'#da9c63',52:'#eace88',53:'#55c9b4',54:'#ffba7b',58:'#9987dc',60:'#8acfcd'};
 const lobes=['#b395ba','#89bcbc','#d9a183','#a6b5d6','#88b69f','#c0aa8e','#c98f99','#8baacc','#b5c9a9','#c98f80','#83b5d0','#a195ca'];
