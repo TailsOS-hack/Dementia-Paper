@@ -148,3 +148,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Aligned the [prior-use rules](../../research/dementia_round3/source_history.py) for the prospective Round 3 code and the independent [preflight](data-eligibility.md). Explicitly included Harvard Dataverse 29352. The full prospective check also rejects historical exposure through secondary scans, including those outside the matching window.
 - Retained one index visit for both date windows. Verified that an early MCI or ambiguous assessment cannot be replaced with a later AD visit. The MCI registry remains separate. The clinical protocol, original results, eligibility approvals and historical receipts have not changed. Any new execution must pin and review the updated code manifest.
 - Checked CIMA-Q as another candidate. No new independent diagnostic data were used. All 323 tests in the full repository suite passed, plus 69 subtests. The run used synthetic fixtures and treated RuntimeWarning as an error. Three import-time SWIG deprecation notices were observed.
+
+## 29 December 2026 · Age-matched 3D ranking plan
+
+- Defined [P4](matched-ranking.md) before opening P3 pair results or adding any of the 144 P4 fits. It compares the 3D model to the regional classifier and other controls on the same excluded pairs. It also bounds the impact of age-matching choices using distinct participants.
+- Verified the design counts using training metadata alone. Tested the optimization against exhaustive enumeration on synthetic inputs. The first floating-point bootstrap implementation raised arithmetic warnings on a constant fixture. The revision uses integer counts of doubled votes. All 330 repository tests and 69 subtests passed with runtime warnings treated as errors.
+- Screened the GeNED.ar data description. Clinical authorization and separation of AD from mixed dementia would be needed. No independent AD evaluation was opened.
