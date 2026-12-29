@@ -386,3 +386,27 @@ python -m cortex.study.atlas_volume report "$PRIVATE"
 ```
 
 The first two steps verify the release, reconstruct physical coordinates and check every voxel against the raw storage representation before segmenting anything. The third uses only T1 intensities to estimate structures. The last compares complete structures in physical space. Mask files, receipts, per-person results and counts originate under `$PRIVATE/anatomical-agreement`. Review aggregate results before sharing. V2 is a separate research script. The DICOM application does not accept these MINC inputs.
+
+## Motion-tolerant training experiment
+
+The [P6 protocol](../docs/whole-volume/motion-training.md) compares three deterministic anatomical readouts. Use the same protected development cache, P2 training variants, fold assignments and pinned versions. The input generator can resume interrupted work. Every retained input requires a fresh segmentation for that variant. Never edit a failure to force completion.
+
+```sh
+python -m cortex.study.motion_augment "$PRIVATE"
+python -m cortex.study.motion_fit "$PRIVATE" fit
+```
+
+Verify the printed digest against `motion-training/lock.json`. Preserve a separate read-only record of that digest in `$PRIVATE/motion-training-selection.sha256`. From another verified checkout with a separate matching environment, point to the same protected inputs and run the following. This repeats all 33 model fits and writes only the private comparison receipt. The original model record must remain unchanged.
+
+```sh
+python -m cortex.study.motion_fit "$PRIVATE" repeat
+```
+
+After checking the receipt and completing the original P2 comparisons, run the clinical development analysis. The last command additionally requires both unchanged R2 and R3 studies. It verifies the full motion archive, the same participants and the earlier coverage counts. Do not treat stability on volunteers as accuracy.
+
+```sh
+python -m cortex.study.motion_clinical "$PRIVATE"
+python -m cortex.study.motion_penalty "$PRIVATE"
+```
+
+Keep the entire `motion-training` folder in restricted storage. Never load any of these coefficients into the DICOM viewer. The source and synthetic exercises do not confer permission for clinical use.
