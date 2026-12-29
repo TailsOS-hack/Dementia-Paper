@@ -231,3 +231,8 @@ python -m cortex.study.native_occlusion "$PRIVATE"
 ```
 
 Keep every arm, control and failure. These exploratory analyses reuse development data. Do not change calibration in the app or qualify a diagnostic model from either result.
+
+## Reader and attribution verification
+
+- [Reader comparison](../docs/whole-volume/dicom-evidence.md) checks authorized DICOM and reference NIfTI pairs. It never loads a classifier. Keep all source material local.
+- [WHV-X3](../docs/whole-volume/centering.md) requires the sealed P1 checkpoint, evaluation report and private signed validation maps. Run `python -m cortex.study.centering "$PRIVATE"` after P1. It checks E in a separate numerical implementation and analyzes the dependence of the signed field on the definition of the last-layer features. It does not replace the map in the application.

@@ -6,11 +6,16 @@ Round 3 review or required verification. Run only in a protected environment.
 """
 from collections import Counter,defaultdict
 import re
+import unicodedata
 
 REVIEWS=('rights','ethics','deidentification','crosswalk','pretraining','provider_mapping',
          'institution_independence','reference_standard')
 USED=('besga','3935636','dataverse29352','dvn29352','harvard29352','ds007561','ds004712',
-      'ds003592','mendeley','alzaset','oasisjpeg','oasis1jpeg')
+      'ds003592','mendeley','alzaset','oasisjpeg','oasis1jpeg',
+      'ds007857','ds004173','ds004332','ds004856','ds004711','ds005123','ds004718',
+      'onharmony','michiganneuraldistinctiveness','mrart','dallaslifespan',
+      'agerisk','lpphk','lepetitprincehongkong','socialrewardandnonsocialrewardprocessing',
+      'dcmqage','dcmqaphilipsenh','dfspspiritsub01','22697454','icbm152','mni152')
 ROLES=('development','external')
 FIELDS=('age','sex','education','reported_group','scanner','field_strength','protocol')
 
@@ -26,11 +31,14 @@ def canonical(value):
 
 
 def source_form(name):
-    return re.sub('[^0-9a-z]','',canonical(name).casefold())
+    chars=unicodedata.normalize('NFKC',canonical(name)).casefold()
+    return ''.join(ch for ch in chars if ch.isalnum())
 
 
 def history(name):
+    """Catch familiar first-party and mirrored names in addition to custodian registries."""
     key=source_form(name)
+    require(key,'A source needs a resolvable canonical name')
     return any(old in key for old in USED)
 
 
@@ -100,6 +108,8 @@ def preflight(scans,visits,*,reviews,blocked_people,blocked_pixels,aliases):
         source=aliases[s['source']]
         if history(source) or history(s['source']) or pixel in blocked_pixels or person in blocked_people:
             blockers.add(person)
+        # Canonical provider names may differ only by spacing, case or punctuation.
+        source=source_form(source)
         local=(source,s['local_key'])
         require(linkage.setdefault(local,person)==person,'Conflicting person crosswalk')
         require(images.setdefault(pixel,person)==person,'Identical image assigned to different people')
@@ -136,10 +146,16 @@ def preflight(scans,visits,*,reviews,blocked_people,blocked_pixels,aliases):
         both[role]=len({institution for (institution,_),groups in site_groups.items()
                         if {'AD','CN'}.issubset(groups)})
     missing=Counter(f for row in selected for f in row['missing'])
+    incomplete={role:False for role in ROLES}
+    for row in selected:
+        for arm in ('AD','CN'):
+            if not counts[row['role'],row['institution'],row['site'],arm]:
+                incomplete[row['role']]=True
     require(len(people)==sum(exclusions.values())+len(selected),'Unreconciled flow')
     return dict(unique_people=len(people),counts=counts,excluded=exclusions,missing=missing,
                 primary_private=selected,same_index_90=sum(r['within_90'] for r in selected),
                 sites_with_both_classes=both,minimum_institutions=all(n>=2 for n in both.values()),
+                incomplete_site_strata=incomplete,
                 authorized_to_train=False,external_release_allowed=False)
 
 
@@ -148,5 +164,6 @@ def disclosure(report,floor):
     require(type(floor) is int and floor>0,'Independently review the applicable minimum cell rule')
     return dict(has_eligible_records=bool(report['primary_private']),
                 minimum_institutions=report['minimum_institutions'],
+                incomplete_site_strata=any(report['incomplete_site_strata'].values()),
                 requires_suppression=any(n<floor for n in report['counts'].values()),
                 needs_review=True,external_release_allowed=False)

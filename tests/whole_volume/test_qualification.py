@@ -64,6 +64,26 @@ class CustodyTests(unittest.TestCase):
         cross=assess([scan(),scan(site='two',series='new',role='external')],[visit(0)])
         self.assertEqual(cross['excluded']['multiple_partitions'],1)
 
+    def test_all_pilot_and_technical_releases(self):
+        for label in ('007857','004173','004332','004856','004711','005123','004718','003592','004712','007561'):
+            path='https://doi.org/10.18112/openneuro.ds'+label+'.v2.1.0'
+            self.assertFalse(assess([scan()],[visit(0)],aliases={'original':path})['primary_private'])
+        for label in ('MR-ART','Le Petit Prince Hong Kong','dcm_qa_ge','dfsp-spirit/sub-01',
+                      'dcm_qa_philips_enh','Dallas Lifespan Brain Study','MNI-152'):
+            s=dict(scan(),source=label)
+            r=assess([s,scan(series='later')],[visit(0)],aliases={label:'unknown','original':'fresh'})
+            self.assertEqual(r['excluded']['historical_or_pretraining_overlap'],1)
+        self.assertEqual(len(assess([scan()],[visit(0)],aliases={'original':'研究中心'})['primary_private']),1)
+        self.assertFalse(assess([scan()],[visit(0)],aliases={'original':'ＤＳ００７８５７'})['primary_private'])
+        with self.assertRaises(ValueError):
+            assess([scan()],[visit(0)],aliases={'original':'---'})
+
+    def test_equivalent_provider_aliases_share_a_crosswalk(self):
+        first=scan()
+        later=dict(scan(key='other',series='second'),local_key='person',source='second_source')
+        with self.assertRaises(ValueError):
+            assess([first,later],[],aliases={'original':'New Cohort','second_source':'new-Cohort'})
+
     def test_no_automatic_release(self):
         scans=[]
         visits=[]
@@ -77,6 +97,12 @@ class CustodyTests(unittest.TestCase):
         self.assertTrue(disclosure(r,5)['requires_suppression'])
         self.assertFalse(disclosure(r,5)['external_release_allowed'])
         self.assertFalse(r['authorized_to_train'])
+        self.assertFalse(disclosure(r,1)['incomplete_site_strata'])
+        extra=scan('third',site='extra',series='third',role='external')
+        check=assess(scans+[extra],visits+[visit(0,key='third')])
+        self.assertTrue(check['minimum_institutions'])
+        self.assertTrue(disclosure(check,1)['incomplete_site_strata'])
+        self.assertFalse(check['external_release_allowed'])
         scans[5]['institution']='0'
         with self.assertRaises(ValueError):
             assess(scans,visits)
