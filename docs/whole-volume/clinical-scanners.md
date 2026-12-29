@@ -2,6 +2,8 @@
 
 **Source review only, 29 December 2026 UTC.** No application, data transfer, new research contact or permission has been obtained. No person, scan or diagnosis from these resources entered the study. These are possible sources for testing under supervision within a future authorized environment. Use the [eligibility and custody rules](data-eligibility.md) before any study. Neither set of published counts establishes a sample for the [primary comparison](protocol.md).
 
+Also see the [South London and Maudsley Image Bank review](south-london.md) for an additional clinical imaging source, questions about record linkage and the limits of using an absence of diagnosis as a clinical reference.
+
 ## Oxford Brain Health Clinic
 
 The [Oxford clinical protocol and initial results](https://doi.org/10.1016/j.nicl.2022.103273) describe memory service referrals and a 3 T examination with a 1 mm T1 MPRAGE. Figure 2 reports different attendance, scan completion, permission and research completion counts. Among 108 attendees, 100 finished the clinical scans, 95 consented to research use of their clinical MRI, and 47 completed all the additional research scans. Requiring the extra sequences for a T1 experiment could select people better able to tolerate prolonged scanning.

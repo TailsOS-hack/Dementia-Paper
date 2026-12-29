@@ -612,3 +612,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - [Full results](center-results.md) cover 281 planned development participants. Each group supplied an assessment that excluded it from training and calibration. The primary comparison of nine versus all axial positions had no overall decision estimate. Even perfect detection among the scored participants could not meet the 90% calibration requirement in two folds.
 - With the separately specified balanced cutoff, the 3D model with estimated anatomy reached 70.9% balanced accuracy versus 54.1% for the all-position axial model. Regional volumes alone gave a similar ranking to the 3D model. These comparisons are exploratory and conditional on these groups.
 - All 84 neural fits, 3,024 epoch records, stored scores and calibrations matched in a second execution. No model met the requirements for a strong performance claim. The application, calibration and independent test remain unchanged.
+
+## 29 December 2026 UTC · Limits of a cutoff and data for field testing
+
+- The [operating analysis](operating-results.md) found that changing only the cutoff of the original app could reach 71.0% at best for the weakest class rate across Bogotá and Santiago. This is a retrospective ceiling, calculated using outcomes. No new cutoff was selected.
+- The same report gives six hypothetical referral settings and ranges across equally good age and sex matches. Independent calculations verified the extremes of all 108 matched comparisons. Clarified that the L1 denominator describes records because exact participant identity remains uncertain.
+- Reviewed the [South London and Maudsley Image Bank](south-london.md) for future technical and demographic testing. The aggregate sequence counts require reconciliation and the no-diagnosis reference group cannot establish normal cognition. No request, access or patient-level processing took place.
