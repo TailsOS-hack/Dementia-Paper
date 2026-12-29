@@ -653,3 +653,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added a [retrospective resampling study](rank-resampling.md) after reading the missing-rank endpoints. It asks how the endpoints change when records receive different weights. Previously reported estimates and the original five contrasts remain fixed.
 - The synthetic check verified 625 small tables by exhaustive enumeration. With 281 artificial records the programs reproduced 150 interval summaries, 100 conditional variances and 50 sign tables. No access to additional clinical records or change to Cortex.
+
+## 29 December 2026 UTC · Resampling the ranking bounds
+
+- In the [paired resampling results](rank-resampling-results.md) the lowest possible 3D E minus all-axial B ranking difference on all planned records was 0.0599. Its central 95% interval across resamples ran from −0.0167 to 0.1405. The positive endpoint for these records does not establish a positive difference at a new site.
+- A second calculation verified all 150 intervals, 100 exact conditional variances and 50 sets of sign counts. The training and clinical evaluation rules remain unchanged.
