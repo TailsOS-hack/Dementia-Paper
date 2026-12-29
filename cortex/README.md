@@ -308,3 +308,7 @@ python -m cortex.study.reference_bounds "$PRIVATE" combine
 ```
 
 The sign bounds compare equivalent internal references while holding the classifier fixed. A change in sign at one position need not coincide with a change elsewhere. Never interpret the lower envelope itself as a single feasible heatmap. Keep the full tables, folds, fields and source records private.
+
+### Prospective design check with invented records
+
+Run `python -m cortex.study.rehearsal` to check how very different site sizes, failures and timing windows affect a fictional paired comparison. See the [rehearsal](../docs/whole-volume/rehearsal.md) for assumptions. The exercise takes no data arguments and does not change any external study control.

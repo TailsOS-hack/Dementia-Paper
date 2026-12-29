@@ -161,3 +161,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - [U1](threshold-results.md) changed model E's decision for four of 32 development participants under single calibration deletions. Independent enumeration of raw-score cutoffs confirmed the changes across all 11 models. The original rules remain unchanged.
 - [Cortex 1.2](dicom-evidence.md) now compares three heatmaps at a fixed decision. Independent gradients, spatial alignment, assembled display values, regional shares and sign checks passed on two training-only fixtures, each tested in two lossless representations. Native WebKit and isolated Chromium checks passed. The whole repository passed 337 tests and 69 subtests with runtime warnings treated as errors. Three SWIG deprecation notices remain.
 - Screened the Chinese BCAS and Indian LASI-DAD [resources](data-eligibility.md). Both require formal access. No independent clinical outcomes were opened.
+
+## 29 December 2026 · Rehearsal of the proposed external comparison
+
+- Constructed a [synthetic rehearsal](rehearsal.md) with two fictional sources for reserved calibration and two unequal fictional evaluation sites. It detects a reversal between pooled and site-weighted accuracy, accounts for failed predictions, checks matching and keeps MCI separate.
+- Compared paired intervals against direct participant resampling. Verified rankings and average precision exhaustively for one seven-record example with three possible score levels. All 355 repository tests and 69 subtests passed with runtime warnings treated as errors. Three import-time SWIG deprecation notices remain.
+- This exercises software only. It provides no evidence of performance in a new patient cohort. No training protocol, evaluation approval or clinical-use status changed.
