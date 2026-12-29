@@ -324,3 +324,27 @@ python -m cortex.study.cache "$NEW/development" "$NEW/tensors"
 ```
 
 Continue from the fit commands above, using the new private directory as `PRIVATE`. No clinical label enters the geometry transform. The independent reconstruction is intentionally restricted to the previous 32 training and 11 validation participants. Keep all inputs, caches, IDs, logs and output hashes in authorized storage. The script never extracts registered derivatives or historical test volumes.
+
+## Complete-volume weighting experiment
+
+[WHV-P5](../docs/whole-volume/slice-weighting.md) trains two additional axial pooling rules on the 32 original participants. Its inputs depend on the earlier P1 and P2 locks. It never replaces E. Use an isolated private study copy. On the original Mac, the MPS backend supports the two-dimensional encoders. Use `--device cpu` elsewhere and report the change of environment.
+
+```sh
+python -m cortex.study.slice_weight train "$PRIVATE" --device mps
+python -m cortex.study.slice_weight seal "$PRIVATE"
+```
+
+Verify the printed SHA-256 against `slice-weighting/lock.json`. Preserve the digest separately as `$PRIVATE/slice-weighting-selection.sha256` before running the comparisons. Retain the original study reports. After completing the P2 assessment, run the first command below. After R2 and the separate motion comparison, run the second.
+
+```sh
+python -m cortex.study.weight_eval "$PRIVATE"
+python -m cortex.study.weight_motion "$PRIVATE"
+```
+
+The local clinical file uses the original nested cutoffs and the separate historical validation results. The motion file uses the same protected inputs as the volunteer study. In a separate, verified workspace with a matching P2 reconstruction, repeat the training and lock steps, preserving the second receipt. Compare protected records without copying any checkpoints into the source tree.
+
+```sh
+python -m cortex.study.weight_repeat "$PRIVATE" "$REPEAT" "$CHECKS/slice-weighting.json"
+```
+
+This comparison requires exactly the same training method and checkpoint bytes. It normalizes only recorded time and the resulting history-dependent receipt fields. Keep individual predictions and all intermediate files private.

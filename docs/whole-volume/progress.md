@@ -174,3 +174,10 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - The [Korean data review](data-eligibility.md) distinguishes one large published K-ROAD subgroup with paired imaging from counts of MRI images in another source. No participant from those sources has entered this project.
 - Specified [WHV-P5](slice-weighting.md) after the original pooling result. Compare complete axial encoders with tissue-area pooling and a constrained learned alternative. The reference experiments, anatomy assumptions, prior decisions and locked application remain unchanged. No P5 training or outcome comparison has occurred.
 - The full local software run passed 361 tests and 69 subtests, including six source checks with invented data. Tests reject invalid source keys, wrong checksums, omitted groups and changed cache metadata, and check which archive members the reader opens.
+
+## 29 December 2026 UTC · Complete axial weighting implementation
+
+- Added [P5](slice-weighting.md) training, a separate seal, clinical evaluation, paired motion comparison and training reproduction, with the [protected workflow](../../cortex/README.md). The application still uses the original E ensemble.
+- The implementation checks each position’s weight against estimated occupied area and reconstructs a fitted logit from per-plane contributions. Removing learned weighting tests dependence on that choice. No pooling weight is a disease map.
+- All 375 tests and 69 subtests passed locally. The new numerical checks include complete support, an extreme attention vector, empty positions, reconstruction, numerical ties, alteration of omitted participants, registered failures, matched movement and changed checkpoint bytes.
+- Separate disposable rehearsals used invented small volumes and two epochs on CPU and on Apple GPU. On each backend all 66 tiny fits completed, resumed without retraining, sealed, reloaded on CPU and passed the replay checks. Each rehearsal rejected a deliberately altered weight file. The P5 study fits remain separate and have no reported outcome yet.
