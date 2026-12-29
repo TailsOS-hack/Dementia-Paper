@@ -580,3 +580,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - [The targeted plane study](weak-response-results.md) found positive derivatives on all 48,315 planes before and after calibration. Twelve remained below the required score activity. Their small artificial intensity changes left the working-precision outputs unchanged. So did the changes to their above-floor matches.
 - The independent replay verified 102 ensemble evaluations on 17 unique selected planes after a correction to the order of arithmetic in one exact receipt check. No study cutoff, parameter or prior result changed.
+
+## 29 December 2026 UTC · Testing limited scan coverage
+
+- Verified all 1,614 original faces and [4,644 controlled cuts](boundary-results.md) on frozen estimates. All cuts triggered the area rule. They use related observations from 258 accepted scans.
+- Recorded [a separate challenge](coverage-replay.md) to rerun tissue estimation on 32 clean training acquisitions and 96 matched pairs of shortened and zero-padded copies. Keep model inference disabled, and keep the original acceptance rule unchanged.
