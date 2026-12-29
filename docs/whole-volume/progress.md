@@ -663,3 +663,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Defined the [paired anatomical study](paired-anatomy.md) before registering the images or measuring agreement. The 20 people are eligible only for an anatomical measurement check.
 - Added release and center aliases to the prior-use screen for future qualification. The screen cannot establish independent subjects or study approval.
+
+## 29 December 2026 UTC · Input checks for same-day anatomical measurements
+
+- Added the [private offline intake and segmentation workflow](paired-anatomy-execution.md). It links each T1 to the specified field and run, checks physical coordinates and pixels using two readers, and keeps failed segmentations in the audit.
+- Synthetic tests cover ambiguous exports, swapped files, replay changes, axis order, units, origin shifts and reversals. No classification or clinical threshold is part of this check.
