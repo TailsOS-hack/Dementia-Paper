@@ -110,7 +110,7 @@ def analyze(root,lock,old,nets,params,group):
     complete = eligible(maximum,tests)
     summary = dict(n=len(rows),maximum=maximum,decision_checks=tests,calculation=audit_methods,
                    single_vs_recorded_logit=float(np.max(np.abs(np.array(singles)-raw))),
-                   maximum_above_app_tolerance=sum(k>1e-6 for k in estimates['score']),
+                   maximum_above_app_tolerance=int(sum(k>1e-6 for k in estimates['score'])),
                    permitted=complete)
     if complete:
         summary['estimates'] = {k:xi.summary([r[k] for r in observations]) for k in observations[0]}
