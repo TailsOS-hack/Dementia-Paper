@@ -475,3 +475,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Compared the [released group definitions](clinical-reference.md) against the study registry, source reports and data notices. The Besga age criterion and sharing statement need reconciliation with the release. The BrainLat assessment schedule is documented at the study level. Individual dates and independence of the reference assessment remain uncertain.
 - Checked the source identifiers, published criteria, MRI interval and development age range. Preserved the original assignments and all evaluation restrictions. No outcome, model or threshold changed.
+
+## 29 December 2026 UTC · Second calculation of three-center results
+
+- Added a [separate arithmetic check](center-verification.md) before model fitting. It checks training exclusions, calibration, decision rules, failure counts, subgroup suppression, resampling and the prioritization decision.
+- A rehearsal on 281 artificial records reproduced all 5,014 estimates and intervals, including undefined results, over 10,000 resamples. It checked 36 seed rankings and 40 calibration attempts. The four constant-score examples had no fitted calibration. The largest verified excess loss bound for the fitted calibrations was below 0.0000000001.
+- All 902 tests and 323 subtests passed with runtime warnings promoted to errors outside explicit warning tests. Three SWIG import deprecations remain. The results above concern simulated records. The development scans were still in preparation.
