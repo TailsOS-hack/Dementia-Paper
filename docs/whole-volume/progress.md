@@ -126,3 +126,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Defined [P3](paired-ranking.md) before running the additional fits. Each possible AD–CN pair will be compared with a single shared fitted ensemble per arm. This assesses ranking under a different training size. It cannot change the locked development classifications.
 - Added synthetic tests for all 231 training partitions, the held-out score order, control scaling, invalid weights and histories, crossed resampling and ties. All 196 tests passed.
+
+## 29 December 2026 · Locked anatomy comparison and reporting checks
+
+- Completed all 66 [I1](structure-training.md) fits and locked their models, thresholds, calibration and analyses under `6fd3860ef5f34ea8d87e80df73522cf523ae897d07f554d4b187887ad30b5941`. Verified a separate copy of the digest before scoring any assessment data with these arms.
+- All 103 Basel [age-reference](age-training.md) scans passed the required checks. Of 19,776 acquired planes, all 14,336 containing segmented brain reached the computational grid. No diagnosis was assigned. The reference supplies one anatomical direction per decade. It provides no clinical validation.
+- Added a [descriptive audit](development-tables.md) of class denominators, calibration, ranking within and across folds, and demographic subgroup suppression. This report will follow the locked assessments. Added [source screening](data-eligibility.md) notes for two further cohorts. All 199 software tests passed.
