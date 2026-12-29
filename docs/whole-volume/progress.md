@@ -648,3 +648,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [model comparisons](candidate-results.md) cover three whole-scan representations and a five-member combination. All 91 additional readouts reproduced. The independent checks covered 17,370 summaries. The local ranking model achieved 74.3% balanced accuracy at the secondary balanced rule. Its primary three-group comparison was unavailable. The guarded combination did not improve the weakest group.
 - The [uncertainty checks](ambiguity-results.md) show that the order of the axial models could reverse under arbitrary assignments for the missing records. Model E retained a higher rank than B at both extremes in this sample. Across 12 class and group combinations the prediction set study returned the source label alone on average for 41.3% of planned records. No model, threshold or policy advanced into Cortex.
+
+## 29 December 2026 UTC · Separate sampling variation from missing scores
+
+- Added a [retrospective resampling study](rank-resampling.md) after reading the missing-rank endpoints. It asks how the endpoints change when records receive different weights. Previously reported estimates and the original five contrasts remain fixed.
+- The synthetic check verified 625 small tables by exhaustive enumeration. With 281 artificial records the programs reproduced 150 interval summaries, 100 conditional variances and 50 sign tables. No access to additional clinical records or change to Cortex.
