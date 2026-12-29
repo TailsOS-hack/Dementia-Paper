@@ -1,6 +1,6 @@
 # Frame storage and the packaged Cortex result
 
-**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. The first trials used one private Cortex 1.4 build and its original WHV-P1 E selection. The 1.5 repetition below kept that selection. No model selection, training or assessment on new participants.
+**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. The first trials used one private Cortex 1.4 build and its original WHV-P1 E selection. The 1.5 and 1.6 repetitions below kept that selection. No model selection, training or assessment on new participants.
 
 ## Replaying the previous research outputs
 
@@ -43,6 +43,10 @@ A separate program rechecked the release identity, selection, method digests, sc
 The new inspection step identified exact repetitions in the original **synthetic** test image. Comparing all nonuniform planes found five pairs of identical arrays across the three axes. The artificial pattern repeated every 57 units. We kept this input as a rejection check for each format and made a second pattern with period 149, longer than any axis. It contained no duplicate nonuniform planes. All four positive tests recovered the original data and produced the three expected displays. No participant image or acceptance rule was changed to pass the test.
 
 With version 1.5, we repeated the eleven previous tensor checks and the 96 orientation trials. An independent comparison found identical numerical results for all 32 training records, the 11 replays and every aggregate above, including 14,335 active tissue planes and 288 map displays. Version-specific software receipts were checked separately. The repeated measurements do not increase the sample size.
+
+## Repetition with Cortex 1.6
+
+The 1.6 release added an experiment that blurs copies of the processed inputs. We repeated the 96 storage trials and 11 tensor checks. The independent comparison checked the new software identity and compared every numerical record against both earlier builds. All counts and error measures matched. This includes 19,952 stored planes, all 14,335 tissue planes with detectable response and 288 map displays. The trial does not rerun the blur experiments on these 96 inputs. See the [separate whole-worker comparison](dicom-evidence.md).
 
 ## Limits
 

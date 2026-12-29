@@ -8,8 +8,8 @@ const facing=(m,k,sign)=>{
  const r=m.slice(0,3).map(v=>v[k]*sign),abs=r.map(Math.abs);
  return r.map((v,i)=>[Math.abs(v),v>0?'SAR'[i]:'IPL'[i]]).sort((a,b)=>b[0]-a[0]).filter(a=>a[0]>.18).map(a=>a[1]).join('');
 };
-function plane(index){
- const {scene:s,point:q}=state;
+export function plane(index,q=state.point){
+ const s=state.scene;
  const [d,h,w]=s.dims;
  if(index===0)return{w,h,n:d,z:Math.round(q[0]),pos:[q[2],h-1-q[1]],xyz:(x,y,z)=>[z,h-1-y,x],dir:directions[index]};
  if(index===1)return{w,h:d,n:h,z:Math.round(q[1]),pos:[q[2],d-1-q[0]],xyz:(x,y,z)=>[d-1-y,z,x],dir:directions[index]};

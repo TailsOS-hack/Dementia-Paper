@@ -600,3 +600,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [D2 protocol](reacquisition.md) covers ten people in the 56–89 age range with a repeat acquisition during the same visit. D1 continues to use run 1 exclusively. We recorded D2 before retrieving run 2. The planned technical comparison concerns availability, score changes, estimated volumes and explanation stability.
 - Earlier [scanner](repeatability.md) and [motion](motion.md) checks remain separate. Motion-triggered repeat acquisitions cannot estimate reliability for everyone, and a repeat is not a reference diagnosis.
+
+## 29 December 2026 UTC · Cortex 1.6
+
+- Added **Test this map** to the same workspace as the DICOM reader, original frames and 3D view. Compare the score response after changes to normalized signal, estimated anatomy or both. The matches are approximate and the edited inputs are artificial. See the [method](map-intervention.md) and [aggregate results](map-intervention-results.md).
+- The [application tests](dicom-evidence.md) confirmed 216 edits on four representations of two training scans. The [storage tests](orientation-results.md) reproduced every result from 96 orientation trials. Neither comparison adds new participants.
+- The classifier, calibration and decision rule remain frozen. The [model card](model-card.md) distinguishes these engineering checks from missed cases, false alarms and scans the app cannot score. The restricted clinical evaluation remains unopened.

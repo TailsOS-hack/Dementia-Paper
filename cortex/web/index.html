@@ -51,7 +51,9 @@
    <div class="mapref" id="mapRef" hidden>
     <span id="mapRefLabel">Reference</span><div class="mapTabs" id="mapTabs" role="group" aria-labelledby="mapRefLabel"></div>
    </div>
-   <p class="micro" id="heatCaption" aria-live="polite">Open a study to explore model attribution.</p>
+   <div class="mapAction"><p class="micro" id="heatCaption" aria-live="polite">Open a study to explore model attribution.</p>
+    <button type="button" id="testMap" aria-haspopup="dialog" aria-controls="mapExperiment" hidden>Test this map <span aria-hidden="true">↗</span></button>
+   </div>
   </div>
  </section>
  <section class="pane" id="slices">
@@ -95,12 +97,73 @@
  <div id="working" hidden><p id="step" aria-live="polite"></p><progress id="progress" max="100" value="0"></progress><p class="micro">Local processing can take a few minutes. You can cancel at any time.</p><div class="row"><button id="stop" class="quiet">Cancel</button><button id="replace" class="primary">Choose another scan</button></div></div>
  <div id="selectSeries" hidden></div><div id="failed" hidden><p id="reason" class="error"></p><button class="primary" id="retry">Choose another scan</button></div>
  <div id="info" hidden><p>Cortex is a local research viewer for structural T1 MRI. It processes one series at a time and clears the prior result before a new analysis starts.</p>
- <p>The WHV-P1 pilot used 32 development participants for training and 11 for validation. It distinguishes two source labels, Alzheimer’s dementia and cognitively normal. The locked 3D model used MRI intensity and estimated tissue volumes. It classified 9 of 11 development scans correctly. The matched nine-slice model classified 10 of 11 correctly. There is no independent clinical validation. Mild cognitive impairment is outside this task. In a separate aging study, older volunteers averaged 0.22 higher on the 0 to 1 scale than younger volunteers. Age and scanner differences can complicate interpretation.</p>
- <p>Grad-CAM estimates where model features support the displayed class. It cannot locate disease. Some map patterns persisted after training with shuffled labels. The model relied heavily on tissue measurements in development tests. Changing the view never changes the score. The public template illustrates the response to an average brain. The separate archived example has only nine sampled planes.</p>
+ <p>The WHV-P1 pilot used 32 development participants for training and 11 for validation. It distinguishes two source labels, Alzheimer’s dementia and cognitively normal. The locked 3D model used MRI intensity and estimated tissue volumes. It classified 9 of 11 development scans correctly. The matched nine-slice model classified 10 of 11 correctly. In two additional development groups, the app identified 78 of 129 AD cases. It missed 34 and gave no result for 17. Among 120 controls, 99 were classified correctly, 15 were flagged and 6 received no result. There is no independent clinical validation. Mild cognitive impairment is outside this task. In a separate aging study, older volunteers averaged 0.22 higher on the 0 to 1 scale than younger volunteers. Age and scanner differences can complicate interpretation.</p>
+ <p>Grad-CAM estimates where model features support the displayed class. It cannot locate disease. Some map patterns persisted after training with shuffled labels. The model relied heavily on tissue measurements in development tests. Use Test this map to compare changes to highlighted and matched blocks on temporary copies. The original score stays fixed. The public template illustrates the response to an average brain. The separate archived example has only nine sampled planes.</p>
  <p>Check the scan with the heatmap off. Use Play all to step through the original slices in order. Watch for motion blur, repeated edges and missing anatomy. A coverage check can pass on a scan with severe artifacts. If image quality is uncertain, set the prediction aside.</p>
  <p>Use the mouse wheel or arrow keys over a slice. Click any view to move the crosshair. Press Escape to return from an expanded view.</p>
  <p class="micro">Template © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. MNI152 2009a via Nilearn. Anatomy estimated with SynthSeg by Billot and colleagues. Three.js powers 3D rendering. Full credits accompany the app.</p></div>
  </section>
 </div>
+<dialog id="mapExperiment" aria-labelledby="expTitle" aria-describedby="expIntro">
+ <div class="expHeader">
+  <div><p class="expKicker" id="expRef"></p><h2 id="expTitle">Test this map</h2></div>
+  <span class="grow"></span><label id="expReferenceBox"><span>Reference</span> <select id="expReference" aria-label="Map test reference"></select></label>
+  <button type="button" id="expClose" class="icon" data-icon="x" aria-label="Close map test" title="Close" autofocus></button>
+ </div>
+ <div class="expContent" id="expContentTop">
+  <p id="expIntro"></p>
+  <p class="expNote" id="expMissing" hidden></p>
+  <div id="expWorkspace">
+   <div class="expLeft">
+    <div class="expBar">
+     <div id="expPlanes" role="group" aria-label="Map test plane" class="seg">
+      <button type="button">Axial</button><button type="button">Coronal</button><button type="button">Sagittal</button>
+     </div>
+     <span class="grow"></span><output id="expIndex" for="expRange"></output>
+    </div>
+    <div class="expImage" id="expImage">
+     <canvas id="expScan" aria-label="Marked comparison slice" tabindex="0" aria-describedby="expKeys"></canvas>
+     <span class="expWest"></span><span class="expEast"></span><span class="expNorth"></span><span class="expSouth"></span>
+    </div>
+    <div class="expSlider">
+     <button title="Previous plane" id="expPrev" aria-label="Previous map test plane">‹</button>
+     <input type="range" min="1" max="1" value="1" id="expRange" aria-label="Map test slice">
+     <button title="Next plane" id="expNext" aria-label="Next map test plane">›</button>
+    </div>
+    <div class="expBar expLegend">
+     <span><i></i>Highlights</span>
+     <span class="expAlt"><i></i>Compare</span>
+     <select id="expCompare" aria-label="Choose a comparison set">
+      <option value="2">Match 1</option><option value="3">Match 2</option><option value="4">Match 3</option><option value="5">Match 4</option><option value="1" title="Matched blocks with low support">Low set</option>
+     </select>
+    </div>
+    <div id="expPosition" aria-live="polite"></div>
+    <div class="expBar expActions">
+     <button type="button" id="expFind" title="Move to the highlighted block with greatest mean support">Top block</button>
+     <button type="button" id="expCursor">Scan cursor</button>
+     <span class="grow"></span><button type="button" id="expLocate" class="primary">Show in 3D</button>
+    </div>
+    <p class="micro" id="expKeys">Select a point or use the arrow keys on the image. The slider changes the slice.</p>
+   </div>
+   <section class="expRight" aria-label="Effects on the model score">
+    <div class="expQuestion">Score change across the whole scan</div>
+    <div class="expLead"><strong id="expDelta"></strong><span id="expDirection"></span></div>
+    <p id="expTarget"></p>
+    <table id="expTable" aria-label="Change in original class score in points out of 100">
+     <thead><tr><th scope="col">What changed</th><th scope="col">Highlights</th><th scope="col">Mean of 4</th><th scope="col">Difference</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <p id="expMeaning"></p>
+    <div class="expOne" aria-live="polite">
+     <h3 id="expMatch"></h3>
+     <p id="expSingle"></p>
+     <p id="expMatchInfo"></p>
+    </div>
+    <details id="expDetail"><summary>How the comparison works</summary><div id="expMethod"></div></details>
+    <p class="expNote" id="expWarning">Artificial changes show a response of this model. A different map reference can change the result. This cannot locate disease.</p>
+   </section>
+  </div>
+ </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

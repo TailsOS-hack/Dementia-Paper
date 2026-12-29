@@ -23,7 +23,7 @@ codesign --verify "$APP"
   cortex/study/frame_audit.py --synthetic
 ```
 
-Use version 1.5 with the matching source. The 1.5 comparison writes into its own audit directory to preserve the 1.4 records. Keep separate outputs for each distinct build or change in the test software.
+Use version 1.6 with the matching source. The 1.6 comparison writes to a separate audit directory to preserve the 1.4 and 1.5 records. Keep separate outputs for each distinct build or change in the test software.
 
 This mode constructs asymmetric artificial labels and intensity values on a 132 × 136 × 140 grid. It exercises the sealed E model and the app’s preparation, explanation, sensitivity, display and decision code in all four formats. It has no path to a participant, no source images and no real decision. The valid synthetic pattern has a period of 149, longer than the longest grid edge. An earlier pattern with period 57 created exact copies of varying planes across the center of the object. The [test suite](../../tests/whole_volume/test_frame_audit.py) keeps that input as a negative control for each of the same four representations. The reader must withhold reconstruction for that control. The valid input must reach the numerical comparison.
 
@@ -38,8 +38,10 @@ Only the authorized historical development study may enter this command. Set `ST
   cortex/study/frame_audit.py --study "$STUDY"
 ```
 
-The program verifies the runtime, package version, hashes for the 33 declared resources, import paths for numerical and application libraries, code identity and the sealed training and evaluation records. It checks the exact byte representations of the previous signed and member maps on the eleven reused inputs. For each training volume, it confirms the original pixels, tissue mask, tensor and projection. Only then does it pass the three allocated representations to the decoder. It recovers the original 1 mm image before applying the saved segmentation.
+The program verifies the runtime, package version, hashes for the 34 declared resources, import paths for numerical and application libraries, code identity and the sealed training and evaluation records. It checks the exact byte representations of the previous signed and member maps on the eleven reused inputs. For each training volume, it confirms the original pixels, tissue mask, tensor and projection. Only then does it pass the three allocated representations to the decoder. It recovers the original 1 mm image before applying the saved segmentation.
 
 Each successful representation must retain the original set of displayable maps. A map with no positive support can legitimately be absent. An unexplained calculation failure cannot substitute for an absent map. A disagreement stops the command. The private output contains no re-encoded images. Record and investigate the failure before any scientific interpretation. On an interrupted run the program can resume complete sets of three under the same input and method digests.
+
+The orientation replay checks predictions and the original and alternative display maps. The separate [packaged worker comparison](dicom-evidence.md) reruns segmentation on two training images and checks the [per-scan intervention experiment](map-intervention.md), including its block coordinates. Keep the two denominators separate.
 
 These tests sample one pipeline with known inputs. They cannot verify a scanner’s metadata, guarantee data privacy, establish performance across disease populations or validate the trained labels. An exact repetition of an incorrect prediction remains incorrect.

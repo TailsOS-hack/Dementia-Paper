@@ -221,6 +221,33 @@ class OriginalIdentity(TestCase):
         self.assertEqual(original.raw, fresh.raw)
         np.testing.assert_array_equal(original.signed, fresh.signed)
 
+    def test_secondary_output_and_independent_packaged_replay(self):
+        from cortex import scene
+        from cortex.study.parity import verify_experiment
+        project = SimpleNamespace(grid=np.eye(4), target=(64, 64, 64))
+        case = SimpleNamespace(projector=project, features=self.x)
+        labels = (self.x[1]>.1).astype('u1')
+        structures = SimpleNamespace(original_labels=labels, labels=labels, display_frame=np.eye(4),
+                                     to_display=lambda layer, _:layer.copy())
+        current, viewed = {}, {}
+        with mock.patch('cortex.sensitivity.source_profile', side_effect=ValueError('technical')):
+            details, heat, _ = scene.scores(case, structures, self.net, comparison=viewed, experiment=current)
+            self.assertIsNotNone(heat)
+            self.assertEqual(set(current['views']), set(e.REFERENCES))
+            self.assertTrue(all('effects' in q for q in current['views'].values()))
+            def replay():
+                return verify_experiment(self.net, case, np.eye(4), dict(analysis=details, experiment=current))
+            proof = replay()
+            self.assertEqual((proof['block_centers'],proof['edits'],proof['maximum']), (4096,54,0.))
+            current['frame'][1][3] += .001
+            with self.assertRaisesRegex(ValueError, 'positions'):
+                replay()
+            with mock.patch.object(e, 'study', side_effect=ArithmeticError('do not export')):
+                replacement, old, _ = scene.scores(case, structures, self.net, comparison={}, experiment=current)
+            self.assertEqual(current, {'unavailable':True})
+            self.assertEqual(replacement, details)
+            np.testing.assert_array_equal(heat, old)
+
     def test_changed_receipt_or_reference_rejected(self):
         for change in (dict(probability=.002), dict(called_ad=False), dict(threshold=.7),
                        dict(layer=(32, 32, 32)), dict(raw=[1., 2., 3.])):

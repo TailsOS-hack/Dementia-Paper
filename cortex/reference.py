@@ -23,6 +23,10 @@ def reference(illustrate=True):
         check('illustration' in meta and 'p' not in meta['illustration'] and
               meta['coverage']['brain']==meta['coverage']['covered'],'Missing example model')
         check(np.any(arrays['heat'])==meta['heat'],'Unexpected heatmap')
+        test=meta.get('experiment',{})
+        check(test.get('version')=='WHV-E3' and 'original' in test.get('views',{})
+              and all('effects' in v or 'unavailable' in v for v in test['views'].values()),
+              'Missing public map experiment')
     print('Public example',meta['original'],len(meta['regions']),len(meta['parcels']),
           '3D illustration',meta['heat'],flush=True)
     path=ROOT/'demo/reference.gz'

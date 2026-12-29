@@ -146,6 +146,46 @@ def verify_alternatives(net,case,frame,info,arrays):
     return dict(maps=errors,score_error=checks['score'],bounds=True,peaks=True,overlap=True)
 
 
+def verify_experiment(net, case, frame, info):
+    """Replay all 54 edits and verify the coordinate transform without a viewer."""
+    from cortex.study import intervention_check as replay, intervention_study as experiment
+    obj=info.get('experiment',{})
+    require(obj.get('version')=='WHV-E3' and set(obj.get('views',{}))==set(replay.VIEWS),
+            'Missing packaged map check')
+    matrix=np.asarray(obj['frame'])
+    require(matrix.shape==(4,4) and np.isfinite(matrix).all(), 'Wrong block coordinate system')
+    indices=np.indices((16,16,16),dtype=float).reshape(3,-1)
+    centers=np.vstack([indices*4+1.5,np.ones(indices.shape[1])])
+    # Explicit contraction avoids spurious BLAS status flags on large,
+    # narrow matrix products with the macOS Accelerate backend.
+    position=np.einsum('ij,jk->ik',np.linalg.solve(frame,case.projector.grid),centers)
+    projected=np.einsum('ij,jk->ik',matrix,position)
+    error=float(np.max(np.abs(projected[:3]-indices-.5)))
+    require(error<1e-8 and np.allclose(projected[3],1.) and
+            np.array_equal(np.floor(projected[:3]),indices),'Incorrect displayed block positions')
+    x=case.features
+    original=net.explain(x)
+    require(original.probability==info['analysis']['p'] and
+            ('AD' if original.called_ad else 'CN')==info['analysis']['target'],
+            'Different original decision')
+    states=[m.state_dict() for m in net.models]
+    cal=dict(slope=net.slope,offset=net.offset)
+    baseline,members=replay.direct(x,states,cal)
+    require(baseline==original.probability and members==original.raw,'Changed logits')
+    fields=experiment.fields(net,x,original)
+    blurred=replay.filter_axes(x)
+    edits=0
+    maximum=0.
+    for name in replay.VIEWS:
+        row=obj['views'][name]
+        n,difference=replay.replay(x,blurred,fields[name],row,baseline,original.called_ad,states,cal,True)
+        require(n==18 and 'unavailable' not in row, 'Expected complete experiment for this fixture')
+        edits+=n
+        maximum=max(maximum,difference)
+    return dict(edits=edits,block_centers=indices.shape[1],frame=error,maximum=maximum,
+                fingerprint=experiment.checksum(obj))
+
+
 def verify_cutoff(expected,observed,lock,tensors):
     """Independent brute-force omission check on the fixed validation rule."""
     from itertools import combinations
@@ -168,7 +208,7 @@ def verify_cutoff(expected,observed,lock,tensors):
     return True
 
 
-def audit(resources,source,tensors,run,out,compressed=False,comparison=False,cutoff=False):
+def audit(resources,source,tensors,run,out,compressed=False,comparison=False,cutoff=False,experiment=False):
     private(out)
     resources=resources.resolve()
     lock=verify_lock(tensors,run)
@@ -263,6 +303,9 @@ def audit(resources,source,tensors,run,out,compressed=False,comparison=False,cut
         if comparison:
             records[-1]['comparison']=verify_alternatives(net,actual,affine@orient,info,arrays)
             print('Verified both alternate overlays, region shares, peaks, overlap and bounds',flush=True)
+        if experiment:
+            records[-1]['experiment']=verify_experiment(net,actual,affine@orient,info)
+            print('Verified all displayed block centers and 54 model edits',flush=True)
         print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
         del arrays,data,raw,native
     require(seen=={160,176} and len(records)==2,'Wrong audit inputs')
@@ -277,5 +320,6 @@ if __name__=='__main__':
     cli.add_argument('--compressed',action='store_true',help='Use independent lossless codecs')
     cli.add_argument('--comparison',action='store_true',help='Check both E reference variants via autograd')
     cli.add_argument('--cutoff',action='store_true',help='Verify WHV-U2 with all 528 calibration omissions')
+    cli.add_argument('--experiment',action='store_true',help='Verify WHV-E3 edits on all three views')
     a=cli.parse_args()
-    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed,a.comparison,a.cutoff)
+    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed,a.comparison,a.cutoff,a.experiment)

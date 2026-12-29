@@ -129,3 +129,137 @@ main.big{grid-template-columns:1fr}main.big .pane:not(.bigPane){display:none}mai
 @media(max-width:1190px){.mapref{gap:8px}.mapref>span{min-width:74px}.mapTabs button{font-size:11.5px;padding:0 4px}}
 @media(max-width:404px){.mapref>span{min-width:0}.mapTabs button{font-size:11px;padding:0 3px}}
 @media(max-height:760px){.mapTabs button{min-height:23px}}
+
+/* Local paired map experiment. A closed dialog has no associated scan. */
+.mapAction{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.mapAction .micro{min-width:0}
+#testMap{font-size:12px;font-weight:600;gap:5px;color:var(--a);padding:4px 8px;background:#12312f;border:1px solid #29544d;border-radius:7px}
+#testMap:hover{background:#1d4944;color:#d9fffa}
+#testMap span{font-size:14px}
+#mapExperiment{padding:0;border:1px solid #384958;color:var(--text);background:var(--pane);border-radius:17px;width:min(1010px,96vw);height:fit-content;max-height:94vh;max-height:94dvh;overflow:hidden;box-shadow:0 20px 90px #0009}
+#mapExperiment[open]{display:flex;flex-direction:column}
+#mapExperiment::backdrop{background:rgba(1,5,10,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.expHeader,.expBar,.expSlider,.expLead,#expReferenceBox{display:flex;align-items:center;gap:10px}
+.expHeader{padding:14px 22px;border-bottom:1px solid var(--line);gap:18px}
+.expHeader h2{font-size:22px;font-weight:620;letter-spacing:-.04em}
+.expKicker{color:var(--a);font-size:11px;font-weight:600;letter-spacing:.055em;text-transform:uppercase}
+#expReferenceBox{font-size:12px;color:var(--muted)}
+#expReferenceBox select{font-size:13px;height:32px}
+.expContent{min-height:0;padding:17px 22px 21px;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden}
+#expIntro{font-size:13px;color:#c4d4df;line-height:1.5;margin-bottom:16px;max-width:860px}
+#expWorkspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+.expLeft,.expRight{min-width:0}
+.expLeft{border:1px solid #2a3a48;border-radius:13px;background:#091119;padding:13px;align-self:start}
+.expImage{position:relative;height:clamp(238px,37vh,375px);display:flex;justify-content:center;align-items:center;background:#010306;border-radius:7px;margin-top:11px;overflow:hidden;color:#a9c1cf;font-size:11px}
+.expImage span{position:absolute;pointer-events:none}
+.expWest{left:7px}.expEast{right:7px}.expNorth{top:2px}.expSouth{bottom:2px}
+#expScan{cursor:crosshair;touch-action:manipulation;display:block}
+.expSlider{margin:5px 0;gap:5px}
+.expSlider button{height:30px;min-width:24px;font-size:21px;line-height:1;color:#bfd4dd}
+.expSlider input{min-width:25px;flex:1}
+#expPlanes{display:flex;min-width:0}
+#expIndex{color:#9db1c1;font-size:12px;white-space:nowrap}
+.expLegend{margin:4px 0;border-block:1px solid var(--line);padding:10px 0;font-size:12px;color:#d6e4ee}
+.expLegend span{display:inline-flex;gap:6px;align-items:center}
+.expLegend i{width:11px;height:11px;border-radius:3px;background:#ffa137}
+.expAlt i{background:repeating-linear-gradient(135deg,#3cd6d5 0 2px,#278389 2px 4px)}
+.expAlt{margin-left:auto}
+#expCompare{height:29px;min-width:0}
+#expPosition{font-size:13px;color:#e9f1f6;font-weight:500;padding:8px 0 12px;overflow-wrap:anywhere}
+.expActions{gap:5px}
+.expActions button{padding:0 9px;height:32px;font-size:12px}
+.expActions button:not(.primary){border:1px solid #2f414f;color:#c1d5df}
+#expKeys{margin:11px 0 0}
+.expRight{padding-top:6px;font-size:13px;line-height:1.48;color:#bfd0db}
+.expQuestion{font-size:17px;color:var(--text);font-weight:600;letter-spacing:-.024em}
+.expLead{gap:17px;margin:10px 0;font-variant-numeric:tabular-nums}
+.expLead strong{font-size:37px;letter-spacing:-.05em;color:var(--a);white-space:nowrap;line-height:1.15}
+.expLead span{max-width:249px;line-height:1.35;font-size:13px;color:#e0edf4}
+#expTable{font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse;width:100%;margin:14px 0 9px}
+#expTable th,#expTable td{padding:9px 6px;border-bottom:1px solid #253340;font-weight:450}
+#expTable th:first-child{text-align:left;padding-left:4px}
+#expTable thead th{font-size:12px;line-height:1.22;color:#a4bbc9;font-weight:500}
+#expTable thead th:nth-child(2){color:#ffba77}
+#expTable thead th:nth-child(3){color:#65d6dc}
+#expTable tbody tr:last-child{background:#132c32;color:#fff}
+#expTable tbody tr:last-child td:last-child{color:#9cf1e4;font-weight:700}
+#expTable tbody td{white-space:nowrap}
+#expMeaning,#expMatchInfo,#expMethod{color:#9db3c2;font-size:12px}
+.expOne{background:#101e29;border-radius:8px;padding:11px 13px;margin:16px 0 13px;border:1px solid #263b4b}
+.expOne h3{color:#def1f9;font-size:13px}
+.expOne p{margin-top:5px}
+#expDetail summary{color:var(--a);cursor:pointer;font-size:13px;font-weight:500}
+#expMethod p{margin-top:9px}
+.expNote{color:#edc799;margin-top:14px;line-height:1.5;font-size:12px}
+#expMissing{font-size:14px;margin-bottom:9px}
+@media(max-width:910px){
+ #expWorkspace{gap:15px;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+ #expTable th,#expTable td{padding:7px 3px}
+ #expTable thead th{font-size:11px}
+ .expActions button{padding:0 7px}
+ .expHeader{padding:13px 15px}
+ .expContent{padding:15px}
+ .expImage{height:clamp(238px,39vh,325px)}
+ .expLegend{gap:6px}
+}
+@media(max-width:760px){
+ #mapExperiment{max-height:96dvh;border-radius:12px;width:96vw}
+ #expWorkspace{grid-template-columns:minmax(0,1fr);gap:15px}
+ .expKicker{font-size:10px;letter-spacing:.018em}
+ .expHeader{gap:6px;padding:10px 12px}
+ .expHeader h2{font-size:19px}
+ #expReferenceBox span{display:none}
+ #expReferenceBox select{max-width:115px;font-size:12px}
+ .expContent{padding:12px}
+ #expIntro{margin-bottom:12px;font-size:12px}
+ .expLeft{padding:10px}
+ .expImage{height:clamp(245px,36vh,330px)}
+ .expRight{padding:1px}
+ #expTable{font-size:12px}
+}
+@media(max-width:390px){
+ .mapAction{gap:5px}
+ #testMap{font-size:11.5px}
+ #expPlanes button{font-size:11px;padding:0 4px}
+ .expLeft{padding:7px}
+ #expCompare{max-width:94px}
+ .expLegend,.expActions button{font-size:11px}
+ .expLegend{gap:6px;flex-wrap:wrap}
+ .expLegend span{gap:4px}
+ .expActions button{padding:0 5px}
+ .expActions{gap:3px}
+ .expLead{gap:9px}
+ .expLead strong{font-size:29px}
+ #expTable{font-size:11px}
+ #expTable th,#expTable td{padding:8px 2px}
+ #expTable thead th{font-size:10.5px}
+}
+@media(max-height:740px) and (min-width:761px){
+ .expContent{padding-top:13px}
+ .expHeader{padding-block:10px}
+ .expImage{height:245px}
+ #expTable th,#expTable td{padding-block:6px}
+ #expIntro{margin-bottom:8px}
+ .expLead{margin-block:6px}
+ .expOne{margin-block:11px}
+}
+@media(max-width:420px){
+ #mapExperiment{max-width:96vw}
+ .expHeader h2{font-size:17px;white-space:nowrap}
+ .expHeader{padding:11px 9px}
+ #expReferenceBox select{max-width:105px;font-size:11px}
+ .expKicker{font-size:9px;letter-spacing:0}
+ .expHeader .icon{width:28px}
+ .expLegend select{padding-left:5px}
+ #expTable{table-layout:fixed}
+ #expTable td{font-size:11px}
+}
+@media(max-width:359px){
+ .expHeader h2{font-size:16px}
+ #expReferenceBox select{max-width:96px}
+ .expHeader{gap:3px}
+ .expLegend .expAlt{margin-left:auto}
+ .expLegend #expCompare{font-size:11px;width:80px;padding-inline:4px}
+ .expLeft{padding:6px}
+ .expContent{padding:9px}
+}

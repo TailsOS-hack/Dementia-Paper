@@ -1,4 +1,4 @@
-"""WHV-E2. Run as a script with the verified Cortex 1.5 Python interpreter.
+"""WHV-E2. Run as a script with the verified Cortex 1.6 Python interpreter.
 
 No network, no DICOM on disk and no new clinical predictions. Array reindexing
 uses the original pilot anatomy only after the canonical pixels match exactly.
@@ -32,14 +32,14 @@ else:
 import numpy as np
 import torch
 
-from cortex import (anatomy,cutoff,dicom_io,geometry,inference,map_comparison,networks,
+from cortex import (anatomy,cutoff,dicom_io,geometry,inference,intervention,map_comparison,networks,
                     readout,scan,scene,sensitivity)
 from cortex.study import prepare
 
 require=fx.check
 LIMIT=1.e-6
-OUTPUT='frame-audit-15'
-MODULES=(anatomy,cutoff,dicom_io,geometry,inference,map_comparison,networks,readout,scan,scene,
+OUTPUT='frame-audit-16'
+MODULES=(anatomy,cutoff,dicom_io,geometry,inference,intervention,map_comparison,networks,readout,scan,scene,
          sensitivity,prepare)
 
 
@@ -78,9 +78,9 @@ def components(where):
                 'Bad release digest or resource name')
         entries[rel]=d
     files={q.relative_to(root).as_posix() for q in root.rglob('*') if q.is_file()}
-    require(files==set(entries) and len(files)==33 and
+    require(files==set(entries) and len(files)==34 and
             {'weights/release.json','weights/candidate.pt','atlas/synthseg-2.0.onnx',
-             'fine/synthseg2pc_only.onnx'}<=files,'Unexpected release files')
+             'fine/synthseg2pc_only.onnx','intervention.py'}<=files,'Unexpected release files')
     return entries
 
 
@@ -96,8 +96,8 @@ def runtime():
         require(Path(module.__file__).resolve().is_relative_to(RESOURCES/'runtime'),
                 'Unexpected numerical library')
     info=RESOURCES.parent/'Info.plist'
-    require(plistlib.loads(info.read_bytes())['CFBundleShortVersionString']=='1.5',
-            'Use the Cortex 1.5 build under review')
+    require(plistlib.loads(info.read_bytes())['CFBundleShortVersionString']=='1.6',
+            'Use the Cortex 1.6 build under review')
     data=components(RESOURCES)
     for rel,d in data.items():
         if rel.endswith('.py'):

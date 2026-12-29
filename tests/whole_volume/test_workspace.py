@@ -34,6 +34,33 @@ class WorkspaceTest(TestCase):
              mock.patch.object(scene,'ROOT',new=scene.Path('nonexistent-assets')):
             return scene.decode(scene.build(b'',detail=False,ensemble=model))
 
+    def test_no_experiment_for_rejected_incomplete_or_unscored_input(self):
+        with mock.patch('cortex.intervention.study') as experiment:
+            for model,refuse in ((None,False),(self.model(),True),(self.model(True),False)):
+                info,_=self.inspect(model,refuse)
+                self.assertNotIn('experiment',info)
+            v,_,_=self.raw
+            header=dict(slices=1,rows=64,columns=64,flat=True)
+            with mock.patch.object(scene,'read_scan',return_value=(v[:1],None,header)):
+                with self.assertRaisesRegex(ValueError,'intensity'):
+                    scene.build(b'',detail=False)
+            stub=(v.transpose(1,0,2)[:1],None,header)
+            with mock.patch.object(scene,'read_scan',return_value=stub):
+                meta,_=scene.decode(scene.build(b'',detail=False))
+            self.assertNotIn('experiment',meta)
+            self.assertEqual(meta['mode'],'flat')
+            experiment.assert_not_called()
+
+    def test_secondary_failure_clears_receipt(self):
+        invalid=[dict(),dict(version='WHV-E3',frame=np.eye(4).tolist(),
+                  views=dict(original=dict(unavailable='amount')),probability=.4),
+                 dict(version='WHV-E3',frame=np.eye(4).tolist(),views=dict(original=dict(score=.12)))]
+        for value in invalid:
+            with mock.patch('cortex.intervention.study',return_value=value):
+                self.assertEqual(scene.map_test(None,None,None,None,None,None),{'unavailable':True})
+        with mock.patch('cortex.intervention.study',side_effect=RuntimeError('private error')):
+            self.assertEqual(scene.map_test(None,None,None,None,None,None),{'unavailable':True})
+
     def test_missing_weights_preserves_anatomy(self):
         meta,arrays=self.inspect(None)
         self.assertTrue(meta['anatomy'])

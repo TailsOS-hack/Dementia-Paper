@@ -142,8 +142,37 @@ def member_sensitivity(expl,ensemble):
                 changes=int(np.count_nonzero((reduced>=ensemble.threshold)!=expl.called_ad)))
 
 
-def scores(case,structures,ensemble,*,comparison=None):
+def map_test(net,x,explanation,comparison,projector,display_frame):
+    """A secondary experiment must never suppress the verified primary output."""
+    try:
+        from cortex.intervention import study
+        result=study(net,x,explanation,comparison,projector,display_frame)
+        expected={'original'}
+        if comparison:
+            expected.update(meta['key'] for meta,_,_ in comparison.get('views',()))
+        check(set(result)=={'version','frame','views'} and result['version']=='WHV-E3' and
+              set(result['views'])==expected and np.shape(result['frame'])==(4,4) and
+              len(json.dumps(result,allow_nan=False))<500_000,'Invalid map check.')
+        keys={'sets','fractions','tissue','occupancy','amounts','factors','error','effects','residual'}
+        for record in result['views'].values():
+            if set(record)=={'unavailable'}:
+                check(record['unavailable'] in ('support','amount','map'),'Unknown outcome.')
+                continue
+            check(set(record)==keys and set(record['effects'])=={'signal','anatomy','joint'}
+                  and all(set(e)=={'drops','mean','extra','absolute'} for e in record['effects'].values()),
+                  'Unknown intervention fields.')
+        return result
+    except (ArithmeticError,ValueError,RuntimeError,TypeError,AttributeError,
+            IndexError,KeyError,ImportError,OSError,MemoryError):
+        # Discard secondary result only. No traceback, patient string or input
+        # data goes to the client. The earlier prediction and layers stand.
+        return {'unavailable':True}
+
+
+def scores(case,structures,ensemble,*,comparison=None,experiment=None,notify=None):
     """Directly differentiate and verify the same score used for the call."""
+    if experiment is not None:
+        experiment.clear()
     import torch
     torch.set_num_threads(4)
     from cortex.inference import Ensemble
@@ -205,6 +234,11 @@ def scores(case,structures,ensemble,*,comparison=None):
             # never replace the score, original field or positive-map tests.
             comparison.clear()
             comparison['unavailable']=True
+    if experiment is not None and ensemble.arm=='E' and isinstance(ensemble,Ensemble):
+        if notify is not None:
+            notify('Comparing changes in highlighted and matched areas',72)
+        experiment.update(map_test(ensemble,x,expl,comparison,case.projector,
+                                   getattr(structures,'display_frame',None)))
     return info,np.rint(np.clip(view,0,1)*255).astype('u1'),raw
 
 
@@ -259,6 +293,7 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
     labels,names=structures.labels,structures.names
     heat,heat_raw=None,None
     comparison={}
+    experiment={}
     notify('Verifying full slice coverage',53)
     if is_template:
         meta['warnings'].append('Public MNI152 population average. No individual classification is available.')
@@ -269,7 +304,10 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
             meta['metrics']={'ml':case.metrics['ml']}
             notify('Scoring the complete volume and checking the heatmap',63)
             try:
-                info,heat,heat_raw=scores(case,structures,ensemble,comparison=comparison)
+                info,heat,heat_raw=scores(case,structures,ensemble,comparison=comparison,
+                                          experiment=experiment,notify=notify)
+                if heat is not None and experiment:
+                    meta['experiment']=experiment
                 if comparison and not comparison.get('views'):
                     meta['comparisonUnavailable']=True
                 if is_template:

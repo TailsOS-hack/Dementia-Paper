@@ -2,6 +2,7 @@ import {zipSync} from "fflate";
 import {$,all,state,percent,el,text,ramp,color,unpack,chooseMap,address,labelAt,move,cutInfo,clamp} from "./data.js";
 import {initSlices,clearSlices,drawSlices,prepareSlices} from "./slices.js";
 import {initVolume,mount3D,dispose3D,syncVolume,redraw3D} from "./volume.js";
+import {attachExperiment,clearExperiment,showExperiment} from './experiment.js';
 import {installProfile,syncProfile} from './profile.js';
 const main=document.querySelector('main'),session=document.querySelector('meta[name=cortex-session]').content;
 const icons={
@@ -197,7 +198,7 @@ function describe(){
   fact(intro,'Decision threshold',percent(a.threshold));
   if(Math.abs(a.p-a.threshold)<.001)intro.append(el('p','motionNote','Very close to the threshold. The class uses unrounded scores.'));
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
-  intro.append(el('p','','Two errors in 11 reused validation scans. Scores also rise with age. This result cannot diagnose dementia or estimate personal risk.'));
+  intro.append(el('p','','In two other development groups the model identified 78 of 129 AD cases. It missed 34 and gave no result for 17. Among 120 controls it flagged 15 and withheld 6 results. Age can affect the score. This is not a diagnosis or personal risk estimate.'));
   if(!raw.confirmed_3d||raw.sequence!=='T1')intro.append(el('p','motionNote','The headers do not confirm both 3D and T1. Verify the original acquisition before interpreting this output.'));
   cutoffNote(a,intro);
   if(a.members?.changes)intro.append(el('p','motionNote','Unstable decision. Removing a single ensemble member can change the class.'));
@@ -295,11 +296,11 @@ function display(data){
  for(const b of all('[data-tab=volume]'))b.disabled=s.mode==='flat';
  $('examples').setAttribute('aria-expanded','false');
  panel(s.mode==='flat'?'slices':'volume');switchMode(s.regions.length?'surface':'mri');
- mapTools(s);describe();atlas();showAtlas(false);mount3D();refresh();
+ mapTools(s);showExperiment(s);describe();atlas();showAtlas(false);mount3D();refresh();
  $('overlay').hidden=true;
 }
 function discard(){
- dispose3D();clearSlices();state.scene=null;state.selected=null;
+ clearExperiment();dispose3D();clearSlices();state.scene=null;state.selected=null;
  $('mapTabs').replaceChildren();$('mapRef').hidden=true;
  text('heatCaption','Open a study to explore model attribution.');
  for(const id of ['summary','facts','explain','notices','regions','where','coords','selection','measure','caseInfo','pickTag'])$(id).replaceChildren();
@@ -320,6 +321,7 @@ function cancel(){
  job=null;
 }
 function dialog(id,title){
+ if($('mapExperiment').open)$('mapExperiment').close();
  $('overlay').hidden=false;$('exampleMenu').hidden=true;text('dialogTitle',title);
  for(const k of ['info','working','failed','upload','selectSeries'])$(k).hidden=k!==id;
  $('close').focus();
@@ -406,6 +408,14 @@ function setup(){
  for(const b of all('[data-tab]'))b.onclick=()=>{if(main.classList.contains('big'))expandPanel('volume');panel(b.dataset.tab)};
  for(const b of all('[data-expand]'))b.onclick=()=>expandPanel(b.dataset.expand);
  $('open').onclick=$('emptyOpen').onclick=$('retry').onclick=$('replace').onclick=open;
+ attachExperiment(mapNames,(point,axis)=>{
+  move(point);
+  state.selected=null;state.solo=false;state.cross=true;state.heat=true;state.cut=true;
+  $('cross').classList.add('on');$('heatToggle').checked=true;$('cut').checked=true;
+  $('axis').value=String(axis);
+  $('depth').value=Math.round(point[axis]*100/(state.scene.dims[axis]-1));ramp($('depth'));
+  switchMode('mri');panel('volume');refresh();
+ });
  $('about').onclick=()=>dialog('info','About Cortex');
  $('close').onclick=$('stop').onclick=finish;
  $('clear').onclick=()=>{finish();discard()};
@@ -419,6 +429,7 @@ function setup(){
  window.ondrop=dropped;window.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
  window.ondragleave=()=>$('drop').classList.remove('over');
  window.addEventListener('keydown',e=>{
+  if($('mapExperiment').open)return;
   if(e.key==='Escape'){if(!$('overlay').hidden)finish();else if(main.classList.contains('big'))expandPanel('volume');else if(state.selected){state.selected=null;state.solo=false;refresh()}}
  });
  window.addEventListener('pagehide',()=>{cancel();discard()});
@@ -440,7 +451,7 @@ function setup(){
  $('axis').onchange=cut;
  $('heatToggle').onchange=()=>{state.heat=$('heatToggle').checked;refresh()};
  $('head').onchange=refresh;
- for(const input of all('input[type=range]:not(.tileBase input)')){
+ for(const input of all('input[type=range]:not(.tileBase input):not(#expRange)')){
   input.oninput=()=>{
    ramp(input);
    if(input.id==='depth'){cut();return}
