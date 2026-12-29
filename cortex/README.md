@@ -312,3 +312,15 @@ The sign bounds compare equivalent internal references while holding the classif
 ### Prospective design check with invented records
 
 Run `python -m cortex.study.rehearsal` to check how very different site sizes, failures and timing windows affect a fictional paired comparison. See the [rehearsal](../docs/whole-volume/rehearsal.md) for assumptions. The exercise takes no data arguments and does not change any external study control.
+
+## Reproducing development inputs from the original public release
+
+The [source reconstruction](../docs/whole-volume/release-reconstruction.md) is an alternative to the historical manifest step. Obtain any required institutional permission first. With protected local copies of the two original [Besga archives](https://doi.org/10.5281/zenodo.3935636), install the same pinned segmenter and start from a fresh private location. No old slice images, private rosters or study checkpoints are needed for this route.
+
+```sh
+python -m cortex.study.besga_release "$SOURCE/Clinical_data.zip" "$SOURCE/T1_preprocessed.zip" --prepare "$NEW/development"
+python -m cortex.study.besga_release "$SOURCE/Clinical_data.zip" "$SOURCE/T1_preprocessed.zip" --verify "$NEW/development"
+python -m cortex.study.cache "$NEW/development" "$NEW/tensors"
+```
+
+Continue from the fit commands above, using the new private directory as `PRIVATE`. No clinical label enters the geometry transform. The independent reconstruction is intentionally restricted to the previous 32 training and 11 validation participants. Keep all inputs, caches, IDs, logs and output hashes in authorized storage. The script never extracts registered derivatives or historical test volumes.
