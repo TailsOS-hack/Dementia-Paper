@@ -459,3 +459,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Implemented [L7 training, comparison and arithmetic checks](combined-execution.md). Changing excluded labels, eligibility and outputs left the corresponding training weights and cutoffs unchanged in a simulation. Separate optimizers agreed across 802 fitted objectives on 401 artificial input tables, including highly correlated columns.
 - Ran both repetitions with synthetic base outputs at 281 records and 10,000 paired draws. A second calculation reproduced summary estimates, intervals, contribution deletions and decisions. Software checks rejected five altered or absent training or intake records and eight report changes.
 - All 876 tests and 298 subtests passed with runtime warnings promoted to errors outside explicit warning tests. Three SWIG import deprecations remain. This update reports software verification only. Center preprocessing was still underway.
+
+## 29 December 2026 UTC · Sensitivity to missing MRI scores
+
+- During preparation we found enough scan rejections to make the planned sensitivity criterion unreachable in at least two training rotations. The acquisition screens, failure denominators and target remain fixed.
+- Documented the exploratory [availability and ranking analysis](center-availability.md) before any L1 fitting. It distinguishes intake rejection, image quality and missing decision rules. It will quantify how much an observed ranking comparison can depend on the omitted pairs.
