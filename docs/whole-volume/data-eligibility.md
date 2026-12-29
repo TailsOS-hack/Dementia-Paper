@@ -132,3 +132,7 @@ The [J-ADNI review](jadni.md) links the public clinical, demographic and scanner
 ## Australian DICOM evaluation
 
 The [AIBL review](aibl.md) separates the historical ADNI collaboration subset from broader study access. It identifies potential selection by imaging availability, two field strengths, clinical table checks and an opportunity to test complete scanner exports. Clinical and site eligibility remain unverified.
+
+## Recruitment, reference labels and Korean multisite imaging
+
+The [GARD and DPK review](korean-cohorts.md) distinguishes structural imaging counts from eligible volume and diagnosis pairs. It identifies a potential control-selection effect, a discrepancy in registry denominators, and a calculation of how many hospitals could possibly meet the proposed precision target. The review used public documents only.

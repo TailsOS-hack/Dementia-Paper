@@ -534,3 +534,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Recorded the [L10 design](matched-demographics.md) during the three-center training run. Compare scores in disjoint pairs and report both extremes when several assignments match the same number of people at the same minimum age gap. Keep intake failures in the main pool. Recheck with a separate flow algorithm.
 - Exhaustively enumerated assignments under all 512 availability patterns in a three-by-three example. Two implementations agreed on the optimum and both extremes. Three larger artificial exercises covered 648 endpoints across six designs. These checks use no actual model results.
 - The [AIBL review](aibl.md) considers raw DICOM paired with separate clinical tables, including the risk of selection by PET and MRI availability. The access routes, field definitions and actual scan-to-diagnosis linkage require confirmation before use. No request or agreement was submitted.
+
+## 29 December 2026 UTC · Locking the first three-center models
+
+- Completed the first 84 L1 neural fits and 42 control fits. Sealed the predictions for excluded groups, calibration rules and model receipts. A second run in a separate environment is underway. No classification results from the two BrainLat groups have been reviewed.
+- Recorded [a comparison of local resolution](temporal-detail.md) before those results. Keep the full-volume path unchanged and compare fine and coarse maps of the same estimated tissue around the two hippocampi. Neither model is part of the installed application.
+- Reviewed two [Korean resources](korean-cohorts.md), including control selection by imaging, demographic documentation and registry denominators. Exact binomial counting and inversion agreed on the minimum class counts for zero through four errors. The counts refer to a hypothetical allocation with no participant access.
