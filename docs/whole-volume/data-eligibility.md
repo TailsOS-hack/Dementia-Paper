@@ -128,3 +128,7 @@ The [Ontario Neurodegenerative Disease Research Initiative longitudinal release]
 ## Japanese longitudinal imaging
 
 The [J-ADNI review](jadni.md) links the public clinical, demographic and scanner definitions to questions for an independent custodian. Separate the visit diagnosis from enrollment, image quality from clinical findings and repeated scans from independent people. Only public documentation was reviewed. The images and participant data require controlled access.
+
+## Australian DICOM evaluation
+
+The [AIBL review](aibl.md) separates the historical ADNI collaboration subset from broader study access. It identifies potential selection by imaging availability, two field strengths, clinical table checks and an opportunity to test complete scanner exports. Clinical and site eligibility remain unverified.
