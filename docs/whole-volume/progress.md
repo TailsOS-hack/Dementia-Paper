@@ -430,3 +430,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Exercised artificial score tables for identical and changed repeat fits, with the loading boundary simulated. Tests reject unexpected copies, omissions, altered receipt counts, changes to interval endpoints, ranks and role assignment. Constant scores led to complete ambiguity as expected. Perfect ranking did not erase artificial input failures.
 - In an additional precision check, 10,009 artificial triplets gave identical means using explicit single-precision arithmetic and the L1 tensor implementation. All 806 tests and 248 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three SWIG import deprecations remain.
 - No participant scores entered these tests. The data analysis depends on the verified L1 fits, a separate training repetition, the original assessment and both duplicate checks.
+
+## 29 December 2026 UTC · Dallas verification before the score linkage
+
+- [Independent checks](dallas-verification.md) of the measurement files alone reproduced 949 structural, 499 amyloid and 32 tau links across visits. No MRI predictions entered this source check.
+- A separate simulation of 957 artificial records reproduced six exposure analyses, four within-person comparisons, 45 anatomical volume comparisons and the specified 10,000-draw resampling calculations. The checks include direct refitting after deleting one row for each HC3 standard error, and ties in the paired rank bootstrap.
+- All 823 tests and 248 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three import deprecations came from SWIG bindings. The original MRI-only scoring job was still running. No association with actual model scores is reported here.
