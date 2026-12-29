@@ -81,6 +81,67 @@ class IndependentRound3DataTests(unittest.TestCase):
         manifest["patients"].append(historical)
         self.assertEqual(self.audit(inv, manifest)["status"], "blocked")
 
+    def test_source_aliases_cannot_make_an_old_cohort_fresh(self):
+        from research.dementia_round3.data import HISTORICAL_FAMILIES
+        from research.dementia_round3.source_history import unavailable_for_external
+        self.assertIn("harvard_dataverse_29352", HISTORICAL_FAMILIES)
+        for raw in ["Harvard-Dataverse 29352 v2", "10.7910/DVN/29352", "dvn_29352.2",
+                    "Ｍａｓｃａｌｉ２０１５", "29352", "Besga-v3", "ALZASET", "Mendeley mirror",
+                    "Legacy-Augmented JPEG", "DS 007561", "openneuro.ds004173.v1.0.2"]:
+            for key in ("source_family_id", "source_id", "aliases"):
+                inv, manifest = synthetic_inventory_manifest()
+                source = inv["sources"][0]
+                source[key] = [raw] if key == "aliases" else raw
+                for p in manifest["patients"]:
+                    p["source_id"] = source["source_id"]
+                    p["volume_path"] = "/synthetic/renamed_" + p["scan_id"] + ".nii.gz"
+                self.assertIn("external_subject_or_source_already_observed", self.audit(inv, manifest)["blockers"])
+        clean = dict(source_id="novel", source_family_id="newstudy")
+        self.assertFalse(unavailable_for_external(clean))
+        for alias in [None, {}, "invalid", ["---"], [3]]:
+            self.assertTrue(unavailable_for_external(dict(clean, aliases=alias)))
+
+    def test_mci_mixed_or_missing_reference_cannot_be_replaced_by_later_ad(self):
+        early = {"patient_id": "syntheticA", "scan_id": "early", "scan_date": "2020-01-01"}
+        late = {**early, "scan_id": "late", "scan_date": "2022-01-01"}
+        ad = {"patient_id": "syntheticA", "assessment_date": "2022-01-01", "cognitive_status": "dementia",
+              "etiology": "AD", "reference_standard": "clinical"}
+        first = dict(ad, assessment_date="2020-01-01")
+        cn = dict(first, cognitive_status="normal", etiology="none")
+        for visits in [[dict(first, cognitive_status="MCI")], [dict(first, etiology="mixed")],
+                       [first, cn], [dict(first, reference_standard="")]]:
+            result = match_assessments([late, early], [ad, *visits])
+            self.assertEqual(result, match_assessments([early, late], [*visits, ad]))
+            self.assertEqual(result["counts"], {"primary_patients": 0, "repeat_scans": 0, "excluded_scans": 2})
+            self.assertIn("index_ineligible_no_replacement", [r["reason"] for r in result["exclusions"]])
+        valid = match_assessments([early, late], [cn, ad])
+        self.assertEqual(valid["primary"][0]["diagnosis"], 0)
+        self.assertEqual(len(valid["repeatability"]), 1)
+        self.assertEqual(match_assessments([early, late], [ad])["primary"][0]["scan_id"], "late")
+
+    def test_malformed_scan_key_and_equivalent_dates(self):
+        scan = dict(patient_id="syntheticA", scan_id="one", scan_date="2027-01-01")
+        with self.assertRaises(ValueError):
+            match_assessments([scan, dict(scan, scan_id=3)], [])
+        cn = dict(patient_id="syntheticA", cognitive_status="normal", etiology="none",
+                  reference_standard="clinical", assessment_date="2027-01-01")
+        ad = dict(cn, cognitive_status="dementia", etiology="AD", assessment_date="20270101")
+        result = match_assessments([scan], [cn, ad])
+        self.assertEqual(result["exclusions"][0]["reason"], "conflicting_same_day_assessments")
+
+    def test_ninety_day_subset_cannot_substitute_a_different_timepoint(self):
+        scans = [dict(patient_id="syntheticA", scan_id=k, scan_date=v) for k,v in
+                 [("earlier","2020-04-01"), ("later","2022-04-01")]]
+        visits = [dict(patient_id="syntheticA", cognitive_status="normal", etiology="none",
+                       reference_standard="clinical", assessment_date=d) for d in ["2020-01-01", "2022-03-30"]]
+        self.assertEqual(match_assessments(scans, visits)["primary"][0]["assessment_gap_days"], 91)
+        short = match_assessments(scans, visits, maximum_days=90)
+        self.assertEqual(short["primary"], [])
+        self.assertEqual(short["repeatability"], [])
+        self.assertEqual(len(short["exclusions"]), 2)
+        visits[0]["assessment_date"] = "2020-01-02"
+        self.assertEqual(match_assessments(scans, visits, maximum_days=90)["primary"][0]["scan_id"], "earlier")
+
     def test_bound_scan_institution_cannot_be_relabelled_in_manifest(self):
         import nibabel as nib
         import numpy as np
@@ -115,6 +176,20 @@ class IndependentRound3DataTests(unittest.TestCase):
             manifest["scan_assessment_evidence"] = {"scans": {"path": str(scan_path), "sha256": sha256_file(scan_path)},
                 "assessments": {"path": str(assessment_path), "sha256": sha256_file(assessment_path)},
                 "matching_sha256": digest(match_assessments(scans, assessments))}
+            self.assertEqual(validate_manifest(manifest, inv, verify_files=True)["status"], "passed")
+            # A later visit outside the matching window must still be screened.
+            original_match = copy.deepcopy(manifest["scan_assessment_evidence"])
+            for exposure in [dict(previously_evaluated=True), dict(source_id="unregistered")]:
+                later = {**scans[-1], "scan_date": "2027-09-01","scan_id":"repeat",**exposure}
+                all_scans = [*scans,later]
+                scan_path.write_text(json.dumps(all_scans))
+                manifest["scan_assessment_evidence"]["scans"]["sha256"] = sha256_file(scan_path)
+                manifest["scan_assessment_evidence"]["matching_sha256"] = digest(match_assessments(all_scans, assessments))
+                audit = validate_manifest(manifest, inv, verify_files=True)
+                self.assertIn("external_subject_or_source_already_observed", audit["blockers"])
+                self.assertNotIn("scan_assessment_matching_does_not_reproduce", audit["blockers"])
+            scan_path.write_text(json.dumps(scans))
+            manifest["scan_assessment_evidence"] = original_match
             self.assertEqual(validate_manifest(manifest, inv, verify_files=True)["status"], "passed")
             for row in manifest["patients"]:
                 if row["site_id"] == "externalA":

@@ -142,3 +142,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The estimated fraction of the most highlighted tenth that could reverse sign averaged 74.4% on the 11 validation scans and 45.7% across the 20 repeat-study volunteers. Requiring both magnitudes to exceed 1% of peak reduced these to 14.2% and 20.8%. A single shared choice across all scans could not reverse the mean contrast with the remaining foreground in either sample. [Full account and denominators](reference-bounds-results.md).
 - A separate NumPy forward calculation directly enumerated all 256 extreme choices at each originally selected position on the 11 scans. Both sign fractions matched exactly. The largest discrepancy between the two implementations for the shared lower and upper contrast limits was below 0.000007. The primary standard-condition motion sample remains separate.
+
+## 29 December 2026 · Prospective intake regression tests
+
+- Aligned the [prior-use rules](../../research/dementia_round3/source_history.py) for the prospective Round 3 code and the independent [preflight](data-eligibility.md). Explicitly included Harvard Dataverse 29352. The full prospective check also rejects historical exposure through secondary scans, including those outside the matching window.
+- Retained one index visit for both date windows. Verified that an early MCI or ambiguous assessment cannot be replaced with a later AD visit. The MCI registry remains separate. The clinical protocol, original results, eligibility approvals and historical receipts have not changed. Any new execution must pin and review the updated code manifest.
+- Checked CIMA-Q as another candidate. No new independent diagnostic data were used. All 323 tests in the full repository suite passed, plus 69 subtests. The run used synthetic fixtures and treated RuntimeWarning as an error. Three import-time SWIG deprecation notices were observed.

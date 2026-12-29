@@ -11,8 +11,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from .source_history import HISTORICAL_FAMILIES, unavailable_for_external
+
 PARTITIONS = {"train", "tune", "calibration", "external", "historical"}
-HISTORICAL_FAMILIES = {"besga", "openneuro_ds007561", "legacy_augmented_jpeg"}
 
 
 def valid_sha256(value):
@@ -44,8 +45,10 @@ def diagnosis_from_assessment(row):
 def match_assessments(scans, assessments, *, maximum_days=180):
     """Nearest assessment, earlier date on ties; preserve every exclusion.
 
-One deterministic earliest eligible scan per patient is primary. Other visits
-remain in a separate repeatability list; they never increase primary sample N.
+Scans must already have passed the acquisition-only suitability screen.
+Fix the earliest paired visit within 180 days before evaluating its diagnosis.
+The 90-day sensitivity pass can lose an index case but never replace it.
+The separate MCI roster stays with the whole-volume custodian.
 """
     if maximum_days not in (90, 180):
         raise ValueError("Only the frozen 180-day primary / 90-day sensitivity windows are supported")
@@ -58,24 +61,35 @@ remain in a separate repeatability list; they never increase primary sample N.
         visits[key].append(assessment)
     included, excluded = [], []
     scan_ids = set()
-    for scan in scans:
-        pid = scan["patient_id"]
-        sid = scan["scan_id"]
+    anchors = {}
+    def scan_key(scan):
+        pid, sid = scan["patient_id"], scan["scan_id"]
         if any(not isinstance(x, str) or not x.strip() or x != x.strip() for x in (pid, sid)):
             raise ValueError("Patient/scan identities must be canonical nonempty strings")
+        return pid, date.fromisoformat(scan["scan_date"]), sid
+
+    for scan in sorted(scans, key=scan_key):
+        pid, sid = scan["patient_id"], scan["scan_id"]
         if (pid, sid) in scan_ids:
             raise ValueError("Duplicate patient/scan record")
         scan_ids.add((pid, sid))
         scan_date = date.fromisoformat(scan["scan_date"])
-        candidates = sorted(visits.get(pid, []), key=lambda a: (abs((date.fromisoformat(a["assessment_date"]) - scan_date).days), a["assessment_date"]))
+        def distance(a):
+            day = date.fromisoformat(a["assessment_date"])
+            return abs((day - scan_date).days), day
+
+        candidates = sorted(visits.get(pid, []), key=distance)
         reason = None
         nearest = candidates[0] if candidates else None
+        gap = distance(nearest)[0] if nearest else None
+        if gap is not None and gap <= 180:
+            anchors.setdefault(pid, sid)
         if nearest is None:
             reason = "no_assessment"
-        elif abs((date.fromisoformat(nearest["assessment_date"]) - scan_date).days) > maximum_days:
+        elif gap > maximum_days:
             reason = "assessment_outside_window"
         else:
-            same_day = [a for a in candidates if a["assessment_date"] == nearest["assessment_date"]]
+            same_day = [a for a in candidates if date.fromisoformat(a["assessment_date"]) == date.fromisoformat(nearest["assessment_date"])]
             if len({(a.get("cognitive_status"), a.get("etiology")) for a in same_day}) > 1:
                 reason = "conflicting_same_day_assessments"
             elif diagnosis_from_assessment(nearest) is None:
@@ -89,15 +103,22 @@ remain in a separate repeatability list; they never increase primary sample N.
         if reason:
             excluded.append({"patient_id": pid, "scan_id": sid, "reason": reason})
             continue
-        included.append({**scan, "diagnosis": diagnosis_from_assessment(nearest), "cognitive_status": nearest["cognitive_status"], "etiology": nearest["etiology"], "assessment_date": nearest["assessment_date"], "assessment_gap_days": abs((date.fromisoformat(nearest["assessment_date"]) - scan_date).days), "reference_standard": nearest["reference_standard"], "matched_assessment_sha256": digest(nearest)})
+        included.append({**scan, "diagnosis": diagnosis_from_assessment(nearest), "cognitive_status": nearest["cognitive_status"], "etiology": nearest["etiology"], "assessment_date": nearest["assessment_date"], "assessment_gap_days": gap, "reference_standard": nearest["reference_standard"], "matched_assessment_sha256": digest(nearest)})
     by_patient = defaultdict(list)
     for row in included:
         by_patient[row["patient_id"]].append(row)
     primary, repeated = [], []
     for pid in sorted(by_patient):
-        rows = sorted(by_patient[pid], key=lambda r: (r["scan_date"], r["scan_id"]))
+        rows = by_patient[pid]  # in the original deterministic scan order
+        if rows[0]["scan_id"] != anchors[pid]:
+            # An earlier MCI, ambiguous, mixed, unverified or 91-180 day index
+            # cannot be replaced by a convenient later binary assessment.
+            excluded.extend({"patient_id": pid, "scan_id": r["scan_id"],
+                             "reason": "index_ineligible_no_replacement"} for r in rows)
+            continue
         primary.append(rows[0])
         repeated.extend(rows[1:])
+    excluded.sort(key=lambda r: (r["patient_id"], r["scan_id"]))
     return {"maximum_days": maximum_days, "primary": primary, "repeatability": repeated, "exclusions": excluded,
             "counts": {"primary_patients": len(primary), "repeat_scans": len(repeated), "excluded_scans": len(excluded)}}
 
@@ -119,7 +140,13 @@ def validate_manifest(manifest, inventory, *, verify_files=True):
             for ref in (matching["scans"], matching["assessments"]):
                 if sha256_file(ref["path"]) != ref["sha256"]:
                     raise ValueError("Input bytes changed")
-            matched = match_assessments(json.loads(Path(matching["scans"]["path"]).read_text()), json.loads(Path(matching["assessments"]["path"]).read_text()))
+            all_scans = json.loads(Path(matching["scans"]["path"]).read_text())
+            matched = match_assessments(all_scans, json.loads(Path(matching["assessments"]["path"]).read_text()))
+            # Repeated or excluded visits cannot conceal previous exposure.
+            external = {r["patient_id"] for r in rows if r.get("partition") == "external"}
+            if any(s["patient_id"] in external and (s.get("previously_evaluated") is not False or
+                   unavailable_for_external(sources.get(s.get("source_id")))) for s in all_scans):
+                blockers.append("external_subject_or_source_already_observed")
             if digest(matched) != matching["matching_sha256"]:
                 raise ValueError("Matching changed")
             fields = ("patient_id", "source_id", "site_id", "institution_id", "scan_id", "scan_date", "volume_path", "volume_sha256", "canonical_volume_sha256", "modality", "full_brain", "previously_evaluated", "assessment_date", "diagnosis", "cognitive_status", "etiology", "reference_standard", "matched_assessment_sha256")
@@ -170,7 +197,7 @@ def validate_manifest(manifest, inventory, *, verify_files=True):
             blockers.append("invalid_source_review_hash")
         if source.get("source_family_id") == "legacy_augmented_jpeg":
             blockers.append("legacy_jpeg_not_admitted_to_clinical_study")
-        if partition == "external" and (source.get("source_family_id") in HISTORICAL_FAMILIES or row.get("previously_evaluated") is not False):
+        if partition == "external" and (unavailable_for_external(source) or row.get("previously_evaluated") is not False):
             blockers.append("external_subject_or_source_already_observed")
         if row.get("modality") != "T1w" or row.get("full_brain") is not True:
             blockers.append("unsupported_or_unverified_T1_volume")

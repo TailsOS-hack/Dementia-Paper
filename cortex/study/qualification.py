@@ -6,16 +6,10 @@ Round 3 review or required verification. Run only in a protected environment.
 """
 from collections import Counter,defaultdict
 import re
-import unicodedata
+from research.dementia_round3.source_history import history,source_form
 
 REVIEWS=('rights','ethics','deidentification','crosswalk','pretraining','provider_mapping',
          'institution_independence','reference_standard')
-USED=('besga','3935636','dataverse29352','dvn29352','harvard29352','ds007561','ds004712',
-      'ds003592','mendeley','alzaset','oasisjpeg','oasis1jpeg',
-      'ds007857','ds004173','ds004332','ds004856','ds004711','ds005123','ds004718',
-      'onharmony','michiganneuraldistinctiveness','mrart','dallaslifespan',
-      'agerisk','lpphk','lepetitprincehongkong','socialrewardandnonsocialrewardprocessing',
-      'dcmqage','dcmqaphilipsenh','dfspspiritsub01','22697454','icbm152','mni152')
 ROLES=('development','external')
 FIELDS=('age','sex','education','reported_group','scanner','field_strength','protocol')
 
@@ -28,18 +22,6 @@ def require(ok,msg):
 def canonical(value):
     require(isinstance(value,str) and value and value==value.strip(),'Canonical nonempty key required')
     return value
-
-
-def source_form(name):
-    chars=unicodedata.normalize('NFKC',canonical(name)).casefold()
-    return ''.join(ch for ch in chars if ch.isalnum())
-
-
-def history(name):
-    """Catch familiar first-party and mirrored names in addition to custodian registries."""
-    key=source_form(name)
-    require(key,'A source needs a resolvable canonical name')
-    return any(old in key for old in USED)
 
 
 def endpoint(visit):
