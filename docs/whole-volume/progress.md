@@ -552,3 +552,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Verified both local fields on all 258 supported [development inputs](center-coverage.md). Fourteen of 516 fields truncated a small part of the estimated target. The [technical account](temporal-execution.md) retains the truncations and all 23 upstream failures.
 - Added the paired analysis, six placement changes, signed local maps and an independent recalculation for L11. In two artificial samples both implementations reproduced all 1,344 summaries per sample using 10,000 draws.
 - The original whole-brain training repetition is still underway. The local models have no reported clinical performance. No changes to the application model or access to any clinical test group.
+
+## 29 December 2026 UTC · What changed the score on the original slices?
+
+- Within the [three-center study](center-coverage.md), the original-plane check covers 281 records, including 258 accepted inputs. An independent summary check verified 1,032 model and volume combinations, 3,096 original-axis profiles and 64 summaries. A second implementation recomputed the first-axis measurements on 29 of the same scans.
+- On the stored axis, 21,510 of 48,315 tissue planes exceeded the intensity derivative cutoff for the nine-position model, all 48,315 for the all-axial and spatially weighted models, and 48,303 for the 3D anatomy model E. This is a local intensity calculation with anatomy held fixed. It does not rank the models by clinical performance.
+- Specified [a follow-up on the 12 remaining planes](weak-planes.md) after those counts. Preserve the original criterion, separate logit from calibrated score and check finite changes, including rounding and a within-scan comparison. No data from a new cohort or new choices of model or cutoff.
