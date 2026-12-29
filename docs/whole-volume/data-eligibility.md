@@ -124,3 +124,7 @@ The [Ontario Neurodegenerative Disease Research Initiative longitudinal release]
 
 - Investigate this source for a separate challenge involving competing conditions and incidental findings. Do not count MCI as AD or treat other diagnoses, unaffected study partners or controls from another institution as matched CN. Check which demographic fields and original images are available by visit after the Brain-CODE controlled-access review. Keep the clinical reference independent of any new predictions.
 - Neither assessment used participant data. No access request or agreement was submitted. No source above supplies eligible class counts for the proposed independent evaluation.
+
+## Japanese longitudinal imaging
+
+The [J-ADNI review](jadni.md) links the public clinical, demographic and scanner definitions to questions for an independent custodian. Separate the visit diagnosis from enrollment, image quality from clinical findings and repeated scans from independent people. Only public documentation was reviewed. The images and participant data require controlled access.

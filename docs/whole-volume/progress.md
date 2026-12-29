@@ -516,3 +516,15 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added [a second calculation](extension-verification.md) for the three sets of supervised readouts. Check which people can enter each fit, calibration, raw prediction and restricted analysis. Reconstruct the comparison intervals and verify the advancement criteria.
 - An initial artificial rehearsal reconstructed 3,680 local, 4,490 shape and 6,900 transformer summaries with 10,000 resamples per comparison. The simulated constant predictor precluded a joint analysis of calibrated scores. These figures describe the exercise only.
 - The full suite passed 953 tests and 363 subtests with three SWIG import deprecations. The T2 feature replay and main neural training continued. Neither a fresh clinical test nor a change to the model in Cortex followed.
+
+## 29 December 2026 UTC · A possible independent source and case mix
+
+- Read public [J-ADNI documentation](jadni.md). Verified 1,039 field entries in 32 tables. The public AD and control totals could supply at most eight centers with both classes large enough even under perfect allocation and classification. Two allowable errors per class reduce that ceiling to four centers. Two methods agreed on the minimum correct count for every sample size from 1 to 154. No controlled data were accessed.
+- Specified [six case-mix scenarios](case-mix.md) for the original P1 cutoff after intake, before study predictions on the two new groups. Preserve no-call outcomes separately from both kinds of incorrect calls. Three arbitrary proportions illustrate dependence on case mix. Clinical prevalence and utility are unknown.
+- The full suite passed 964 tests and 377 subtests with three SWIG import deprecations. Direct binomial summation and the main calculator agreed for 3,366 artificial estimates or undefined values. No independent clinical reference was accessed.
+
+## 29 December 2026 UTC · Repeating the T2 encoder calculation
+
+- The [second feature run](transformer-execution.md) matched all 281 records in a separate environment. Both runs accepted the same 258 inputs and retained all 23 prior exclusions. All 258 target images and pooled representations were distinct. This does not rule out shared people or pretraining exposure.
+- Support counts across the three original axes were 48,315, 53,965 and 44,960, matching the corresponding counts of planes containing estimated tissue. These are three views of the same volumes. Keeping the full field required enlargement on 215 inputs, by as much as 16.13%. Maximum relative conservation error was below 4 × 10⁻¹⁵.
+- After the replay, we trained six readouts across seven training combinations. A separate run reproduced all 42 fits, their omitted-center scores and decision rules exactly. BrainIAC remains frozen. Refer to the [use conditions](transformer-study.md) and the [BrainLat development allocation and attribution](brainlat-development.md). Neither result establishes that a region affects a prediction or that a model improves on Cortex.
