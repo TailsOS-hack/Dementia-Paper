@@ -191,6 +191,18 @@ class ResponseTests(TestCase):
         prior=dict(results=dict(E=[old]),axes=[dict(acquired=8,brain=2)])
         record=study.analyze(network,x,p,mask,z,old)
         self.assertEqual(check.matches(record,prior),2)
+        # An adjacent floating-point value can result from reassociation.
+        rounded=deepcopy(record)
+        prob,slope=.23,.7
+        self.assertNotEqual(slope*prob*(1-prob),prob*(1-prob)*slope)
+        rounded.update(score=prob,slope=slope,factor=prob*(1-prob)*slope)
+        rounded['planes']['logit']=[0.]*8
+        rounded['profile']['raw']=dict(active=0,zero=2,weak=0)
+        for item in rounded['fields'].values():
+            item['d_logit']=0.
+        self.assertEqual(check.matches(rounded,prior),2)
+        rounded['factor']=slope*prob*(1-prob)
+        with self.assertRaises(ValueError):check.matches(rounded,prior)
         classifier=SimpleNamespace(models=members,params=config)
         check.replay(record['fields'].values(),classifier,record,p,mask,x)
         fields=list(record['fields'].values())

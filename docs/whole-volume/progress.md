@@ -575,3 +575,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Completed the first three-center map checks on 516 model and scan combinations. The independent program verified 336 descriptive and 736 ablation summaries using 10,000 draws. Both models supported the block experiment on only 82 of 258 available scans. A valid map need not support every analysis. Repeat training remains underway.
 - Recorded [a separate P1 map check](map-intervention.md) before implementing it. Compare highlighted, low-ranked and random areas with the amount of change held equal across sets. Keep the MRI intensity and anatomical measurements distinct. Preserve the current score and show when a comparison is unavailable.
 - The released research app remains 1.5. This study will use only the original 32 training inputs, 11 reused validation inputs and authorized technical examples. It does not reopen clinical tests or train a new classifier.
+
+## 29 December 2026 UTC · All 48,315 source plane responses rechecked
+
+- [The targeted plane study](weak-response-results.md) found positive derivatives on all 48,315 planes before and after calibration. Twelve remained below the required score activity. Their small artificial intensity changes left the working-precision outputs unchanged. So did the changes to their above-floor matches.
+- The independent replay verified 102 ensemble evaluations on 17 unique selected planes after a correction to the order of arithmetic in one exact receipt check. No study cutoff, parameter or prior result changed.

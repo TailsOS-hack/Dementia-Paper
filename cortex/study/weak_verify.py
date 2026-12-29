@@ -71,8 +71,11 @@ def matches(record,prior):
     require(counts['score']['active']==fixed['active'] and
             math.isclose(sum(d),fixed['total'],abs_tol=1.e-12,rel_tol=1.e-11),
             'Original stack activity changed')
-    factor=record['slope']*record['score']*(1-record['score'])
-    require(factor>=0 and record['factor']==factor and
+    # Exact receipt comparison uses the producer's order of operations.
+    # Reassociate independently for the residual, subject to its fixed bound.
+    p,slope=record['score'],record['slope']
+    factor=slope*p*(1-p)
+    require(0<=p<=1 and math.isfinite(slope) and slope>0 and record['factor']==p*(1-p)*slope and
             max(abs(a-factor*b) for a,b in zip(d,g,strict=True))<=
             max(max(d),factor*max(g))*1.e-3+1.e-12,'Incorrect contribution of calibration')
     require(set(info['checks'])=={'signed','magnitude','grid'},'Missing numerical check')
