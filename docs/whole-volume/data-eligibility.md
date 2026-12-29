@@ -136,3 +136,7 @@ The [AIBL review](aibl.md) separates the historical ADNI collaboration subset fr
 ## Recruitment, reference labels and Korean multisite imaging
 
 The [GARD and DPK review](korean-cohorts.md) distinguishes structural imaging counts from eligible volume and diagnosis pairs. It identifies a potential control-selection effect, a discrepancy in registry denominators, and a calculation of how many hospitals could possibly meet the proposed precision target. The review used public documents only.
+
+## Routine clinical referrals and scanner diversity in the United Kingdom
+
+[Oxford Brain Health Clinic and NHS Scotland Brain Health Data](clinical-scanners.md) could help distinguish selective MRI completion from reader failure under varied scanner conditions. The Oxford publication has a group without a diagnosis. Confirm normal cognition independently. The Scottish dementia comparison used earlier scans with subsequent diagnoses and needs a different reference design for the cross-sectional endpoint. Both require governance review and source confirmation.

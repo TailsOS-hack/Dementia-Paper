@@ -558,3 +558,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Within the [three-center study](center-coverage.md), the original-plane check covers 281 records, including 258 accepted inputs. An independent summary check verified 1,032 model and volume combinations, 3,096 original-axis profiles and 64 summaries. A second implementation recomputed the first-axis measurements on 29 of the same scans.
 - On the stored axis, 21,510 of 48,315 tissue planes exceeded the intensity derivative cutoff for the nine-position model, all 48,315 for the all-axial and spatially weighted models, and 48,303 for the 3D anatomy model E. This is a local intensity calculation with anatomy held fixed. It does not rank the models by clinical performance.
 - Specified [a follow-up on the 12 remaining planes](weak-planes.md) after those counts. Preserve the original criterion, separate logit from calibrated score and check finite changes, including rounding and a within-scan comparison. No data from a new cohort or new choices of model or cutoff.
+
+## 29 December 2026 UTC · Finite changes and routine MRI sources
+
+- Implemented the [weak-response analysis and replay](weak-verification.md). Seven synthetic tests with 51 subtests passed, including sign, orientation, projection, precision and saturated-score checks. The development analysis is running.
+- Reviewed [two clinical resources in the United Kingdom](clinical-scanners.md) for technical and workflow evaluation. An absent diagnosis cannot define a control. The Scottish comparison used scans more than a year before diagnosis. Its published flow requires a clarification of 100 studies or people. Neither source was accessed at the participant level.
