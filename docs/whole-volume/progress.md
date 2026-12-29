@@ -498,3 +498,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Verified [258 eligible inputs from 281 planned records](center-coverage.md). The common inputs retained every one of the 48,315 source planes with tissue labels. Across 33,153 pairs of accepted inputs the numerical copy screen raised no new flags.
 - The 133 usable AD inputs cannot supply the 135 correct calls required for the full calibration sample. The same limitation affects two of the three training rotations. We will preserve the missing primary comparison and label the alternative rules separately. No classifier outcomes were used for this finding.
 - Compared every eligible native label field with its 1 mm representation. A separate calculation checked the grid summaries. The first 28 [local tissue fits](local-execution.md) reproduced exactly from another source tree, including excluded-group outputs and cutoffs. The main network fits and transformer measurements were still in progress.
+
+## 29 December 2026 UTC · Verifying the explanation analyses
+
+- Added [a second calculation](center-influence.md) for native-plane summaries and omitted-center map comparisons. It requires intact model, observation and input records. It cannot establish whether the model has learned clinically useful anatomy.
+- In artificial rehearsals, rechecked 3,300 native-axis profiles and reconstructed 336 descriptive and 736 model performance summaries from synthetic observations. Tests detect changed scores, components, directions, exclusions, gradients, uncertainty limits and unavailable decisions.
+- The full suite passed 928 tests and 339 subtests. Three SWIG import deprecations remain. L1 training was still underway. No clinical result or new training decision follows from these checks.
