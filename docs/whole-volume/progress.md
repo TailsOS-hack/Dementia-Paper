@@ -540,3 +540,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Completed the first 84 L1 neural fits and 42 control fits. Sealed the predictions for excluded groups, calibration rules and model receipts. A second run in a separate environment is underway. No classification results from the two BrainLat groups have been reviewed.
 - Recorded [a comparison of local resolution](temporal-detail.md) before those results. Keep the full-volume path unchanged and compare fine and coarse maps of the same estimated tissue around the two hippocampi. Neither model is part of the installed application.
 - Reviewed two [Korean resources](korean-cohorts.md), including control selection by imaging, demographic documentation and registry denominators. Exact binomial counting and inversion agreed on the minimum class counts for zero through four errors. The counts refer to a hypothetical allocation with no participant access.
+
+## 29 December 2026 UTC · Implementing the paired resolution study
+
+- Added the [L11 extraction, training and verification code](temporal-execution.md). Compare two fields centered on the hippocampi at two spatial scales. In both cases the full-volume component keeps all of the original tissue planes.
+- Sixteen synthetic tests and 43 subtests passed. A separate short GPU exercise using artificial inputs reproduced the same weights and training history. Confirmed the same order, displacements, initialization and dropout masks for the two resolutions.
+- The first L1 clinical calculation and its independent check have now run. The L1 training repetition and L11 input verification are in progress. These studies concern development groups. No clinical test or model replacement followed.
