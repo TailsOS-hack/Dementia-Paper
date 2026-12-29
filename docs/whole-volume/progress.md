@@ -628,3 +628,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added [reproducible training and scoring](neighborhood-training.md) for the matched neighborhood study. Seven regression offsets reproduced. Of 281 development records, 258 retained input tensors and 23 kept their original failure status.
 - The original coverage receipts accounted for 48,315 tissue-bearing planes among 75,552 acquired planes on these accepted inputs. The next block average preserved tissue support along each grid axis and the eight tissue fractions. All nine pooling denominators were positive on each accepted input. Coverage does not imply equal influence or that an incomplete acquisition is complete.
+
+## 29 December 2026 UTC · Checking the added 3D signal
+
+- Added [independent prediction, position and stability checks](neighborhood-training.md#independent-spatial-checks-and-interpretation) for both executions of the neighborhood experiment. The saved field represents the neural correction only. Summing it requires adding the intercept and regional offset to recover the full logit.
+- The artificial checks include a reversed oblique grid, a deliberately damaged field, a missing tissue denominator, a rounded probability exactly at the cutoff and unpaired or unavailable acquisitions. They test the calculation. No clinical accuracy estimate follows from these tests.
