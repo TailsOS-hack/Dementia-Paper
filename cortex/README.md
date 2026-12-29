@@ -257,3 +257,32 @@ python -m cortex.study.threshold_audit "$PRIVATE"
 ```
 
 The bridge uses only the validation split that passed X3B. No withheld training map comparison is recovered. On repeat scans, summaries average within people before resampling. Keep any failed reconstructions in the audit history. A new comparison does not change the enrolled cases or analysis in prior reports.
+
+### Frozen whole-volume transfer experiment
+
+See [WHV-T1](../docs/whole-volume/transfer.md) for the study population, head fits and evaluation rules. The source is [Han Peng's 2020 MIT-licensed UKBiobank_deep_pretrain release](https://github.com/ha-ha-ha-han/UKBiobank_deep_pretrain/tree/4e56dc1522ac89caadc5c6fc779799ee58c23adc). Preserve the [upstream notice](study/NOTICE-SFCN.txt) and cite [Peng et al.](https://doi.org/10.1016/j.media.2020.101871). The authors describe the pretraining data and network. This project introduces a whole-foreground transform, a memory-bounded feature path, separate logistic heads, and a supervised post hoc AD comparison. No source task predictions, third-party data or weights are supplied.
+
+Use the private P1 and P2 inputs and secured clinical caches. Obtain the pinned brain-age state directly from the authors and put `run_20190719_00_epoch_best_mae.p` in a separate protected folder denoted by `$ENCODER`. SHA-256 must equal `f9197c92486a8dba7fd87bb9f2ecc4f42f7c9628b9150d1b95c8a5ac10721ad3`. Set aside ample memory and run on CPU. The restricted loader accepts the specified tensors only.
+
+```sh
+python -m cortex.study.transfer_cache "$PRIVATE" train "$ENCODER"
+python -m cortex.study.transfer_fit "$PRIVATE"
+```
+
+Check and independently archive the printed digest in `$PRIVATE/transfer-selection.sha256` before the validation stage. The separate receipt, original model locks, code and tensor checks must agree. Individual readouts, features and weights stay in restricted storage.
+
+```sh
+python -m cortex.study.transfer_cache "$PRIVATE" val "$ENCODER"
+python -m cortex.study.transfer_eval "$PRIVATE"
+```
+
+After the original P2 assessment and G1 age study have their own locked records, use the following sequence to regenerate the altered inputs, verify previous eligibility and analyze the independent technical samples. A mismatch with the earlier processing or classifier is a stop condition.
+
+```sh
+python -m cortex.study.transfer_challenge "$PRIVATE" stress "$ENCODER"
+python -m cortex.study.transfer_challenge "$PRIVATE" temple "$ENCODER"
+python -m cortex.study.transfer_challenge "$PRIVATE" hongkong "$ENCODER"
+python -m cortex.study.transfer_report "$PRIVATE"
+```
+
+These comparisons do not add any labeled dementia participants, allow unrestricted reuse of data or models, change the original evaluation or substitute a new classifier in Cortex.
