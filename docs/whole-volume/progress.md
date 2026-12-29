@@ -546,3 +546,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added the [L11 extraction, training and verification code](temporal-execution.md). Compare two fields centered on the hippocampi at two spatial scales. In both cases the full-volume component keeps all of the original tissue planes.
 - Sixteen synthetic tests and 43 subtests passed. A separate short GPU exercise using artificial inputs reproduced the same weights and training history. Confirmed the same order, displacements, initialization and dropout masks for the two resolutions.
 - The first L1 clinical calculation and its independent check have now run. The L1 training repetition and L11 input verification are in progress. These studies concern development groups. No clinical test or model replacement followed.
+
+## 29 December 2026 UTC · Checking local detail in the whole-brain experiment
+
+- Verified both local fields on all 258 supported [development inputs](center-coverage.md). Fourteen of 516 fields truncated a small part of the estimated target. The [technical account](temporal-execution.md) retains the truncations and all 23 upstream failures.
+- Added the paired analysis, six placement changes, signed local maps and an independent recalculation for L11. In two artificial samples both implementations reproduced all 1,344 summaries per sample using 10,000 draws.
+- The original whole-brain training repetition is still underway. The local models have no reported clinical performance. No changes to the application model or access to any clinical test group.

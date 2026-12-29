@@ -35,3 +35,26 @@ python -Werror::RuntimeWarning -m cortex.study.temporal_lock "$STUDY" compare
 ```
 
 A synthetic rehearsal used no original subject data. The CPU tests include changes to side, cell, tissue support, participant identity, training logs, membership, calibration assignment and saved weights. On the local Mac, two epochs on invented tissue arrays reproduced the same Fine weights and history in two GPU runs. The two grids shared their initial parameters and random draws. These checks do not measure diagnostic accuracy.
+
+## Eligible fields and truncation
+
+We checked the same 281 planned development records as in [L1](center-coverage.md). The two additional groups come from PT010 BrainLat in the [specified FOMO260K release](brainlat-development.md). Credit [Prado et al.](https://doi.org/10.1038/s41597-023-02806-8) and [Cerri et al.](https://doi.org/10.1038/s41597-026-07688-0). This noncommercial research comparison uses transformed tissue estimates. The original reference and licensing limitations apply.
+
+- All 258 eligible records provided both local fields. The remaining 23 had already failed upstream. Each still counts in its original class.
+- No field required padding. Fourteen of 516 fields missed part of the estimated hippocampus on the corresponding side. In all, 98 of 1,882,883 labeled voxels fell outside those fields. Keep those cases. Only the local paths truncate these labels. The full-volume inputs do not change.
+- Independent indexing agreed on all 77,276,160 channel counts over both resolutions. Agreement checks numerical handling. It gives no estimate of true anatomical boundaries or diagnosis.
+
+## Post-training comparisons
+
+Once both L1 runs, both L11 runs and the original L1 clinical calculation have passed their respective checks, run the following commands in the original environment.
+
+```sh
+python -Werror::RuntimeWarning -m cortex.study.temporal_report "$STUDY"
+python -Werror::RuntimeWarning -m cortex.study.temporal_audit "$STUDY"
+```
+
+The [report](../../cortex/study/temporal_report.py) combines one half of the uncalibrated whole-brain logit with one half of the corresponding local logit. The [spatial check](../../cortex/study/temporal_probe.py) keeps a signed six-by-eight-by-six array per side for each local branch. It reverses the right field back to its original direction, verifies the feature centers on the 1 mm label grid and checks the gradient and sum against the score. Keep biases and the whole-brain component separate. Translate the local channels by 2 mm in each direction on each axis, with zero padding. Track the largest absolute change and whether any shift crosses zero. These are tests of the fitted functions. They do not identify pathology.
+
+The [second calculation](../../cortex/study/temporal_audit.py) replays the convolutions with the stored parameters, checks the local maps and offsets and rebuilds group assignments, decision rules, summaries, intervals and follow-up criteria. Keep `temporal-results/summary.json`, `recheck.json` in the same directory and all per-person files private. A repeat on the same records is a reproducibility check. It does not increase the number of independent people.
+
+Before the study runs, we tested the summaries on separate artificial samples of 48 and 174 observations. For each sample, the two calculations agreed on 1,344 summaries including intervals from 10,000 paired resamples. Neither sample estimates real clinical performance.
