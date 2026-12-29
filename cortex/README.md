@@ -243,3 +243,17 @@ Keep every arm, control and failure. These exploratory analyses reuse developmen
 Use a clean, separately installed copy of the same source revision and a new private directory. Verify the signed-off P1 lock, derived tensor cache and the 64 P2 training-view records and their tensors. For a training-only reproduction these are the fixed inputs. Repeat the complete P2 fits, P2 seal and external receipt, then I1 and G1 training and their seals with the same protected Basel reference. Follow the same CPU and GPU assignments as the original. Never copy the fitted P2, I1 or G1 directories to initialize this exercise.
 
 Run `python -m cortex.study.repeat_training "$PRIVATE" "$REPEAT" "$RECEIPT"` with distinct working directories and a new protected output file. To check P2 alone append `--studies p2`. The verifier checks each run in full, then looks for byte-identical weights and equality of epoch measurements, predictions, thresholds, calibration and method records. It removes wall duration from each comparison and resolves only the dependent record and parent hashes after their checks. Preserve a failure receipt. This test addresses repeatability on the same hardware and processed data, separate from the raw-image pipeline and new-site evaluation.
+
+### Additional reliability analyses
+
+Run with the unmodified artifacts and protected directories. The [terminal reference study](../docs/whole-volume/reference-fields.md) uses the frozen E ensemble, X3B report, R1 repeats and R2 archive. The [calibration sensitivity check](../docs/whole-volume/threshold-audit.md) needs the complete P2, I1 and G1 locks and their archived selection hashes. All outputs are private unless separately reviewed for aggregate disclosure.
+
+```sh
+python -m cortex.study.reference_fields "$PRIVATE" bridge
+python -m cortex.study.reference_fields "$PRIVATE" harmony
+python -m cortex.study.reference_fields "$PRIVATE" motion
+python -m cortex.study.reference_fields "$PRIVATE" combine
+python -m cortex.study.threshold_audit "$PRIVATE"
+```
+
+The bridge uses only the validation split that passed X3B. No withheld training map comparison is recovered. On repeat scans, summaries average within people before resampling. Keep any failed reconstructions in the audit history. A new comparison does not change the enrolled cases or analysis in prior reports.
