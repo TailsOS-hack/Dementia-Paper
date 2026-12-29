@@ -486,3 +486,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The initial scan rejection counts motivated [L8](boundary-study.md). It will locate existing margin warnings and test whether the area rule reacts to known losses from fixed tissue masks. The same person contributes multiple simulated crops.
 - Reviewed how the source-grid area check, coordinate frames and label archive work. This addition preserves every existing exclusion and decision rule. The simulation cannot certify whether actual MRI acquisitions are complete.
+
+## 29 December 2026 UTC · Verifying the margin experiment
+
+- Implemented the [L8 analysis and verification](boundary-execution.md). The recorded margin must be reproducible with the unchanged segmentation and source geometry screen. Excluded records receive no classification.
+- On 36 artificial arrays near the threshold, the independent calculation agreed with the original quality function on all 24 warnings and all 12 passes. Rechecked 216 fixed-mask cuts. A narrow artificial extension could be removed without triggering the area rule. These artificial fields cannot estimate warning rates in a population.
+- All 914 tests and 331 subtests passed with runtime warnings promoted to errors outside explicit warning tests. The three SWIG import deprecations remain. The planned measurements on real fields follow separately.
