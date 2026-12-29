@@ -391,6 +391,14 @@ python -m cortex.study.weight_repeat "$PRIVATE" "$REPEAT" "$CHECKS/slice-weighti
 
 This comparison requires exactly the same training method and checkpoint bytes. It normalizes only recorded time and the resulting history-dependent receipt fields. Keep individual predictions and all intermediate files private.
 
+After reproducing P5 and preserving its verified comparison at `$PRIVATE/reproduction-checks/slice-weighting.json`, the additional post hoc audit checks all decision tables and the balanced accuracy resampling calculations. It requires the observed complete two-class tables and stops on any missing score. It never replaces the original procedure for handling failures.
+
+```sh
+python -Werror::RuntimeWarning -m cortex.study.weight_review "$PRIVATE"
+```
+
+For this small-sample calculation, the [finite distribution](study/paired_finite.py) counts ordered samples within each class by accumulating the possible sums of paired differences. Each person contributes one difference for the original scan or one integer sum over the three alterations. Class totals are divided by the number of participants and conditions before averaging the two classes. The check uses discrete inverse distribution quantiles. The original results use interpolation over 10,000 random draws. Their endpoints can differ. Both condition on the fitted models.
+
 ## Comparing regional anatomy to expert outlines
 
 Use the [WHV-V2 method and source acknowledgments](../docs/whole-volume/anatomical-agreement.md) for the separate noncommercial anatomical study. Verify permission for [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) research. Use a protected location outside the checkout with restricted access. No input, mask or other person-level information may be redistributed as part of this workflow.
