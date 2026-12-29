@@ -286,3 +286,19 @@ python -m cortex.study.transfer_report "$PRIVATE"
 ```
 
 These comparisons do not add any labeled dementia participants, allow unrestricted reuse of data or models, change the original evaluation or substitute a new classifier in Cortex.
+
+### Development tables, paired ranking and sign stability
+
+The [paired ranking analysis](../docs/whole-volume/paired-ranking.md) requires the locked historical training cache. Use the same training device in both commands. The [development audit](../docs/whole-volume/development-tables.md) requires P2, G1 and I1 clinical development results and the unaltered transfer report. The [reference bounds](../docs/whole-volume/reference-bounds.md) require their corresponding X4 results first.
+
+```sh
+python -m cortex.study.paired_ranking train "$PRIVATE" --device mps
+python -m cortex.study.paired_ranking report "$PRIVATE" --device mps
+python -m cortex.study.development_tables "$PRIVATE"
+python -m cortex.study.reference_bounds "$PRIVATE" bridge
+python -m cortex.study.reference_bounds "$PRIVATE" harmony
+python -m cortex.study.reference_bounds "$PRIVATE" motion
+python -m cortex.study.reference_bounds "$PRIVATE" combine
+```
+
+The sign bounds compare equivalent internal references while holding the classifier fixed. A change in sign at one position need not coincide with a change elsewhere. Never interpret the lower envelope itself as a single feasible heatmap. Keep the full tables, folds, fields and source records private.

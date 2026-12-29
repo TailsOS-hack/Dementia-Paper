@@ -1,4 +1,5 @@
 """Synthetic association, repeated-measure and paired volume test cases."""
+from math import fsum
 import unittest
 import numpy as np
 from scipy.stats import t
@@ -33,11 +34,18 @@ class StatisticsTests(unittest.TestCase):
         x=np.c_[np.ones(50),rng.normal(size=(50,3))]
         y=rng.normal(size=50)*np.abs(x[:,1])
         result=stats.regression(y,x,'abcd')
-        inverse=np.linalg.inv(x.T @ x)
-        b=inverse @ x.T @ y
-        lev=np.diag(x @ inverse @ x.T)
-        u=(y-x @ b)/(1-lev)
-        cov=inverse @ x.T @ np.diag(u**2) @ x @ inverse
+        # A scalar reference avoids relying on the production SVD or the
+        # platform's large-matrix multiplication kernel for these tiny arrays.
+        def multiply(a,b):
+            return np.array([[fsum(l*r for l,r in zip(row,col,strict=True))
+                              for col in b.T] for row in a])
+        inverse=np.linalg.inv(multiply(x.T,x))
+        left=multiply(inverse,x.T)
+        b=multiply(left,y[:,None])[:,0]
+        lev=np.diag(multiply(x,left))
+        u=(y-multiply(x,b[:,None])[:,0])/(1-lev)
+        cov=multiply(multiply(multiply(left,np.diag(u**2)),x),inverse)
+        self.assertTrue(np.isfinite(cov).all())
         for j,k in enumerate('abcd'):
             term=result['terms'][k]
             self.assertAlmostEqual(term['se'],np.sqrt(cov[j,j]),places=10)

@@ -1,0 +1,30 @@
+# WHV-X5 · How much of the highlighted area has a stable sign?
+
+**Exploratory extension dated 29 December 2026 UTC.** [X4](reference-fields.md) showed that two ways of subtracting a training mean preserve the score yet yield different maps in validation and repeat scans. This led to a more specific question. Can a continuous family of anatomically distributed references reverse the apparent direction of support at a highlighted position? Write this extension and its synthetic tests before computing any X5 result or running E on MR-ART. Retain X4 in full. No change to the model, cutoff, original display or study advancement criteria.
+
+The dependence of feature attribution on the [choice of baseline](https://distill.pub/2020/attribution-baselines/) and the possibility of changing [Grad-CAM without changing outputs](https://arxiv.org/abs/1907.10901) motivate this stress test. The two concepts differ. Here the reference is an internal allocation of a fixed subtraction. No new input or background image enters the classifier.
+
+## Bound within a specified family
+
+At the terminal tensor, channel j in the eight anatomical channels has training mean m(j). Let F be the normalized foreground field and T(j) the normalized occupancy of that tissue, with the same absent-channel fallback as X4. Both have spatial mean one. Independently for each channel choose a number u(j) between 0 and 1. Center its activation A(j) with the field
+
+    A(j) − m(j) × ((1 − u(j)) F + u(j) T(j)).
+
+Use the same vector of eight choices for all ensemble members and positions. Center each member using its own training constants. Keep its spatial channels intact. The mean equals mean(A(j)) − m(j) for every choice. The terminal readout and its gradients with respect to these alternate features have the same coefficients for every choice. Grad-CAM before positive clipping and the trilinear lift to the model input grid are linear in the feature values for these fixed coefficients. Consequently the signed field is
+
+    S(v,u) = B(v) + sum_j d(j,v) u(j),
+
+where B is the foreground-centered field and d is the effect of moving just one channel from foreground centering to tissue centering. The original uncentered field selects positions and is a comparator outside this family. A uniform spatial baseline is also outside the family.
+
+The smallest attainable value at v is B(v) plus the sum of the negative d(j,v). The largest adds the positive terms instead. Each bound is attained by selecting an endpoint in each channel. A different location may require a different choice. **The image of all lower bounds need not be a realizable explanation.** For a fixed set of locations or a population contrast, first take the appropriate linear averages of B and d, then bound the result. Only the second procedure gives limits for a single shared specification.
+
+## Frozen measurements
+
+- Use the original X4 samples, exclusions, thread counts, errors, decision checks and stored input sequence. Analyze MR-ART standard acquisitions first in interpretation. Keep the two motion conditions, the 20-person repeat sample and the 11 historical validation participants separate. The original training group remains ineligible. Require each X4 source summary before starting X5 on that sample. Check agreement on every replay and aggregate eligibility.
+- Use the pre-display 64³ signed score gradient field, occupancy above 0.1, and X4's stable ordering. Fix H as the highest positive tenth in the **original** field supporting the predicted class. If a tenth cannot be filled, has no complement or the ordering is flat, mark the measure missing. Report both acquisition and person denominators. No artificial zeros.
+- Principal descriptive estimate is the mean fraction of H whose lower limit is below −10⁻¹² **and** upper limit above +10⁻¹² in the standard acquisition. Also give fractions always positive or always negative and a remainder for positions touching the numerical band. Repeat the sign-change measure with a band of 1% of the largest absolute original in-mask field, with the same absolute floor. Report fractions over the entire foreground separately. No claim about a common simultaneous flip or clinical importance follows.
+- **Shared choice.** Measure mean signed density in H minus the mean in remaining foreground. Use the predicted logit direction, multiplying signed probability maps by the number of terminal positions divided by p(1−p), where p is the double-precision AD score. This removes the common sigmoid derivative and global pooling denominator while retaining the calibration slope. Aggregate this contrast across people and report its sharp range for one choice u shared by everyone. Show the original contrast, both named references, and the average of the separate minima as a check on direction. A large range cannot demonstrate correctness of any one explanation.
+- Use one average over defined acquisitions per person. Give percentile ranges from 10,000 person resamples, recomputing the optimum for the common contrasts each time. These are descriptive sampling summaries conditional on included people and fitted weights. Optimal choices can switch in a resample. No formal coverage claim for nonsmooth extrema, voxel inference, additional selection or multiplicity-controlled test.
+- Check a deterministic interior mixture (1/9 through 8/9) by direct automatic differentiation, including logits and decisions. Check both named endpoints, the signed field and zero-mean channel differences to absolute tolerance 10⁻⁹. Compare the two extrema of the population contrast against explicit enumeration of all 256 vertices. Exercise the per-position identity on synthetic arrays. Stop on any parity failure, changed denominator or unstable method. Keep all per-scan fields, bounds and weights private.
+
+These checks describe only the declared family. Neither sign stability nor its absence establishes the influence of a physical change to the MRI. [Full-pipeline interventions](native-occlusion.md) address that separate question.
