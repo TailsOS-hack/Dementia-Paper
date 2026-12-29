@@ -329,6 +329,25 @@ python -m cortex.study.reference_bounds "$PRIVATE" combine
 
 The sign bounds compare equivalent internal references while holding the classifier fixed. A change in sign at one position need not coincide with a change elsewhere. Never interpret the lower envelope itself as a single feasible heatmap. Keep the full tables, folds, fields and source records private.
 
+### A common reference for the original highlighted area
+
+The [retained signal analysis](../docs/whole-volume/reference-retention.md) uses the completed X5 report for each sample. Leave every input and code file in earlier reports unchanged. The original training people remain excluded.
+
+```sh
+python -m cortex.study.reference_retention "$PRIVATE" bridge
+shasum -a 256 "$PRIVATE/reference-retention/bridge.json"
+```
+
+Archive the development result and verify its SHA-256. Keep the 64 hexadecimal characters alone in a separate protected receipt at `$PRIVATE/retention-reference.sha256` before any transfer run. The inputs to this choice are the 11 reused validation scans. Never replace it with a reference chosen on motion or repeat data.
+
+```sh
+python -m cortex.study.reference_retention "$PRIVATE" harmony
+python -m cortex.study.reference_retention "$PRIVATE" motion
+python -m cortex.study.reference_retention "$PRIVATE" combine
+```
+
+The main transfer estimate is the mean of the fixed ratios in the standard motion-study acquisitions. The minimum found by optimizing within the same sample answers a separate question. It includes a numerical interval for the minimum on the computed coefficients. This is independent of the sampling interval for the fixed estimate. Keep the reference values, scans and individual results private.
+
 ### Prospective design check with invented records
 
 Run `python -m cortex.study.rehearsal` to check how very different site sizes, failures and timing windows affect a fictional paired comparison. See the [rehearsal](../docs/whole-volume/rehearsal.md) for assumptions. The exercise takes no data arguments and does not change any external study control.
