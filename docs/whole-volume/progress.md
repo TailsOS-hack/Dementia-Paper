@@ -403,3 +403,10 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Specified an [orientation challenge](orientation-challenge.md) for the existing Cortex 1.4 package. It will test the 24 physically ordered axis conventions in four DICOM formats across 32 training arrays, with one representation for each choice of stored slice axis on every array.
 - The engineering test uses the previously checked segmentation only after exact pixel recovery. It also requires a separate, exact replay of existing scores and maps on the eleven reused validation tensors. No new clinical data, training or independent accuracy analysis. This specification precedes the participant run.
+
+## 29 December 2026 UTC · Rehearsal of the packaged orientation comparison
+
+- Implemented the [orientation and resource checks](orientation-execution.md). The reader recovered every voxel, native frame, corner and orientation from 96 small synthetic combinations. An independent calculation using physical interval intersections checked sensitivity profiles on all three axes.
+- The verified Cortex 1.4 runtime also completed four representative trials on an artificial asymmetric volume using the sealed model. The score, member outputs and signed field matched exactly. Three display maps agreed byte for byte in each representation. No clinical inference follows from such a fixture.
+- The first manifest test used a temporary directory with an aliased parent path. Resolved that test path to match how the application finds its resources. The integrity requirements are unchanged. All 781 tests and 224 subtests passed with runtime warnings treated as errors apart from explicit warning checks. Three SWIG import deprecations remain.
+- This milestone contains fixtures, software and methods only. The protected study comparison is separate.
