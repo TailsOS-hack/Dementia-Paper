@@ -118,3 +118,25 @@ python -m cortex.study.motion_fetch "$PRIVATE/motion"
 ```
 
 The public acquisition commands use original CC0 release metadata, versioned annex pointers and released checksums. Review the source terms, privacy posture and institutional requirements before use. If a release or checksum changes, stop and reconcile the source. Retain failures, missing sessions and small cells in the protected audit, and apply a separate disclosure review before sharing aggregates.
+
+## Scanner and quality checks
+
+For [technical results](../docs/whole-volume/technical-results.md), use the same private root as the verified pilot and every acquisition above. Prepare the original four-cohort duplicate screen and Michigan extension before this sequence. Keep the entire study directory outside the checkout. The quality model fits only to released image-quality grades. Keep its lock and outputs separate from dementia inference.
+
+```sh
+python -m cortex.study.harmony_evaluate "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/harmony" "$PRIVATE/harmony-tensors" "$PRIVATE/repeats"
+python -m cortex.study.quality_fit "$PRIVATE"
+python -m cortex.study.quality_holdout "$PRIVATE"
+python -m cortex.study.quality_transfer "$PRIVATE"
+python -m cortex.study.quality_evaluate "$PRIVATE"
+python -m cortex.study.motion_score "$PRIVATE" "$PRIVATE/motion-scores"
+python -m cortex.study.motion_report "$PRIVATE" "$PRIVATE/motion-scores" "$PRIVATE/motion-comparison"
+```
+
+For manual inspection, turn Heatmap off. Use the Original slider to review every frame for blur, ghosting and incomplete coverage. Keep uncertain inputs out of clinical decision-making. The coverage check alone cannot detect all artifacts.
+
+Complete the original Michigan analysis before the [post hoc coordinate sensitivity](../docs/whole-volume/michigan-coordinates.md). It preserves original failures and scores both permitted coordinate definitions in a separate folder.
+
+```sh
+python -m cortex.study.mind_coordinates "$PRIVATE" "$PRIVATE/mind-coordinates"
+```
