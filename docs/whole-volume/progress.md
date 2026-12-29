@@ -633,3 +633,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added [independent prediction, position and stability checks](neighborhood-training.md#independent-spatial-checks-and-interpretation) for both executions of the neighborhood experiment. The saved field represents the neural correction only. Summing it requires adding the intercept and regional offset to recover the full logit.
 - The artificial checks include a reversed oblique grid, a deliberately damaged field, a missing tissue denominator, a rounded probability exactly at the cutoff and unpaired or unavailable acquisitions. They test the calculation. No clinical accuracy estimate follows from these tests.
+
+## 29 December 2026 UTC · Fine and coarse local information
+
+- The [two-resolution results](temporal-results.md) compare matched local tissue fields alongside a frozen whole-brain model. Both versions improved average ranking relative to V alone. The fine-minus-coarse AUROC difference was 0.0026 (95% interval −0.0011 to 0.0091). The fine model failed the [research advancement rule](temporal-detail.md).
+- The repeat reproduced all 42 sets of weights and 1,512 epoch records. A second calculation verified 21,672 network outputs, 1,032 signed fields and 2,688 statistical summaries. The clinical test remains closed and the application is unchanged.
