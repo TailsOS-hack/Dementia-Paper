@@ -276,3 +276,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Of 249 records in the two selected BrainLat groups, 237 passed intake. Keep all failures in the comparison. Eleven controls in the original training group place the exact lower specificity limit below the 80% target even under perfect classification.
 - Implemented [seven training subsets, four neural designs and six controls](center-execution.md), with independent center omission for fitting and calibration. Prespecified the [secondary analysis](center-sensitivity.md) before fitting. A disposable, synthetic end-to-end exercise checked 84 abbreviated neural fits, 42 controls and four sets of decision rules. The 281-person simulation covered missing data, collapse, paired uncertainty and age matching.
 - A small count-product test exposed an accelerated numerical warning. Explicit weighted sums passed the repeated-participant check. The repository passed 528 tests and 69 subtests with runtime warnings treated as errors. Three SWIG import deprecations remain. These are software checks only.
+
+## 29 December 2026 UTC · Verification of shared technical preprocessing
+
+- Documented [lossless anatomy reuse](age-replay.md) between the two age analyses before either evaluation. This applies only to identical 1 mm input arrays. The original age cohort, score, quality, projection and source checks stay in force. All 129 deliberately altered inputs require independent reconstruction.
+- Added checks on label equality, changed inputs, failure identity, missing receipts, restart and isolation from other study paths. All 537 tests and 69 subtests passed with runtime warnings treated as errors. Three SWIG import deprecations remain.
+- In a separate source archive of the reviewed L1 commit, all 42 release and center training tests passed under a reinstalled Python environment. No clinical test, extra transfer of research files or change to the application.
