@@ -618,3 +618,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - The [operating analysis](operating-results.md) found that changing only the cutoff of the original app could reach 71.0% at best for the weakest class rate across Bogotá and Santiago. This is a retrospective ceiling, calculated using outcomes. No new cutoff was selected.
 - The same report gives six hypothetical referral settings and ranges across equally good age and sex matches. Independent calculations verified the extremes of all 108 matched comparisons. Clarified that the L1 denominator describes records because exact participant identity remains uncertain.
 - Reviewed the [South London and Maudsley Image Bank](south-london.md) for future technical and demographic testing. The aggregate sequence counts require reconciliation and the no-diagnosis reference group cannot establish normal cognition. No request, access or patient-level processing took place.
+
+## 29 December 2026 UTC · What might spatial detail add?
+
+- The [three-group analysis](center-results.md) found similar rankings with 3D plus anatomy and with tissue measurements alone. We recorded [a follow-up](neighborhood-study.md) to test local neighborhoods against an order-independent calculation on the same full-scan grid, with a third comparison removing direct MRI intensity. The known development results motivated the question. Keep every previous analysis and cutoff unchanged.
+- The [HABS-HD review](habs-hd.md) checked published Release 6 totals and what two marginal counts of T1-derived measurements can establish. Neither broad dementia labels nor regional measurements establish the number of eligible MRI and AD assessment pairs. No records were requested.

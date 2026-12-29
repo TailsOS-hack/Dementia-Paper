@@ -140,3 +140,7 @@ The [GARD and DPK review](korean-cohorts.md) distinguishes structural imaging co
 ## Routine clinical referrals and scanner diversity in the United Kingdom
 
 [Oxford Brain Health Clinic and NHS Scotland Brain Health Data](clinical-scanners.md) could help distinguish selective MRI completion from reader failure under varied scanner conditions. The Oxford publication has a group without a diagnosis. Confirm normal cognition independently. The Scottish dementia comparison used earlier scans with subsequent diagnoses and needs a different reference design for the cross-sectional endpoint. Both require governance review and source confirmation.
+
+## Additional sources for demographic and scanner checks
+
+The [HABS-HD review](habs-hd.md) examines a study of diverse communities in Texas. Clinical status, imaging measurements and permission for original images need separate checks. The [South London review](south-london.md) assesses a routine imaging archive with electronic records. Its reported counts require reconciliation. Neither review supplies new individual data or a clinical test.
