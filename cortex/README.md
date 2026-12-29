@@ -2,6 +2,8 @@
 
 WHV-P1 is an independent local feasibility pilot under the [whole-volume amendment](../docs/whole-volume/protocol.md). It does not execute or relax the clinical Round 3 gates. The new experiment uses only the Besga historical development partition. The [ON-Harmony scanner substudy](../docs/whole-volume/repeatability.md) is a separate, unlabeled technical evaluation.
 
+Start with the [Cortex 1.4 model card](../docs/whole-volume/model-card.md) for input requirements, fitted model, errors, heatmap limits and research-only use. The [packaged orientation comparison](../docs/whole-volume/orientation-results.md) tests the link between DICOM storage, anatomical coordinates and the displayed overlays.
+
 ## Environment
 
 Use an isolated Python 3.12 environment and install `cortex/requirements.txt`. From the repository root run `python -m unittest discover -s tests/whole_volume -v`. The synthetic checks need no study data or trained model. Never put raw images, personal records, access information, individual predictions, model files or execution logs in this checkout.
