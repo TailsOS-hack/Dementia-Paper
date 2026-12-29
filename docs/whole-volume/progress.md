@@ -448,3 +448,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added [checks for the four motion comparisons](motion-verification.md). They keep score failures, missing acquisitions and failed registrations separate, and check score changes, map comparisons and participant resampling.
 - Two calculations agreed in a rehearsal with 436 artificial records and 10,000 resamples per estimable comparison. The checks rejected six deliberately changed denominators. All eleven locked models also ran on the same artificial input. These exercises contain no volunteer result.
 - All 849 tests and 290 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three SWIG import deprecations remain. The original study reports and their checks still require the real acquisition processing.
+
+## 29 December 2026 UTC · Cross-center combination plan
+
+- Recorded the [L7 exploratory comparison](combined-model.md) during preprocessing, before L1 fitting. It asks whether learning to combine five whole-volume outputs can improve the weakest omitted-group result over a simple average. It includes individual-model controls and a separate repetition.
+- Reviewed the existing group masks, training-only calibration and denominators, plus the mapping between the proposed inputs and the earlier L1 and L3 methods. This update contains no implementation or results. The original clinical study remains separate.
