@@ -256,3 +256,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - The 66 G1 reruns completed the [same-machine reproduction](core-reproduction.md). Both the study verifiers and a second count of 726 distinct checkpoint files confirmed 363 byte-identical pairs. All 13,068 epoch pairs and 11,616 logit pairs matched. The same 32 training participants supplied the observations. Earlier calibration and numerical warnings remain in the record.
 - The repository passed 486 tests and 69 subtests with runtime warnings treated as errors. The three SWIG import deprecations remain. Five new tests check schedules, file identity, changes in model records, incorrect splits and stale receipts.
 - Started the [age-matched comparison](matched-ranking.md) with 144 additional 3D fits on 48 overlapping pairs. These are outside the 363 core fits.
+
+## 29 December 2026 UTC · Original-image edits and a second development source
+
+- [X2](native-results.md) completed all 66 original-MRI interventions and all 11 unchanged controls. The main signed contrast was 0.02908. With tissue labels, grid and scaling fixed it was 0.0000442. The absolute change contrast was −0.00227 with an interval spanning zero. Differences in edit strength, tissue estimates and matching limit interpretation. No evidence here establishes disease location.
+- Located an open [BrainLat research release](brainlat-development.md) and verified the provider's center-code legend. Of 404 candidate AD or control participants with structural MRI, 249 come from centers with at least ten people in each group. The archive checks are underway. Reserved the entire family, related aliases and ReDLat from untouched testing.
+- The full repository passed 486 tests and 69 subtests, including the expanded alias checks. Runtime warnings were errors. Three SWIG import deprecations remain. No independent clinical evaluation or change to the app model.

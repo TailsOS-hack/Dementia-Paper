@@ -87,7 +87,9 @@ class IndependentRound3DataTests(unittest.TestCase):
         self.assertIn("harvard_dataverse_29352", HISTORICAL_FAMILIES)
         for raw in ["Harvard-Dataverse 29352 v2", "10.7910/DVN/29352", "dvn_29352.2",
                     "Ｍａｓｃａｌｉ２０１５", "29352", "Besga-v3", "ALZASET", "Mendeley mirror",
-                    "Legacy-Augmented JPEG", "DS 007561", "openneuro.ds004173.v1.0.2"]:
+                    "Legacy-Augmented JPEG", "DS 007561", "openneuro.ds004173.v1.0.2",
+                    "BrainLat_Dataset_NewIDs", "ReD-Lat", "Syn51549340", "FOMO260K/PT010_BrainLat",
+                    "10.1038/s41597-023-02806-8"]:
             for key in ("source_family_id", "source_id", "aliases"):
                 inv, manifest = synthetic_inventory_manifest()
                 source = inv["sources"][0]
