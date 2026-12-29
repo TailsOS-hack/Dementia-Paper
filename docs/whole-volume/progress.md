@@ -510,3 +510,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added [checks of four secondary L1 analyses](center-replay.md) before their execution. Rebuild altered-image comparisons, preserve MCI as a descriptive group and count one average per volunteer when measuring scanner or motion drift.
 - A separate artificial rehearsal checked 90 stress summaries, four MCI comparisons and 102 summaries for each technical sample at 10,000 resamples. These are software tests. The records and their results are invented.
 - The full suite passed 943 tests and 350 subtests with three SWIG import deprecations. The main L1 fitting, transformer extraction, longitudinal and real-motion processing jobs were ongoing.
+
+## 29 December 2026 UTC · Checking L3, L5 and T2 comparisons
+
+- Added [a second calculation](extension-verification.md) for the three sets of supervised readouts. Check which people can enter each fit, calibration, raw prediction and restricted analysis. Reconstruct the comparison intervals and verify the advancement criteria.
+- An initial artificial rehearsal reconstructed 3,680 local, 4,490 shape and 6,900 transformer summaries with 10,000 resamples per comparison. The simulated constant predictor precluded a joint analysis of calibrated scores. These figures describe the exercise only.
+- The full suite passed 953 tests and 363 subtests with three SWIG import deprecations. The T2 feature replay and main neural training continued. Neither a fresh clinical test nor a change to the model in Cortex followed.
