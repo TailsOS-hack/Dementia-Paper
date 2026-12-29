@@ -250,3 +250,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Reviewed ten public forms in the [DELCODE field catalog](delcode.md). Identified MRI acquisition and quality fields, education duration and three recorded demographic codes. Identical numbers can denote different clinical groups across forms. No automatic diagnosis mapping, data request or participant-level retrieval.
 - Added a [feasibility bound](site-capacity.md) for the current per-site class requirements. Even a perfect score cannot meet the exact lower limit in a group of 16. Published counts do not establish eligibility or the distribution across sites. Coverage can strongly affect the probability of meeting these research targets. The calculations use hypothetical rates only.
 - Compared the integer decisions with the original exact limits for all denominators through 1,000. An additional binomial calculation over 427,260 pairs of hypothetical group sizes agreed to within 0.000000000001. The repository suite passed 481 tests and 69 subtests, with runtime warnings treated as errors. Three SWIG import deprecations remain.
+
+## 29 December 2026 UTC · All planned core fits reproduced
+
+- The 66 G1 reruns completed the [same-machine reproduction](core-reproduction.md). Both the study verifiers and a second count of 726 distinct checkpoint files confirmed 363 byte-identical pairs. All 13,068 epoch pairs and 11,616 logit pairs matched. The same 32 training participants supplied the observations. Earlier calibration and numerical warnings remain in the record.
+- The repository passed 486 tests and 69 subtests with runtime warnings treated as errors. The three SWIG import deprecations remain. Five new tests check schedules, file identity, changes in model records, incorrect splits and stale receipts.
+- Started the [age-matched comparison](matched-ranking.md) with 144 additional 3D fits on 48 overlapping pairs. These are outside the 363 core fits.
