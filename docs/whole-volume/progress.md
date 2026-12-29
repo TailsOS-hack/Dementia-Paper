@@ -121,3 +121,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - [The frozen encoder](transfer-results.md) fell 16.02 percentage points below its random counterpart in nested balanced accuracy. K missed every control in both groups, and all 11 historical validation calls were AD. All 11 had enough positive heatmap support to display a top decile.
 - Reinstalled the analysis environment separately and repeated the entire transfer experiment on unaltered scans from the same upstream inputs. All 43 feature archives, 33 fitted heads and the clean outcomes matched exactly. K cannot meet the stated advancement rule. Remaining stress and age analyses will be reported regardless of the outcome.
+
+## 29 December 2026 · Additional ranking sensitivity analysis
+
+- Defined [P3](paired-ranking.md) before running the additional fits. Each possible AD–CN pair will be compared with a single shared fitted ensemble per arm. This assesses ranking under a different training size. It cannot change the locked development classifications.
+- Added synthetic tests for all 231 training partitions, the held-out score order, control scaling, invalid weights and histories, crossed resampling and ties. All 196 tests passed.
