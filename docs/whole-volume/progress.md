@@ -638,3 +638,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [two-resolution results](temporal-results.md) compare matched local tissue fields alongside a frozen whole-brain model. Both versions improved average ranking relative to V alone. The fine-minus-coarse AUROC difference was 0.0026 (95% interval −0.0011 to 0.0091). The fine model failed the [research advancement rule](temporal-detail.md).
 - The repeat reproduced all 42 sets of weights and 1,512 epoch records. A second calculation verified 21,672 network outputs, 1,032 signed fields and 2,688 statistical summaries. The clinical test remains closed and the application is unchanged.
+
+## 29 December 2026 UTC · Model dependence and map support
+
+- The [three-group map and edit results](center-effect-results.md) include 258 usable scans. The model with local weighting emphasized the intended tissue. Its mean AUROC was 0.8033 with that feature and 0.8471 after removing it from the fitted score. This is a development observation with fixed coefficients.
+- Both models supported visible maps on all 258 scans. The locally weighted model had insufficient positive support for the top-tenth overlap on all 258. The separate block edit comparison was possible for both models on 82. We retained the missing measurements. The application model and the independent study remain unchanged.
