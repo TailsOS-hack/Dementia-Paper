@@ -297,3 +297,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - An end-to-end artificial trial used 36 synthetic records, three simulated exclusions and 84 single-epoch fits. Of 33 usable arrays, 27 had oblique geometry. All four models yielded scores. The largest scaled projection discrepancy was below 0.000000025. All six scheduled comparisons against the original single-axis implementation agreed. Rereading the entire analysis reproduced the summaries.
 - Additional independent tests used direct voxel impulses for the three-axis calculation and exhaustive pixel correlations for the copy screen. They included quantization, ragged edge blocks, contrast inversion, padding shifts, reflections, oblique axes and altered files. The clinical test groups remain closed.
 - The repository passed all 583 tests and 69 subtests, including 22 additional tests. Runtime warnings were treated as errors. Three SWIG import deprecations remain.
+
+## 29 December 2026 UTC · Distinguish the displayed and measured anatomy
+
+- Added the [L2 coordinate check](center-space.md) before BrainLat processing. The L1, L1S and L1D methods remain fixed. The new observer keeps a private 1 mm label field for measuring the effect of returning hard labels to the original MRI grid. A capture error interrupts recording separately from unsupported anatomy.
+- A temporary run with 32 original training inputs, 24 synthetic arrays and one simulated failure preserved all denominators. The verified original training data gave zero differences across the two grids. The artificial arrays included 12 oblique frames. Two original training images also supported a separate feasibility check of the existing 68-area parcellation software. No parcel score model was evaluated.
+- All 592 tests and 69 subtests passed with runtime warnings treated as errors. Three import deprecations remain. None of these tests establish anatomical accuracy or diagnostic performance.
