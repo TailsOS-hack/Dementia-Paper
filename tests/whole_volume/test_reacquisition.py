@@ -6,6 +6,7 @@ from unittest import TestCase,mock
 import numpy as np
 
 from cortex import quality
+from cortex.study import reacquisition_results as results, reacquisition_check as recheck
 from cortex.study import attribution, reacquisition_fetch as inputs, reacquisition_score as score
 
 
@@ -126,3 +127,123 @@ class Repeat(TestCase):
                              dict(available=False,reason='spacing'))
             with self.assertRaises(ValueError):
                 score.monitor(Path('invented'),dict(pixel='b'),model)
+
+
+def artificial_pairs():
+    def item(v,q):
+        monitor = dict(available=False,reason='no data') if q is None else dict(available=True,index=q,check=q)
+        if v is None:
+            return dict(accepted=False,failure='boundary',quality=monitor)
+        return dict(accepted=True,p=v,quality=monitor,icv=1200.+20*v,
+                    regions=dict(Hippocampus=[2400.+v*250,2450.],LatVent=[10000.,10000.+100*v]))
+    pairs = []
+    for n in range(10):
+        a = item(None if n in (0,2) else .4+n*.01,None if n in (0,2,7) else .4)
+        b = item(None if n in (0,1) else .52 if n%2 else .43,.35 if n%3==0 else .8)
+        if a['accepted'] and b['accepted']:
+            align = dict(state='aligned',mask=.9,rank=.9-.05*n,dice=4/9,common=90,
+                         sizes=[100,100],positive=[42,9],variable=[True,True],overlap=4)
+            if n==3:
+                align = dict(state='registration')
+            if n==4:
+                align.update(rank=None,dice=None,variable=[False,True],overlap=None)
+            if n==5:
+                align = dict(state='overlap',mask=.70)
+            if n==6:
+                align.update(positive=[8,20],dice=None,overlap=None)
+        else:
+            align = dict(state='missing')
+        pairs.append(dict(index=n,scans=[a,b],registration=align))
+    return pairs
+
+
+class Comparison(TestCase):
+    def test_separate_endpoints(self):
+        rows = artificial_pairs()
+        obj = results.aggregate(rows,.47,.4)
+        recheck.compare(recheck.rebuild(rows,.47,.4),obj)
+        self.assertEqual(obj['prediction']['availability'],dict(both=7,neither=1,first_only=1,second_only=1))
+        self.assertEqual(obj['maps']['mask']['n'],5)
+        self.assertEqual(obj['maps']['rank']['n'],4)
+        self.assertEqual(obj['maps']['dice']['n'],3)
+        self.assertEqual(obj['quality']['stops'],[3,0])
+        self.assertEqual(obj['prediction']['changed']['k'],3)
+        self.assertEqual(obj['quality']['down'],3)
+
+    def test_intervals_and_threshold_edges(self):
+        for n in range(11):
+            for k in range(n+1):
+                recheck.compare(recheck.frequency(k,n),results.rate([True]*k+[False]*(n-k)))
+            values = [np.sin(i)/3-.1 for i in range(n)]
+            recheck.compare(recheck.interval(values),results.describe(values))
+        x = results.choices([(.50,.49),(.51,.50),(.48,.50)],.50)
+        self.assertEqual((x['up'],x['down'],x['changed']['k']),(1,1,2))
+        self.assertEqual(results.describe([2.])['ci'],None)
+        self.assertEqual(results.rate([]),dict(k=0,n=0,rate=None,ci=None))
+
+    def test_incomplete_pairs_and_tampering(self):
+        rows = artificial_pairs()
+        for batch in (rows[:-1],rows[:-1]+[rows[1]]):
+            for method in (results.aggregate,recheck.rebuild):
+                with self.assertRaises(ValueError):
+                    method(batch,.47,.4)
+        altered = deepcopy(rows)
+        altered[-1]['registration']['overlap'] = 5
+        with self.assertRaises(ValueError):
+            recheck.rebuild(altered,.47,.4)
+        altered = results.aggregate(rows,.47,.4)
+        altered['quality']['values']['absolute']['ci'][1] += 1.e-7
+        with self.assertRaises(ValueError):
+            recheck.compare(recheck.rebuild(rows,.47,.4),altered)
+        with self.assertRaises(ValueError):
+            recheck.compare(1,True)
+        with self.assertRaises(ValueError):
+            recheck.compare(0.,None)
+
+    def test_both_missing(self):
+        rows = artificial_pairs()
+        for row in rows:
+            row.update(scans=deepcopy(rows[0]['scans']),registration={'state':'missing'})
+        actual = results.aggregate(rows,.2,.7)
+        recheck.compare(recheck.rebuild(rows,.2,.7),actual)
+        self.assertEqual(actual['prediction']['availability']['neither'],10)
+        self.assertIsNone(actual['prediction']['values']['signed']['mean'])
+        self.assertIsNone(actual['prediction']['large']['rate'])
+        self.assertIsNone(actual['maps']['dice']['ci'])
+
+    def test_exact_d1_comparison(self):
+        x = dict(accepted=False,failure='failed')
+        base = dict(x,proof='x',digest='file',seconds=.2)
+        extra = dict(x,quality=dict(available=False))
+        results.match(extra,base)
+        for key,value in (('p',.3),('failure','changed'),('accepted',True)):
+            with self.assertRaises(ValueError):
+                results.match(dict(extra,**{key:value}),base)
+
+    def test_order_from_roster(self):
+        ids = {'P4':dict(AgeMRI_W1='59'),'P2':dict(AgeMRI_W2='78')}
+        paths = [f'{i}/ses-wave{v}/anat/{i}_ses-wave{v}_acq-MPRAGE_run-{r}_T1w.nii.gz'
+                 for i,v in [('P2',2),('P4',1)] for r in (1,2)]
+        got = recheck.ordered_pairs(paths,ids,2,2)
+        self.assertEqual([(a,b,c) for a,b,c,_,_ in got],[(0,'P4',1),(1,'P2',2)])
+        with self.assertRaises(ValueError):
+            recheck.ordered_pairs(paths[1:],ids,2,2)
+
+    def test_swapped_missing_flags(self):
+        items = artificial_pairs()
+        x,y = items[0],items[-1]
+        x['registration'],y['registration'] = y['registration'],x['registration']
+        for method in (results.aggregate,recheck.rebuild):
+            with self.assertRaises(ValueError):
+                method(items,.22,.5)
+
+    def test_independent_calibration(self):
+        model = {'offset':0.,'slope':2.}
+        s = artificial_pairs()[-1]['scans'][0]
+        s.update(logits=[-.5,0.,.5],p=.5,parity=0.,coverage=dict(acquired=160,brain=155,covered=155))
+        recheck.scan(s,model,.4)
+        for change in (dict(p=.501),dict(logits=[.5]*3),dict(icv=.4),
+                       dict(coverage=dict(acquired=160,brain=128,covered=127)),
+                       dict(quality=dict(available=True,index=.4,check=.39))):
+            with self.assertRaises(ValueError):
+                recheck.scan(dict(s,**change),model,.4)

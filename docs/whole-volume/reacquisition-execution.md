@@ -23,3 +23,17 @@ python -B -Werror::RuntimeWarning -m cortex.study.reacquisition_score "$STUDY"
 ```
 
 An interrupted computation can resume with the same source, version and settings. Each completed pair has one measurement record. A mismatch in the stored image or model checks blocks aggregation. Test artificial cases without study data using `python -m pytest -q tests/whole_volume/test_reacquisition.py`. These checks cover pairing, source collisions, flat and tied maps, missing comparisons, rigid alignment and a quality monitor abstention.
+
+## Linked result checks
+
+Complete all 957 D1 first-run attempts and the [D1 verification](dallas.md) before the two reporting commands. Keep the ten reacquisitions separate. The [reporter](../../cortex/study/reacquisition_results.py) checks every first-run result against D1, including exclusion reasons, scores, estimated volumes by side, tissue fractions and readouts. Any mismatch stops the comparison. Timing is excluded.
+
+```sh
+umask 077
+python -B -Werror::RuntimeWarning -m cortex.study.reacquisition_results "$STUDY"
+python -B -Werror::RuntimeWarning -m cortex.study.reacquisition_check "$STUDY"
+```
+
+The [independent check](../../cortex/study/reacquisition_check.py) constructs the possible visit paths from the roster. It verifies the release tree, pointers, sidecars, source bytes, canonical pixels and paired receipts. It reconstructs the fitted score from the three logits, recomputes positive overlap from intersection counts and checks which fields are measurable. It uses occurrence counts for the bootstrap, explicit interpolation for percentile limits and binomial tail inversion for exact intervals. The check requires identical keys, counts and missing indicators and a difference below 10⁻¹⁰ for aggregate floating-point values. Differences in score reconstruction from rounded network outputs must be below 10⁻⁶.
+
+Run the synthetic tests above for unavailable pairs, weak and tied maps, per-outcome denominators, altered comparisons and threshold ties. The paired summaries describe ten selected people. They cannot be used as a health assessment or as a rule for choosing between acquisitions.
