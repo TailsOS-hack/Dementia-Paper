@@ -492,3 +492,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Implemented the [L8 analysis and verification](boundary-execution.md). The recorded margin must be reproducible with the unchanged segmentation and source geometry screen. Excluded records receive no classification.
 - On 36 artificial arrays near the threshold, the independent calculation agreed with the original quality function on all 24 warnings and all 12 passes. Rechecked 216 fixed-mask cuts. A narrow artificial extension could be removed without triggering the area rule. These artificial fields cannot estimate warning rates in a population.
 - All 914 tests and 331 subtests passed with runtime warnings promoted to errors outside explicit warning tests. The three SWIG import deprecations remain. The planned measurements on real fields follow separately.
+
+## 29 December 2026 UTC · Three-center coverage and geometry
+
+- Verified [258 eligible inputs from 281 planned records](center-coverage.md). The common inputs retained every one of the 48,315 source planes with tissue labels. Across 33,153 pairs of accepted inputs the numerical copy screen raised no new flags.
+- The 133 usable AD inputs cannot supply the 135 correct calls required for the full calibration sample. The same limitation affects two of the three training rotations. We will preserve the missing primary comparison and label the alternative rules separately. No classifier outcomes were used for this finding.
+- Compared every eligible native label field with its 1 mm representation. A separate calculation checked the grid summaries. The first 28 [local tissue fits](local-execution.md) reproduced exactly from another source tree, including excluded-group outputs and cutoffs. The main network fits and transformer measurements were still in progress.
