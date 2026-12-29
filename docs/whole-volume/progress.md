@@ -436,3 +436,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - [Independent checks](dallas-verification.md) of the measurement files alone reproduced 949 structural, 499 amyloid and 32 tau links across visits. No MRI predictions entered this source check.
 - A separate simulation of 957 artificial records reproduced six exposure analyses, four within-person comparisons, 45 anatomical volume comparisons and the specified 10,000-draw resampling calculations. The checks include direct refitting after deleting one row for each HC3 standard error, and ties in the paired rank bootstrap.
 - All 823 tests and 248 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three import deprecations came from SWIG bindings. The original MRI-only scoring job was still running. No association with actual model scores is reported here.
+
+## 29 December 2026 UTC · Technical age and transfer verification
+
+- Added [separate checks](technical-verification.md) for G1 and T1. The age checks use weighted ranks and resampling counts. The decision check preserves the original arithmetic and separately evaluates accuracy comparisons using ratios of integers.
+- Rehearsed paired resampling, missing scores, calibration roles and both verification commands with artificial files. The test covered both technical analysis groups and their nested subset, plus 32 condition tables per study and 30 and 40 paired contrasts respectively. It rejected a changed entry.
+- All 838 tests and 254 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three SWIG import deprecations remain. No new measured age or stress result is reported.
