@@ -360,3 +360,21 @@ python -m cortex.study.weight_repeat "$PRIVATE" "$REPEAT" "$CHECKS/slice-weighti
 ```
 
 This comparison requires exactly the same training method and checkpoint bytes. It normalizes only recorded time and the resulting history-dependent receipt fields. Keep individual predictions and all intermediate files private.
+
+## Comparing regional anatomy to expert outlines
+
+Use the [WHV-V2 method and source acknowledgments](../docs/whole-volume/anatomical-agreement.md) for the separate noncommercial anatomical study. Verify permission for [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) research. Use a protected location outside the checkout with restricted access. No input, mask or other person-level information may be redistributed as part of this workflow.
+
+Acquire the unmodified [T1 archive](https://cobralab.net/files/brains_t1.tar.bz2) under `$PRIVATE/atlas5` and the fifteen label files at the [pinned source revision](https://github.com/CoBrALab/atlases/tree/5b8f86e14e917739c6eb6a7ac84274badbb55e1e). Preserve the relative directories `hippocampus-subfields/labels`, `amygdala/labels` and `5-atlas-subcortical/labels_manual` under that same folder. In each directory acquire only `brain1_labels.mnc` through `brain5_labels.mnc`. See [expected inputs and combined digest](study/atlas_sources.py). Keep the original compressed archive in place. The extraction step rejects unknown or missing members.
+
+Run the following from the checkout using an isolated copy of the study environment. The independent file check additionally uses h5py 3.14.0. Keep the pinned ITK 5 backend. The study needs the anatomical weights above and no dementia classifier.
+
+```sh
+python -m pip install h5py==3.14.0
+python -m cortex.study.atlas_sources "$PRIVATE/atlas5"
+python -m cortex.study.atlas_volume check "$PRIVATE"
+python -m cortex.study.atlas_volume inference "$PRIVATE"
+python -m cortex.study.atlas_volume report "$PRIVATE"
+```
+
+The first two steps verify the release, reconstruct physical coordinates and check every voxel against the raw storage representation before segmenting anything. The third uses only T1 intensities to estimate structures. The last compares complete structures in physical space. Mask files, receipts, per-person results and counts originate under `$PRIVATE/anatomical-agreement`. Review aggregate results before sharing. V2 is a separate research script. The DICOM application does not accept these MINC inputs.

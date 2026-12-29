@@ -12,3 +12,11 @@ The [table audit](../../cortex/study/development_tables.py) consolidates results
 - **Privacy.** Tables in the private run directory include small score bins for scientific audit. No participant scores, small subgroup confusion cells, individual regions, site keys or linked demographics may be uploaded. Review even aggregate tables for disclosure and inference from complementary cells before any publication.
 
 This workflow requires complete unaltered scores and fails on unexpected missing values. The separate stress studies retain failures in their own denominators. No reader, diagnosis or additional endpoint is introduced.
+
+## Independent recalculation from the protected records
+
+Before interpreting the P2, I1 and G1 clinical comparisons, run `python -m cortex.study.clinical_check "$PRIVATE" p2 i1 g1`. This [separate script](../../cortex/study/clinical_check.py) reads the retained scores and thresholds, class codes, record order, fold identifiers and method receipts. It does not import the training or statistical pipeline. It cannot detect a wrong upstream diagnosis.
+
+- Recalculate confusion counts with failures, coverage, balanced accuracy, sensitivity, specificity, predictive values, Brier loss, opposite-class ranking and average precision for each group, model and input condition. Invert binomial tails numerically to check the exact intervals.
+- Regenerate the 10,000 paired bootstrap draws as vectors of participant multiplicities within class. Recompute the clean and mean stressed differences in balanced accuracy, mean absolute drift difference, mean signed shift difference and change in label switching. Check percentile endpoints and accounting for missing participants and resamples. The draws intentionally use the original seeds to verify numerical agreement.
+- The independent implementation tests the reported estimators. Reuse of training participants across folds, selection effects, unverified transport to new sites and lack of a confirmatory clinical cohort remain unresolved.

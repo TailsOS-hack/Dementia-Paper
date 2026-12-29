@@ -190,3 +190,11 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - [Cortex 1.3](dicom-evidence.md) adds the optional cutoff check. Four worker tests with lossless input passed, including all 528 recalculations on each. Five synthetic interface states, the native viewer and a strengthened display restoration check passed. The first screenshot discrepancy remains documented.
 - Specified [V2](anatomical-agreement.md) for a separate technical comparison to anatomical labels, added the atlas to the [prospective prior-use screen](data-eligibility.md) and recorded a 7 T source for possible future work. No atlas comparisons or diagnostic scores were used to choose this protocol.
 - All 385 local tests and 69 subtests passed with runtime warnings treated as errors. Three SWIG deprecation warnings remain.
+
+## 29 December 2026 UTC · Verification before the anatomical comparison
+
+- Verified the pinned [CoBrALab atlas](anatomical-agreement.md), its original archive and the 15 label files. Independent HDF5 decoding checked 1,004,958,302 scaled T1 samples and 3,210,543,892 label voxels. Every label agreed exactly. The largest T1 difference was below 0.000006% of its file’s range.
+- The ITK 5 MINC reader retains the source axes. Removed an extra in-development conversion before any anatomical inference. Both file orders and all 20 physical frames agreed with the independent calculation. Seven files used default directions, five required the documented legacy spacing check, and three had extra inferior planes. The clinical DICOM reader was unaffected.
+- Both volume integrals agreed with explicit pairwise box comparisons on 2,000 simulated grids to within 0.0000000001 cubic millimetres. This tests arithmetic. It gives no result about agreement with anatomical tracings.
+- Added a [separate recalculation](development-tables.md) of clinical condition tables and paired uncertainty intervals. The synthetic exercises include ties, failures, sparse pairs and rejection of altered counts and intervals. No new classifier was chosen.
+- All 406 local tests and 69 subtests passed with runtime warnings treated as errors. Three SWIG import deprecations remain.
