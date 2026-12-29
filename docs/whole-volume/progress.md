@@ -116,3 +116,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Verified the [authors’ SFCN release](transfer.md), original MIT notice, pinned weight file and state dimensions. The two inference paths gave identical terminal features on a small synthetic tensor. A full-size phantom passed both encoders, with all 137 foreground planes represented.
 - The 32 training participants contributed 5,616 acquired planes. All 4,582 brain-bearing planes reached the finer grid. The largest relative tissue-mass discrepancy was below 0.000000002. This is a geometric check and says nothing about uniform sensitivity.
 - Sealed all 33 additional deterministic heads under `0502b0b148893ee1530b2b5d0a79d0bd6517df63335aa0b63f3e532aeccc303c` before applying this encoder to validation. The 191-test suite passed, including orientation, boundary voxels, omitted folds, gradients, paired changes, missing scores and blocked advancement with constant scores. This extension does not count toward the original 363 model runs.
+
+## 29 December 2026 · Transfer experiment on unaltered images
+
+- [The frozen encoder](transfer-results.md) fell 16.02 percentage points below its random counterpart in nested balanced accuracy. K missed every control in both groups, and all 11 historical validation calls were AD. All 11 had enough positive heatmap support to display a top decile.
+- Reinstalled the analysis environment separately and repeated the entire transfer experiment on unaltered scans from the same upstream inputs. All 43 feature archives, 33 fitted heads and the clean outcomes matched exactly. K cannot meet the stated advancement rule. Remaining stress and age analyses will be reported regardless of the outcome.
