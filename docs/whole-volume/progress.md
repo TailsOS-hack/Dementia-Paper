@@ -481,3 +481,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added a [separate arithmetic check](center-verification.md) before model fitting. It checks training exclusions, calibration, decision rules, failure counts, subgroup suppression, resampling and the prioritization decision.
 - A rehearsal on 281 artificial records reproduced all 5,014 estimates and intervals, including undefined results, over 10,000 resamples. It checked 36 seed rankings and 40 calibration attempts. The four constant-score examples had no fitted calibration. The largest verified excess loss bound for the fitted calibrations was below 0.0000000001.
 - All 902 tests and 323 subtests passed with runtime warnings promoted to errors outside explicit warning tests. Three SWIG import deprecations remain. The results above concern simulated records. The development scans were still in preparation.
+
+## 29 December 2026 UTC · Investigating the margin warning
+
+- The initial scan rejection counts motivated [L8](boundary-study.md). It will locate existing margin warnings and test whether the area rule reacts to known losses from fixed tissue masks. The same person contributes multiple simulated crops.
+- Reviewed how the source-grid area check, coordinate frames and label archive work. This addition preserves every existing exclusion and decision rule. The simulation cannot certify whether actual MRI acquisitions are complete.
