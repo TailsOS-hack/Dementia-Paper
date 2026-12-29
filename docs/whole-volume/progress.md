@@ -453,3 +453,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Recorded the [L7 exploratory comparison](combined-model.md) during preprocessing, before L1 fitting. It asks whether learning to combine five whole-volume outputs can improve the weakest omitted-group result over a simple average. It includes individual-model controls and a separate repetition.
 - Reviewed the existing group masks, training-only calibration and denominators, plus the mapping between the proposed inputs and the earlier L1 and L3 methods. This update contains no implementation or results. The original clinical study remains separate.
+
+## 29 December 2026 UTC · Testing the combination procedure
+
+- Implemented [L7 training, comparison and arithmetic checks](combined-execution.md). Changing excluded labels, eligibility and outputs left the corresponding training weights and cutoffs unchanged in a simulation. Separate optimizers agreed across 802 fitted objectives on 401 artificial input tables, including highly correlated columns.
+- Ran both repetitions with synthetic base outputs at 281 records and 10,000 paired draws. A second calculation reproduced summary estimates, intervals, contribution deletions and decisions. Software checks rejected five altered or absent training or intake records and eight report changes.
+- All 876 tests and 298 subtests passed with runtime warnings promoted to errors outside explicit warning tests. Three SWIG import deprecations remain. This update reports software verification only. Center preprocessing was still underway.
