@@ -62,7 +62,9 @@ def compute(path,net,cache):
         return row
     temp = cache.with_suffix('.tmp')
     with temp.open('wb') as f:
-        np.savez_compressed(f,signal=x[0],occ=x[1],signed=item.signed,step=grid[0,0])
+        # Preserve the other eight original channels for the separate R3 replay.
+        # R2 reads signal, occupancy, spacing and the original signed map only.
+        np.savez_compressed(f,signal=x[0],occ=x[1],signed=item.signed,step=grid[0,0],tissues=x[2:])
     temp.replace(cache)
     row.update(explained=True,archive=digest(cache))
     return row

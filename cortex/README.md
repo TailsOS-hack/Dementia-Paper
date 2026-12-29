@@ -195,3 +195,28 @@ Read the [G1 specification](../docs/whole-volume/age-training.md) before prepari
 python -m cortex.study.norm_fetch "$PRIVATE/norm" basel temple hongkong
 python -m cortex.study.norm_audit "$PRIVATE"
 ```
+
+The reference uses the single Basel roster. Run the independent [anatomical comparison](../docs/whole-volume/structure-training.md) using the same code with a separate study key. Each uses an independent 66-fit manifest. Retain an unchanged P2 seal and the selected archive before the extensions. Confirm study hashes in an independent record before assessment.
+
+```sh
+python -m cortex.study.norm_prepare "$PRIVATE"
+cp -n "$PRIVATE/p2/lock.sha256" "$PRIVATE/p2-selection.sha256"
+python -m cortex.study.norm_fit "$PRIVATE" --study g1
+python -m cortex.study.norm_seal "$PRIVATE" --study g1
+cp -n "$PRIVATE/g1/lock.sha256" "$PRIVATE/g1-selection.sha256"
+python -m cortex.study.norm_fit "$PRIVATE" --study i1
+python -m cortex.study.norm_seal "$PRIVATE" --study i1
+cp -n "$PRIVATE/i1/lock.sha256" "$PRIVATE/i1-selection.sha256"
+```
+
+The extended clinical comparisons require P2's own completed assessment. Both replay its E and F decisions. For R3, generate the original R2 records with the additional private tissue channels retained, verify the primary analysis first and keep all three training seals. The technical transfer comparison never supplies calibration labels.
+
+```sh
+python -m cortex.study.norm_report "$PRIVATE" clinical
+python -m cortex.study.norm_score "$PRIVATE" temple hongkong
+python -m cortex.study.norm_report "$PRIVATE" report
+python -m cortex.study.structure_report "$PRIVATE"
+python -m cortex.study.motion_transfer "$PRIVATE"
+```
+
+An input channel, assessment failure, fold, model or source that has changed requires review. Never replace a published lock to make a new run match a prior claim. The model code uses the common E interface for all of these readouts. The local application retains the original P1 E selection and its required weight digest. The new checkpoints remain private study objects.
