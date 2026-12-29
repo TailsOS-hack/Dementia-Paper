@@ -643,3 +643,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [three-group map and edit results](center-effect-results.md) include 258 usable scans. The model with local weighting emphasized the intended tissue. Its mean AUROC was 0.8033 with that feature and 0.8471 after removing it from the fitted score. This is a development observation with fixed coefficients.
 - Both models supported visible maps on all 258 scans. The locally weighted model had insufficient positive support for the top-tenth overlap on all 258. The separate block edit comparison was possible for both models on 82. We retained the missing measurements. The application model and the independent study remain unchanged.
+
+## 29 December 2026 UTC · Additional models, failure and uncertainty
+
+- The [model comparisons](candidate-results.md) cover three whole-scan representations and a five-member combination. All 91 additional readouts reproduced. The independent checks covered 17,370 summaries. The local ranking model achieved 74.3% balanced accuracy at the secondary balanced rule. Its primary three-group comparison was unavailable. The guarded combination did not improve the weakest group.
+- The [uncertainty checks](ambiguity-results.md) show that the order of the axial models could reverse under arbitrary assignments for the missing records. Model E retained a higher rank than B at both extremes in this sample. Across 12 class and group combinations the prediction set study returned the source label alone on average for 41.3% of planned records. No model, threshold or policy advanced into Cortex.
