@@ -48,7 +48,10 @@
    <button id="invert" class="icon" data-icon="flip" title="Reverse cut" aria-label="Reverse cut"></button></div>
    <div class="row heatrow"><label class="click"><input id="heatToggle" type="checkbox" class="switch">Heatmap</label><span class="thermal"></span>
     <input id="opacity" aria-label="Heatmap intensity" type="range" min="0" max="100" value="72"><output id="alphaLabel">72%</output></div>
-   <p class="micro" id="heatCaption">Open a study to explore model attribution.</p>
+   <div class="mapref" id="mapRef" hidden>
+    <span id="mapRefLabel">Reference</span><div class="mapTabs" id="mapTabs" role="group" aria-labelledby="mapRefLabel"></div>
+   </div>
+   <p class="micro" id="heatCaption" aria-live="polite">Open a study to explore model attribution.</p>
   </div>
  </section>
  <section class="pane" id="slices">

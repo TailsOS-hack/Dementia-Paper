@@ -79,7 +79,7 @@ def regions(labels, names, heat, chunks, extra=False, step=1.):
     return records
 
 
-def package(meta,original,display,labels,heat,detail,names,extra_names,raw_heat=None):
+def package(meta,original,display,labels,heat,detail,names,extra_names,raw_heat=None,*,comparison=None):
     """All spatial fields share a canonical grid except the source frames."""
     check(display.shape==labels.shape==heat.shape==detail.shape,'Inconsistent scene geometry.')
     check(np.isfinite(heat).all(),'Invalid attribution.')
@@ -90,6 +90,27 @@ def package(meta,original,display,labels,heat,detail,names,extra_names,raw_heat=
     meta.update(format=2,original=list(original.shape),dims=list(display.shape))
     meta['regions']=regions(labels,names,heat_raw,binary,step=meta.get('step',1.)) if labels.any() else []
     meta['parcels']=regions(detail,extra_names,heat_raw,binary,extra=True) if extra_names else []
+    if comparison and comparison.get('views'):
+        # Append alternate volumes after the meshes so version 2 remains readable.
+        check(meta.get('heat') and meta.get('mode') in ('template','scan') and
+              1<=len(comparison['views'])<=2,'Invalid reference variants.')
+        records=[]
+        for info,layer,raw in comparison['views']:
+            check(layer.shape==raw.shape==display.shape and layer.dtype==np.uint8 and
+                  np.isfinite(raw).all() and raw.min()>=0 and
+                  info['key'] in ('foreground','tissue') and
+                  all(r['key']!=info['key'] for r in records),'Invalid alternative map.')
+            shares=[]
+            for volume,key in [(labels,'regions'),(detail,'parcels')]:
+                if meta[key]:
+                    mass=np.bincount(volume.ravel(),weights=raw.ravel(),minlength=256)
+                    total=float(mass.sum())
+                    check(total>0,'Missing comparison support.')
+                    shares.extend(float(mass[r['id']]/total) for r in meta[key])
+            binary.append(layer.tobytes())
+            records.append(dict(**info,shares=shares))
+        meta.update(format=3,comparison=dict(reversible=comparison['reversible'],
+                                             wide=comparison['wide'],views=records))
     header=json.dumps(meta,allow_nan=False,separators=(',',':'),ensure_ascii=False).encode()
     return gzip.compress(struct.pack('<I',len(header))+header+b''.join(binary),compresslevel=4,mtime=0)
 
@@ -115,7 +136,7 @@ def member_sensitivity(expl,ensemble):
                 changes=int(np.count_nonzero((reduced>=ensemble.threshold)!=expl.called_ad)))
 
 
-def scores(case,structures,ensemble):
+def scores(case,structures,ensemble,*,comparison=None):
     """Directly differentiate and verify the same score used for the call."""
     import torch
     torch.set_num_threads(4)
@@ -165,6 +186,15 @@ def scores(case,structures,ensemble):
     if not np.isfinite(view).all() or np.max(view)<1e-7 or raw.max()<=0:
         return info,None,None
     info['peak']=[int(i) for i in np.unravel_index(raw.argmax(),raw.shape)]
+    if comparison is not None and isinstance(ensemble,Ensemble) and ensemble.arm=='E':
+        try:
+            from cortex.map_comparison import alternatives
+            comparison.update(alternatives(ensemble,case,structures,expl,mask))
+        except (ValueError,RuntimeError,ArithmeticError,ImportError,TypeError,IndexError):
+            # Alternative readouts are optional. A failed verification can
+            # never replace the score, original field or positive-map tests.
+            comparison.clear()
+            comparison['unavailable']=True
     return info,np.rint(np.clip(view,0,1)*255).astype('u1'),raw
 
 
@@ -210,6 +240,7 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
     meta['anatomy']=True
     labels,names=structures.labels,structures.names
     heat,heat_raw=None,None
+    comparison={}
     notify('Verifying full slice coverage',53)
     if is_template:
         meta['warnings'].append('Public MNI152 population average. No individual classification is available.')
@@ -220,7 +251,9 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
             meta['metrics']={'ml':case.metrics['ml']}
             notify('Scoring the complete volume and checking the heatmap',63)
             try:
-                info,heat,heat_raw=scores(case,structures,ensemble)
+                info,heat,heat_raw=scores(case,structures,ensemble,comparison=comparison)
+                if comparison and not comparison.get('views'):
+                    meta['comparisonUnavailable']=True
                 if is_template:
                     # Non-patient example. Never expose a threshold, probability or diagnosis.
                     meta['illustration']={k:info[k] for k in ('target','arm','layer','identity','peak','error','outside','profile') if k in info}
@@ -247,11 +280,12 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
         except Exception:
             meta['warnings'].append('Fine cortical labels unavailable. The primary anatomy is still shown.')
     notify('Building anatomical surfaces and linked views',89)
-    return package(meta,as_byte(raw),display,labels,heat,extra,names,extra_names,heat_raw)
+    return package(meta,as_byte(raw),display,labels,heat,extra,names,extra_names,heat_raw,
+                   comparison=comparison if meta.get('heat') else None)
 
 
 def decode(payload):
-    """Local verification helper for scene version 2."""
+    """Local verification helper for versions 2 and 3."""
     raw=gzip.decompress(payload)
     size=struct.unpack_from('<I',raw)[0]
     meta=json.loads(raw[4:4+size])
@@ -264,5 +298,17 @@ def decode(payload):
         pos+=count
     for r in [*meta['regions'],*meta['parcels']]:
         pos+=8*r['n']+12*r['nf']
+    check(meta['format'] in (2,3) and (meta['format']==3)==('comparison' in meta),
+          'Invalid scene version.')
+    if meta['format']==3:
+        views=meta['comparison']['views']
+        check(1<=len(views)<=2 and meta['heat'],'Invalid comparison count.')
+        for v in views:
+            name=v['key']
+            check(name in ('foreground','tissue') and name not in arrays and
+                  len(v['shares'])==len(meta['regions'])+len(meta['parcels']),'Invalid comparison.')
+            count=int(np.prod(meta['dims']))
+            arrays[name]=np.frombuffer(raw,'u1',count,pos).reshape(meta['dims'])
+            pos+=count
     check(pos==len(raw),'Scene length mismatch.')
     return meta,arrays

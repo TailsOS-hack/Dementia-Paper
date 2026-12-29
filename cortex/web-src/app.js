@@ -1,5 +1,5 @@
 import {zipSync} from "fflate";
-import {$,all,state,percent,el,text,ramp,color,unpack,address,labelAt,move,cutInfo,clamp} from "./data.js";
+import {$,all,state,percent,el,text,ramp,color,unpack,chooseMap,address,labelAt,move,cutInfo,clamp} from "./data.js";
 import {initSlices,clearSlices,drawSlices} from "./slices.js";
 import {initVolume,mount3D,dispose3D,syncVolume,redraw3D} from "./volume.js";
 import {installProfile,syncProfile} from './profile.js';
@@ -101,6 +101,66 @@ function readout(a){
  fact(b,'Total log-odds',signed(r.total));
  b.append(el('p','','The model converts this total to the displayed AD score. Values are rounded and have no clinical reference range.'));
 }
+const mapNames={original:'Original',foreground:'Whole brain',tissue:'Tissue'};
+const mapTips={
+ original:'The model’s original Grad-CAM field before subtracting the training means.',
+ foreground:'Spread each training mean across the estimated brain foreground.',
+ tissue:'Spread each training mean over its corresponding tissue. Use the whole foreground for an absent tissue.'
+};
+const activeMap=s=>s.mapViews?.find(x=>x.key===s.mapKey)||s.analysis||s.illustration;
+function mapFacts(s){
+ const cur=activeMap(s),c=s.comparison;
+ const pane=$('mapFacts');pane.replaceChildren();
+ if(Number.isFinite(cur.outside))fact(pane,'Support outside mask',percent(cur.outside));
+ if(Number.isFinite(cur.positiveFraction)){
+  fact(pane,'Positive inside mask',percent(cur.positiveFraction));
+  if(cur.positiveFraction<.1)pane.append(el('p','motionNote','Fewer than one in ten cells inside the mask have positive support. Scaling can make a small response look bright.'));
+ }
+ if(!c){
+  if(s.comparisonUnavailable)pane.append(el('p','','Alternate maps unavailable. The original score and map passed their checks.'));
+  return;
+ }
+ const b=el('div');b.id='refReadout';b.setAttribute('aria-live','polite');
+ fact(b,'Map reference',mapNames[cur.key]);
+ if(cur.key!=='original')fact(b,'Top tenth overlap',cur.overlap===null?'Unavailable':percent(cur.overlap));
+ b.append(el('p','',mapTips[cur.key]));
+ if(cur.key==='original')b.append(el('p','','Select another reference under the 3D view. The prediction stays fixed even if the highlights move.'));
+ else b.append(el('p','','The prediction is unchanged. Overlap compares the same number of strongest positive cells with the original map.'));
+ const details=el('details','breakdown');
+ details.append(el('summary','','How stable is the highlight?'));
+ if(c.reversible!==null){
+  fact(details,'Can reverse sign',percent(c.reversible));
+  fact(details,'Beyond 1% of peak',percent(c.wide));
+  details.append(el('p','','Among the original strongest positive tenth, these shares can switch between supporting and opposing the class. We vary how each of eight tissue averages is subtracted. Each location can require a different mix.'));
+  details.append(el('p','','The stricter check requires both signs to exceed 1% of the original peak magnitude. A tiny change can reverse a weak signal. Neither value measures disease or clinical confidence.'));
+ }else details.append(el('p','','Too few positive cells or too little variation for the top-tenth comparison.'));
+ details.append(el('p','','These checks use the model grid before display scaling. We include cells with more than 10% estimated brain occupancy. Overlap needs enough positive support on both maps.'));
+ b.append(details);pane.append(b);
+}
+function mapTools(s){
+ const buttons=$('mapTabs');buttons.replaceChildren();
+ $('mapRef').hidden=!s.mapViews;
+ if(!s.mapViews)return;
+ function update(){
+  for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.key===s.mapKey));
+  const cur=activeMap(s),target=(s.analysis||s.illustration).target;
+  const match=cur.key==='original'?'Original map':cur.overlap===null?'Overlap unavailable':percent(cur.overlap)+' overlap';
+  text('heatCaption',(s.illustration?'Demo · ':'')+target+' support · '+match+(s.illustration?' · no diagnosis':' · fixed score'));
+ }
+ for(const v of s.mapViews){
+  const b=el('button','',mapNames[v.key]);b.type='button';b.title=mapTips[v.key];b.dataset.key=v.key;
+  b.onclick=()=>{
+   if(s!==state.scene)return;
+   const opened=$('refReadout')?.querySelector('details')?.open;
+   chooseMap(s,v.key);state.heat=true;$('heatToggle').checked=true;
+   update();mapFacts(s);atlas();
+   if(opened)$('refReadout').querySelector('details').open=true;
+   refresh();
+  };
+  buttons.append(b);
+ }
+ update();
+}
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
  const title=flat?'Single DICOM image':template?'MNI152 reference':old?'Archived example':'Local MRI';
@@ -154,20 +214,17 @@ function describe(){
    fact(b,'Feature grid',a.layer.join(' × '));
    fact(b,'Score replay',a.error<=1e-6?'Matched':'Failed');
    fact(b,'Weight version',a.identity);
-   if(Number.isFinite(a.outside))fact(b,'Support outside mask',percent(a.outside));
-   if(Number.isFinite(a.positiveFraction)){
-    fact(b,'Positive inside mask',percent(a.positiveFraction));
-    b.append(el('p','',a.positiveFraction<.1?'Fewer than one in ten model cells inside the mask have positive support. Display scaling can make a small response look bright.':'Positive inside mask counts model grid cells with positive support, independent of display opacity.'));
-   }
+   const stats=el('div');stats.id='mapFacts';b.append(stats);mapFacts(s);
   }else fact(b,'Sampled planes','9 of '+s.dims[0]);
-  b.append(el('p','',s.heat?'Warm colors show positive support within estimated anatomy. The display hides background and scales each scan separately. This exploratory map cannot locate disease.':'This scan has no usable positive attribution.'));
+  b.append(el('p','',s.heat?'Warm colors show positive support within estimated anatomy. The display hides background and scales each map separately. This exploratory map cannot locate disease.':'This scan has no usable positive attribution.'));
   const focus=a||s.illustration;
   if(s.heat&&focus?.peak){
    const jump=el('button','wide',s.illustration?'Explore 3D heatmap':'Go to strongest support');
    jump.onclick=()=>{
-    move(focus.peak);state.heat=true;$('heatToggle').checked=true;
+    const peak=activeMap(s).peak;
+    move(peak);state.heat=true;$('heatToggle').checked=true;
     state.cut=true;$('cut').checked=true;$('axis').value='2';
-    $('depth').value=Math.round(focus.peak[2]*100/(s.dims[2]-1));ramp($('depth'));
+    $('depth').value=Math.round(peak[2]*100/(s.dims[2]-1));ramp($('depth'));
     switchMode('mri');refresh();if(innerWidth<=1010)panel('volume')
    };b.append(jump)
   }
@@ -213,11 +270,13 @@ function display(data){
  for(const b of all('[data-tab=volume]'))b.disabled=s.mode==='flat';
  $('examples').setAttribute('aria-expanded','false');
  panel(s.mode==='flat'?'slices':'volume');switchMode(s.regions.length?'surface':'mri');
- describe();atlas();showAtlas(false);mount3D();refresh();
+ mapTools(s);describe();atlas();showAtlas(false);mount3D();refresh();
  $('overlay').hidden=true;
 }
 function discard(){
  dispose3D();clearSlices();state.scene=null;state.selected=null;
+ $('mapTabs').replaceChildren();$('mapRef').hidden=true;
+ text('heatCaption','Open a study to explore model attribution.');
  for(const id of ['summary','facts','explain','notices','regions','where','coords','selection','measure','caseInfo','pickTag'])$(id).replaceChildren();
  main.classList.remove('big','flat');for(const b of all('[data-tab=volume]'))b.disabled=false;for(const p of all('.pane'))p.classList.remove('bigPane');
  $('clear').disabled=true;$('focusCard').hidden=true;

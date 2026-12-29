@@ -19,7 +19,7 @@ import platform
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
     '__init__.py','anatomy.py','geometry.py','inference.py','networks.py',
-    'scan.py','readout.py','sensitivity.py','dicom_io.py','lossless.py','parcels.py','scene.py','server.py','worker.py',
+    'scan.py','readout.py','map_comparison.py','sensitivity.py','dicom_io.py','lossless.py','parcels.py','scene.py','server.py','worker.py',
     'study/__init__.py','study/prepare.py','web/index.html','web/app.css','web/app.js',
     'atlas/LICENSE-SynthSeg.txt','atlas/README.md','atlas/synthseg-2.0.onnx',
     'fine/LICENSE-SynthSeg.txt','fine/README.md','fine/synthseg2pc_only.onnx',
@@ -121,7 +121,7 @@ def application(target,tools,node,refresh=False):
     copy(tools/'Cortex.icns',res/'Cortex.icns')
     info=dict(CFBundleExecutable='Cortex',CFBundleName='Cortex',CFBundleDisplayName='Cortex',
               CFBundleIdentifier='org.cortex.whv.research',CFBundlePackageType='APPL',
-              CFBundleIconFile='Cortex.icns',CFBundleVersion='2',CFBundleShortVersionString='1.1',
+              CFBundleIconFile='Cortex.icns',CFBundleVersion='3',CFBundleShortVersionString='1.2',
               LSMinimumSystemVersion='14.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',
               NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True),
               NSHumanReadableCopyright='Cortex · WHV-P1 · Research use only')

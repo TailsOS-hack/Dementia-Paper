@@ -87,7 +87,66 @@ def worker(resources,payload):
             return decode(scene)
 
 
-def audit(resources,source,tensors,run,out,compressed=False):
+def verify_alternatives(net,case,frame,info,arrays):
+    """Replay the viewer's analytic maps via independent terminal-layer gradients.
+
+    The two audit fixtures must have usable positive support on both alternatives.
+    This audit is stricter than the generic viewer, which hides unavailable maps.
+    """
+    from cortex.study import reference_fields as x4,reference_bounds as x5
+    require(info['format']==3 and net.arm=='E','Expected map comparison')
+    meta=info['comparison']
+    views=meta['views']
+    require(len(views)==2 and {v['key'] for v in views}=={'foreground','tissue'},
+            'Both alternate maps are required for this fixture')
+    x=case.features
+    modes,checks,called=x4.calculate(x,net,info['analysis']['p'])
+    changes,factor,_=x5.reconstruct(x,net,modes,called)
+    mask=x[1]>.1
+    metrics=x4.compare(modes,mask,called)
+    sign=1. if called else -1.
+    stats,_=x5.assess(sign*modes['original']['field'][mask],sign*modes['foreground']['field'][mask],
+                      sign*changes[:,mask],factor)
+
+    def check_value(actual,expected):
+        if actual is None or expected is None:
+            require(actual is expected,'Eligibility differs')
+        else:
+            require(np.isfinite(actual) and abs(actual-expected)<1e-8,'Map statistic changed')
+    check_value(meta['reversible'],stats.get('top_both'))
+    check_value(meta['wide'],stats.get('top_wide'))
+    brain=x[1]>np.finfo(np.float32).eps
+    segments=arrays['labels']
+    errors=[]
+    for view in views:
+        name=view['key']
+        check_value(view['overlap'],metrics[name+'_predicted_dice'])
+        field=np.maximum(sign*modes[name]['field'],0.)
+        check_value(view['outside'],float(field[~brain].sum()/field.sum()))
+        check_value(view['positiveFraction'],float(np.mean(field[brain]>1e-12)))
+        def project(layer):
+            y=reslice(layer,case.projector.grid,frame,segments.shape).copy()
+            y[segments==0]=0
+            return y
+        peak=np.quantile(field[brain & (field>0)],.995)
+        color=project(np.where(brain,np.minimum(field/peak,1.),0.).astype('f'))
+        byte_error=int(np.max(np.abs(np.rint(np.clip(color,0,1)*255)-arrays[name])))
+        require(byte_error<=1,'Alternative projection does not match the displayed field')
+        raw=project(field)
+        require(np.array_equal(np.unravel_index(np.argmax(raw),raw.shape),view['peak']),
+                'Peak points to the wrong location')
+        fractions=[]
+        total=raw.sum()
+        for labels,key in [(segments,'regions'),(arrays['detail'],'parcels')]:
+            for region in info[key]:
+                fractions.append(float(raw[labels==region['id']].sum()/total))
+        share_error=float(np.max(np.abs(np.asarray(fractions)-view['shares'])))
+        require(share_error<=1e-8,'Regional shares differ')
+        errors.append(dict(key=name,share_error=share_error,byte_error=byte_error))
+    return dict(maps=errors,score_error=checks['score'],bounds=True,peaks=True,overlap=True)
+
+
+def audit(resources,source,tensors,run,out,compressed=False,comparison=False):
     private(out)
     resources=resources.resolve()
     lock=verify_lock(tensors,run)
@@ -176,6 +235,9 @@ def audit(resources,source,tensors,run,out,compressed=False):
                             orientation=True,frame_error=frame_error,segmentation=True,parity=observed['error'],
                             signed_max_error=signed_error,readout_error=(observed.get('readout') or {}).get('error'),
                             structures=len(info['regions']),parcels=len(info['parcels'])))
+        if comparison:
+            records[-1]['comparison']=verify_alternatives(net,actual,affine@orient,info,arrays)
+            print('Verified both alternate overlays, region shares, peaks, overlap and bounds',flush=True)
         print('Verified input, all planes, coordinates, labels, classification and map',flush=True)
         del arrays,data,raw,native
     require(seen=={160,176} and len(records)==2,'Wrong audit inputs')
@@ -188,5 +250,6 @@ if __name__=='__main__':
     for k in ('resources','source','tensors','run','out'):
         cli.add_argument(k,type=Path)
     cli.add_argument('--compressed',action='store_true',help='Use independent lossless codecs')
+    cli.add_argument('--comparison',action='store_true',help='Check both E reference variants via autograd')
     a=cli.parse_args()
-    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed)
+    audit(a.resources,a.source,a.tensors,a.run,a.out,a.compressed,a.comparison)

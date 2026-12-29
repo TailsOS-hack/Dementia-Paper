@@ -99,7 +99,7 @@ function createTexture(a,b,filter){
 }
 function loadVolume(){
  const s=state.scene,[d,h,w]=s.dims;
- tex=createTexture(s.display,s.map,T.LinearFilter);labelsTex=createTexture(s.labels,s.fine,T.NearestFilter);
+ tex=createTexture(s.display,s.map,T.LinearFilter);tex.userData.reference=s.mapKey;labelsTex=createTexture(s.labels,s.fine,T.NearestFilter);
  const params={image:tex,labels:labelsTex,size:V(w,d,h),strength:0,bright:0,contrast:1,density:.52,full:false,hasMask:s.anatomy,selected:0,isolate:false,fine:false,slice:false,clip:new T.Vector4(),stride:1};
  uniforms=Object.fromEntries(Object.entries(params).map(([k,value])=>[k,{value}]));
  const mat=new T.ShaderMaterial({glslVersion:T.GLSL3,vertexShader:vertex,fragmentShader:fragment,uniforms,side:T.BackSide,transparent:true,depthWrite:false,depthTest:false});
@@ -117,7 +117,7 @@ function addMesh(r){
 }
 function paint(){
  const s=state.scene,heat=state.heat&&s.heat;
- const id=[state.fine,heat,state.opacity,state.selected].join('/');
+ const id=[state.fine,heat,state.opacity,state.selected,s.mapKey].join('/');
  if(!needsColor&&id===lastColors)return;
  needsColor=false;lastColors=id;
  for(const [k,obj] of meshes){
@@ -148,7 +148,7 @@ export function syncVolume(){
  const s=state.scene,volume=state.mode==='mri';
  // A cursor move without a cut cannot change any voxel, mesh or light.
  // Update its HTML projection without rerendering the full GPU scene.
- const key=[volume,state.fine,state.selected,state.solo,state.heat,state.opacity,
+ const key=[volume,state.fine,state.selected,state.solo,state.heat,state.opacity,s.mapKey,
   state.brightness,state.contrast,$('density').value,$('head').checked,
   stage.clientWidth,stage.clientHeight,devicePixelRatio].join('|');
  if(!state.cut&&key===renderedSettings&&!orbit.autoRotate&&!interact){
@@ -162,6 +162,12 @@ export function syncVolume(){
  group.visible=!volume;
  if(volumeMesh)volumeMesh.visible=volume;
  if(volume){
+  if(tex.userData.reference!==s.mapKey){
+   // Only the overlay channel changes. Preserve anatomy, cuts and camera pose.
+   const data=tex.image.data;
+   for(let i=0;i<s.map.length;i++)data[2*i+1]=s.map[i];
+   tex.userData.reference=s.mapKey;tex.needsUpdate=true;
+  }
   Object.assign(uniforms.strength,{value:state.heat&&s.heat?state.opacity:0});
   uniforms.bright.value=state.brightness/255;uniforms.contrast.value=state.contrast;
   uniforms.density.value=Number($('density').value)/100;

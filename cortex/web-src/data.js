@@ -23,7 +23,8 @@ export function unpack(arrayBuffer){
  let length=new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true),p=4+length;
  if(length>2e6||p>=bytes.length)throw Error('Invalid scene header.');
  const s=JSON.parse(new TextDecoder().decode(bytes.subarray(4,p)));
- if(s.format!==2||[...s.original,...s.dims].some(x=>!Number.isInteger(x)||x<1||x>2048))throw Error('Unsupported scene.');
+ if(![2,3].includes(s.format)||s.dims.length!==3||s.original.length!==3||
+    [...s.original,...s.dims].some(x=>!Number.isInteger(x)||x<1||x>2048))throw Error('Unsupported scene.');
  function take(n){if(n<0||p+n>bytes.length)throw Error('Incomplete scene.');const sub=bytes.subarray(p,p+n);p+=n;return sub}
  s.frames=take(dimsProduct(s.original));
  const size=dimsProduct(s.dims);
@@ -43,8 +44,35 @@ export function unpack(arrayBuffer){
   }
   s.lookup.set(r.id,r);
  }
+ if((s.format===3)!==!!s.comparison)throw Error('Unexpected map comparison.');
+ s.mapKey='original';
+ if(s.format===3){
+  const c=s.comparison,a=s.analysis||s.illustration,regions=[...s.regions,...s.parcels];
+  const fraction=n=>Number.isFinite(n)&&n>=0&&n<=1;
+  const peak=q=>Array.isArray(q)&&q.length===3&&q.every((v,i)=>Number.isInteger(v)&&v>=0&&v<s.dims[i]);
+  if(!s.heat||!['template','scan'].includes(s.mode)||!a||a.arm!=='E'||!peak(a.peak)||
+     !Array.isArray(c.views)||c.views.length<1||c.views.length>2||
+     !(c.reversible===null&&c.wide===null||fraction(c.reversible)&&fraction(c.wide)&&c.wide<=c.reversible))
+      throw Error('Invalid comparison header.');
+  s.mapViews=[{key:'original',layer:s.map,peak:a.peak,outside:a.outside,positiveFraction:a.positiveFraction,
+               shares:regions.map(r=>r.contribution)}];
+  for(const v of c.views){
+   if(!['foreground','tissue'].includes(v.key)||s.mapViews.some(x=>x.key===v.key)||
+      !peak(v.peak)||!Array.isArray(v.shares)||v.shares.length!==regions.length||
+      !v.shares.every(fraction)||!fraction(v.outside)||!fraction(v.positiveFraction)||
+      !(v.overlap===null||fraction(v.overlap)))throw Error('Invalid alternative heatmap.');
+   s.mapViews.push({...v,layer:take(size)});
+  }
+ }
  if(p!==bytes.length)throw Error('Scene length mismatch.');
  return s;
+}
+export function chooseMap(s,key){
+ const chosen=s.mapViews?.find(v=>v.key===key);
+ if(!chosen)throw Error('Map reference unavailable.');
+ s.mapKey=chosen.key;s.map=chosen.layer;
+ [...s.regions,...s.parcels].forEach((r,i)=>{r.contribution=chosen.shares[i]});
+ return chosen;
 }
 export function labelAt(s,i,fine){return fine&&s.fine[i]>=101?s.fine[i]:s.labels[i]}
 export const state={scene:null,point:[0,0,0],fine:false,selected:null,solo:false,cut:false,reverse:false,heat:false,mode:'surface',opacity:.72,brightness:0,contrast:1,cross:true,showPoint:false};

@@ -60,6 +60,10 @@ Use a **separate application environment** with the study packages and `python -
 
 The optional Apple silicon builder requires a relocatable Python 3.12 environment, Swift, macOS 14 or later and the private build inputs listed in the [builder](macos/build.py). Supply local destinations outside the checkout. It signs a local development build. It does not notarize or publish anything. With an authorized locked model, omit the anatomy-only flag when producing the public reference for the local build. Its illustrative heatmap is labeled separately and the template has no individual classification.
 
+With a verified WHV-P1 E model, Cortex 1.2 provides up to three reference views for the same positive predicted-class Grad-CAM. Select **Explore 3D heatmap** on the public example or **Go to strongest support** after an eligible prediction. Under the 3D view, switch **Original**, **Whole brain** and **Tissue**. Switching references preserves location, opacity and the original model decision. It turns on the overlay, updates the 3D rendering, all four slice views, peak navigation and region shares. Each map has its own 99.5th-percentile color scale. The slice chart tracks a separate input derivative and stays fixed. Older examples can have just one map.
+
+The original attribution uses the uncentered terminal features. Whole brain and Tissue allocate the same eight subtractions to different locations, as in [X4](../docs/whole-volume/reference-fields.md). The analytic implementation rechecks the original field, scores and class. Missing or failed alternatives do not replace the primary result. The panel compares matching sets of the top tenth of model cells with over 10% brain occupancy. A set requires enough positive support. In **Analysis**, expand **How stable is the highlight?** for [pointwise sign checks](../docs/whole-volume/reference-bounds.md) in that original top set. The choices can differ by location. The stricter check requires both signs to exceed 1% of the largest absolute original field value inside that comparison mask. Neither check validates a disease location. The separately reported background and regional shares use the broader display support before color scaling.
+
 See [secondary studies](../docs/whole-volume/secondary-analyses.md) for the MCI, stress and attribution analyses. Keep each protected data source, derived array and participant-level result outside Git. Never distribute the application or its assets without a fresh rights and disclosure review.
 
 ## Post-lock analyses and local installation
@@ -84,6 +88,8 @@ python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/d
 # From the separate independent encoder environment, also exercise lossless import.
 python -m cortex.study.parity "$BUILD/Cortex.app/Contents/Resources" "$PRIVATE/development" "$PRIVATE/tensors" "$PRIVATE/run" "$PRIVATE/app" --compressed
 ```
+
+On local 1.2 builds with the frozen E model and both original training fixtures, add `--comparison` to each parity invocation to check the alternate maps, regional shares, peaks, overlap and sign bounds against independent automatic differentiation. Keep all generated records private. See the [viewer audit](../docs/whole-volume/dicom-evidence.md).
 
 The [two-site aging study](../docs/whole-volume/aging.md) tests distribution changes. The acquisition command pins release 1.0.13. Use a protected machine with sufficient disk space for the original data and working arrays. The manuscript and diagnostic evaluation require separate review. No technical sample can become a negative class merely because another cohort has few controls.
 
@@ -168,7 +174,7 @@ python -m cortex.study.paired_views "$PRIVATE" "$PRIVATE/p2" assessment
 python -m cortex.study.paired_report "$PRIVATE" "$PRIVATE/p2"
 ```
 
-For optional browser testing use Playwright with Chromium and a fresh local server instance serving only the built-in public reference. From the repository root, run `node tests/whole_volume/stack.cjs "$PORT"`. This checks all 189 frames and linked views. The test blocks analysis and off-origin requests. It never selects a local patient image.
+For optional browser testing use Playwright with Chromium and a fresh local server instance serving only the built-in public reference. From the repository root, run `node tests/whole_volume/stack.cjs "$PORT"`. This checks all 189 frames and linked views. The test blocks analysis and off-origin requests. It never selects a local patient image. For a dedicated 1.2 test instance prepared with the three-map template and software WebGL, also run `node tests/whole_volume/reference_maps.cjs "$PORT"`. The script compares pixels and region shares in memory.
 
 ## Dallas technical study
 
