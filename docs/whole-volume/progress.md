@@ -504,3 +504,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added [a second calculation](center-influence.md) for native-plane summaries and omitted-center map comparisons. It requires intact model, observation and input records. It cannot establish whether the model has learned clinically useful anatomy.
 - In artificial rehearsals, rechecked 3,300 native-axis profiles and reconstructed 336 descriptive and 736 model performance summaries from synthetic observations. Tests detect changed scores, components, directions, exclusions, gradients, uncertainty limits and unavailable decisions.
 - The full suite passed 928 tests and 339 subtests. Three SWIG import deprecations remain. L1 training was still underway. No clinical result or new training decision follows from these checks.
+
+## 29 December 2026 UTC · Rechecking stress, MCI and volunteer pairs
+
+- Added [checks of four secondary L1 analyses](center-replay.md) before their execution. Rebuild altered-image comparisons, preserve MCI as a descriptive group and count one average per volunteer when measuring scanner or motion drift.
+- A separate artificial rehearsal checked 90 stress summaries, four MCI comparisons and 102 summaries for each technical sample at 10,000 resamples. These are software tests. The records and their results are invented.
+- The full suite passed 943 tests and 350 subtests with three SWIG import deprecations. The main L1 fitting, transformer extraction, longitudinal and real-motion processing jobs were ongoing.
