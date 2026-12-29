@@ -161,3 +161,20 @@ python -m cortex.study.paired_report "$PRIVATE" "$PRIVATE/p2"
 ```
 
 For optional browser testing use Playwright with Chromium and a fresh local server instance serving only the built-in public reference. From the repository root, run `node tests/whole_volume/stack.cjs "$PORT"`. This checks all 189 frames and linked views. The test blocks analysis and off-origin requests. It never selects a local patient image.
+
+## Dallas technical study
+
+Follow the [D1 protocol](../docs/whole-volume/dallas.md) and privacy controls. Use the same sealed model and checked overlap records including the quality transfer study. The pinned workbook reader runs in a separate CPython 3.12 environment with openpyxl 3.1.5. Set `TABLE_PYTHON` to this interpreter. The imaging environment is unchanged. Check the three probe objects, release terms and sidecars before the full intake. The aggregate study runs only after a complete exact-overlap screen, an MRI-only inference pass and verification of all scores.
+
+```sh
+umask 077
+python -m cortex.study.dallas_fetch "$PRIVATE/dallas" --mode probe
+python -m cortex.study.dallas_fetch "$PRIVATE/dallas" --mode all
+"$TABLE_PYTHON" -m cortex.study.dallas_tables "$PRIVATE/dallas"
+shasum -a 256 "$PRIVATE/dallas/linked.json" | cut -d" " -f1 > "$PRIVATE/dallas/linked.sha256"
+python -m cortex.study.dallas_audit "$PRIVATE"
+python -m cortex.study.dallas_score "$PRIVATE" "$PRIVATE/dallas-scores"
+python -m cortex.study.dallas_report "$PRIVATE" "$PRIVATE/dallas-scores"
+```
+
+Keep the linked measures, scores and summary output in the private area. Small or overlapping groups can reveal information. Review aggregate results for disclosure before sharing. The first full acquisition uses only run 1 from each available wave and the specified provider tables, with no raw PET, second run or other MRI sequence. Repeat visits share a person.
