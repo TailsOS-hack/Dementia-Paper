@@ -442,3 +442,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Added [separate checks](technical-verification.md) for G1 and T1. The age checks use weighted ranks and resampling counts. The decision check preserves the original arithmetic and separately evaluates accuracy comparisons using ratios of integers.
 - Rehearsed paired resampling, missing scores, calibration roles and both verification commands with artificial files. The test covered both technical analysis groups and their nested subset, plus 32 condition tables per study and 30 and 40 paired contrasts respectively. It rejected a changed entry.
 - All 838 tests and 254 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three SWIG import deprecations remain. No new measured age or stress result is reported.
+
+## 29 December 2026 UTC · Motion verification ahead of the paired analyses
+
+- Added [checks for the four motion comparisons](motion-verification.md). They keep score failures, missing acquisitions and failed registrations separate, and check score changes, map comparisons and participant resampling.
+- Two calculations agreed in a rehearsal with 436 artificial records and 10,000 resamples per estimable comparison. The checks rejected six deliberately changed denominators. All eleven locked models also ran on the same artificial input. These exercises contain no volunteer result.
+- All 849 tests and 290 subtests passed with runtime warnings promoted to errors except for explicit warning tests. Three SWIG import deprecations remain. The original study reports and their checks still require the real acquisition processing.
