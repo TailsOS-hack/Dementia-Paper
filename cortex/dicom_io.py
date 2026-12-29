@@ -10,6 +10,7 @@ matrix. The 1.5 mm load_volume path exists for older geometry tests only.
 """
 
 from __future__ import annotations
+import hashlib
 import logging
 import os
 import stat
@@ -414,6 +415,36 @@ def _flat(group, opener, sizes):
     return raw, None, dict(slices=1,flat=True,columns=shape[2],rows=shape[1],modality="MR")
 
 
+def content_checks(volume):
+    """Screen decoded planes in physical order before estimating anatomy.
+
+    Exact equal values include signed zeros. Ordinary constant planes at the
+    two ends are common with defacing or skull stripping. A constant plane
+    between varying planes can be a dropout. Never fill or remove one.
+    """
+    seen = {}
+    repeated = interior = varying = False
+    previous_filled = True
+    for i, plane in enumerate(volume):
+        if plane.min() == plane.max():
+            previous_filled = False
+            continue
+        if varying and not previous_filled:
+            interior = True
+        varying = previous_filled = True
+        if repeated:
+            continue
+        # Keep only fingerprints and frame indices. Confirm a duplicate
+        # with a value comparison, even when two fingerprints match.
+        normalized = np.array(plane, copy=True, order='C')
+        normalized[normalized == 0] = 0
+        key = hashlib.sha256(normalized).digest()
+        matches = seen.setdefault(key, [])
+        repeated = any(np.array_equal(volume[j], plane) for j in matches)
+        matches.append(i)
+    return (['repeated'] if repeated else []) + (['blank'] if interior else [])
+
+
 def _assemble(group, key, choice, opener, sizes, native=False):
     nz, ny, nx = choice["slices"], choice["rows"], choice["columns"]
     _check(nz <= 2048 and nz * ny * nx <= MAX_INPUT_VOXELS, "Series exceeds the input voxel limit.")
@@ -521,7 +552,8 @@ def _assemble(group, key, choice, opener, sizes, native=False):
     affine[:3, :3] = np.column_stack([row * dx, col * dy, normal * step])
     affine[:3, 3] = first
     affine[:2, :] *= -1  # LPS to RAS
-    reasons=review.reasons()
+    flags = set(review.reasons(order)) | set(content_checks(volume))
+    reasons = [key for key in series_scope.WARNINGS if key in flags]
     if native:
         sar=affine[np.ix_([2,1,0,3],[2,1,0,3])]
         # Use a local coordinate system. Absolute scanner positions stay private.

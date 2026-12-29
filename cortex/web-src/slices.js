@@ -19,11 +19,12 @@ function plane(index){
  return{w:a,h:b,n,z:clamp(Math.round(r[0]),0,n-1),pos:[r[2],r[1]],xyz:(x,y,z)=>transform(m,[z,y,x]),dir,step:s.source.source_spacing_mm||[1,1,1]};
 }
 function change(t,newZ,pointer){
- if(!state.scene)return;
+ if(!state.scene||(state.scene.mode==='flat'&&t.a!==3))return;
  const view=plane(t.a);
  let [x,y]=view.pos;
  if(pointer){
   const b=t.canvas.getBoundingClientRect(),{rx,ry,rw,rh}=t;
+  if(!(rw>0&&rh>0))return;
   x=(pointer.clientX-b.left-rx)/rw*view.w-.5;
   y=(pointer.clientY-b.top-ry)/rh*view.h-.5;
   if(x<-.5||x>view.w-.5||y<-.5||y>view.h-.5)return;
@@ -58,20 +59,33 @@ export function initSlices(moveCallback,redraw,showBig){
 export function clearSlices(){
  stopPlayback(false);
  $('playStack').disabled=true;
- for(const t of tiles){t.canvas.width=t.temp.width=1;t.caption.textContent='';t.tile.classList.remove('large')}
+ for(const t of tiles){
+  t.canvas.width=t.canvas.height=t.temp.width=t.temp.height=1;
+  t.rw=t.rh=0;t.caption.textContent='';t.tile.classList.remove('large');
+  t.slider.max='1';t.slider.value='1';ramp(t.slider);
+  t.slider.disabled=t.prev.disabled=t.next.disabled=true;
+ }
  $('slices').classList.remove('oneTile');
+}
+function sliceControls(t,{n,z}){
+ t.caption.textContent=(z+1)+' / '+n;
+ t.slider.max=n;t.slider.value=z+1;t.slider.disabled=n<2;ramp(t.slider);
+ t.prev.disabled=z<=0;t.next.disabled=z>=n-1;
+}
+export function prepareSlices(){
+ // A new scene can become interactive before the browser's next paint.
+ // Set navigation limits before showing results, including on hidden tabs.
+ for(const t of tiles)if(t.a===3||state.scene.mode!=='flat')sliceControls(t,plane(t.a));
 }
 export function drawSlices(){
  const {scene:s}=state;if(!s)return;
  const selected=state.selected, ink=selected?rgb(color(selected)):null;
  for(const t of tiles){
-  const {a,c,canvas,slider,temp,o}=t;
+  const {a,c,canvas,temp,o}=t;
+  if(s.mode==='flat'&&a!==3)continue;
   const rw=canvas.clientWidth,rh=canvas.clientHeight;
   if(!rw||!rh)continue;
   const view=plane(a),{w,h,n,z,dir,step=[1,1]}=view;
-  t.caption.textContent=(z+1)+' / '+n;
-  slider.max=n;slider.value=z+1;slider.disabled=n<2;ramp(slider);
-  t.prev.disabled=z<=0;t.next.disabled=z>=n-1;
   if(temp.width!==w||temp.height!==h){temp.width=w;temp.height=h}
   const data=o.createImageData(w,h),out=data.data;
   const a0=a===3,mask=state.heat&&s.heat;

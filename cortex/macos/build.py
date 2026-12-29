@@ -121,7 +121,7 @@ def application(target,tools,node,refresh=False):
     copy(tools/'Cortex.icns',res/'Cortex.icns')
     info=dict(CFBundleExecutable='Cortex',CFBundleName='Cortex',CFBundleDisplayName='Cortex',
               CFBundleIdentifier='org.cortex.whv.research',CFBundlePackageType='APPL',
-              CFBundleIconFile='Cortex.icns',CFBundleVersion='5',CFBundleShortVersionString='1.4',
+              CFBundleIconFile='Cortex.icns',CFBundleVersion='9',CFBundleShortVersionString='1.5',
               LSMinimumSystemVersion='14.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',
               NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True),
               NSHumanReadableCopyright='Cortex · WHV-P1 · Research use only')

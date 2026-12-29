@@ -21,6 +21,11 @@ ROOT = Path(__file__).resolve().parent
 TEMPLATE = '9e8f3e010718989baa51cc2dc601858c1dbf56007659f896d82044753fe0da3f'
 
 
+def public_geometry(raw,matrix):
+    return (raw.shape==(189,233,197) and hashlib.sha256(raw.tobytes()).hexdigest()==TEMPLATE
+            and np.allclose(matrix,np.diag([1.,-1.,-1.,1.]),atol=1e-5))
+
+
 def mesh(mask,offset):
     # Extract a closed surface. Restrict processing to the label's local box.
     padded=np.pad(mask.astype(np.float32),2)
@@ -229,17 +234,18 @@ def build(payload,series=None,notify=lambda *_:None,*,ensemble=None,detail=True,
     if matrix is None:
         return simple(raw,None,source,'Single image preview. Add the complete 3D T1 series to run an analysis.')
     reasons=source.get('inspection',[])
-    if reasons:
-        # Check restrictions before matching cached templates or invoking a model.
+    is_template=public_geometry(raw,matrix)
+    cached=ROOT/'demo'/'reference.gz'
+    # All encodings of our demonstration volume derive from the same public atlas.
+    # The existing template mode never returns a personal score.
+    if reasons and not (is_template and reasons==['derived']):
         if ORIGINAL_ONLY.intersection(reasons):
             matrix=None
             source={**source,'flat':True}
         return simple(raw,matrix,source,[WARNINGS[k] for k in reasons])
-    is_template=(raw.shape==(189,233,197) and hashlib.sha256(raw.tobytes()).hexdigest()==TEMPLATE
-                 and np.allclose(matrix,np.diag([1.,-1.,-1.,1.]),atol=1e-5))
-    if is_template and template_cache and (ROOT/'demo'/'reference.gz').is_file():
+    if is_template and template_cache and cached.is_file():
         notify('Matched the public MNI152 template',92)
-        return (ROOT/'demo'/'reference.gz').read_bytes()
+        return cached.read_bytes()
     if source.get('explicit_2d') or min(raw.shape)<64:
         return simple(raw,matrix,source,'This acquisition does not meet the whole-volume requirements. Select a 3D T1 series.')
     notify('Estimating brain structures',19)

@@ -1,6 +1,6 @@
-# Cortex 1.4 model card
+# Cortex 1.5 model card
 
-**Research only · WHV-P1 E · 29 December 2026 UTC.** This is the three-network classifier in the local Cortex 1.4 research build. Other experiments on this branch do not change the installed weights. There is no independent clinical validation. Do not use the result to diagnose or exclude a condition, estimate a person's risk, decide who receives care, guide treatment or predict progression from mild cognitive impairment (MCI).
+**Research only · WHV-P1 E · 29 December 2026 UTC.** This is the three-network classifier in the local Cortex 1.5 research build. Version 1.5 changes input screening and the display of original frames. It retains the 1.4 classifier, score calibration and decision rule. Other experiments on this branch do not change the installed weights. There is no independent clinical validation. Do not use the result to diagnose or exclude a condition, estimate a person's risk, decide who receives care, guide treatment or predict progression from mild cognitive impairment (MCI).
 
 ## Task and intended use
 
@@ -31,13 +31,28 @@ All 43 development participants, including the 11 historical validation particip
 
 In historical validation, the exact binomial 95% intervals span 42.1–99.6% for sensitivity and 19.4–99.4% for specificity. The matched nine-position model got 10 of 11 labels right, the all-axial model 6 of 11 and this model 9 of 11. A separate regional model and age alone each got 9 of 11 right. The historical validation group had been studied before. These counts cannot establish a winning architecture. The last two rows refer to the **same** 32 people. In the [nested comparison](paired-results.md), refitting calibration and the cutoff without the evaluated fold gave different models from the final refit. Neither the reused data nor these intervals capture new-center performance. See [threshold sensitivity](threshold-results.md) and [training reproduction](core-reproduction.md).
 
+## What happened in two additional development groups?
+
+We applied the **unchanged P1 E weights and cutoff** to [the 249 planned BrainLat records](center-coverage.md) using their prepared MRI volumes. P1 saw neither group during fitting. These groups now contribute to separate development work. The numbers measure agreement with [source diagnoses](clinical-reference.md) and do not test the original DICOM export path. We did not assess P1 on its own training group.
+
+| Source | Correct AD / planned | Correct CN / planned | Scored | Balanced accuracy, all | Balanced accuracy, scored | AUROC, scored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bogotá | 12 / 22 | 36 / 45 | 67 / 67 | 67.3% | 67.3% | 0.780 |
+| Santiago | 66 / 107 | 63 / 75 | 159 / 182 | 72.8% | 82.3% | 0.896 |
+
+- In Bogotá the model missed 10 AD cases and flagged nine controls. Sensitivity was 54.5% (exact 95% interval 32.2–75.6%) and specificity was 80.0% (65.4–90.4%).
+- In Santiago it missed 24 **scored** AD cases and flagged six controls. Another 17 AD cases and six controls had no score. Counting unavailable results as failures in their respective classes gave sensitivity of 61.7% (51.8–70.9%) and specificity of 84.0% (73.7–91.4%).
+- AUROC measures how often the score ranks an available AD case above an available control, giving half credit for ties. Even with a high AUROC in Santiago, 41 of 107 AD cases did not receive a correct flag. A clinical interpretation of the displayed threshold is unsupported.
+
+We [checked the counts and intervals](center-verification.md) separately from the first calculation. No new threshold was fitted. These exact class intervals condition on the chosen classifier and groups. They cannot estimate performance in other hospitals. Source material comes from [Prado et al.](https://doi.org/10.1038/s41597-023-02806-8) via [Cerri et al.](https://doi.org/10.1038/s41597-026-07688-0) under the [documented noncommercial research conditions](brainlat-development.md).
+
 ## Where the result can mislead
 
 - **Motion and resolution.** After [simulated motion or resolution loss](paired-results.md), the full pipeline flagged two of four controls in each condition, up from one on the originals. One AD case was missed on the originals and none with either alteration. Each row describes the same 11 people.
 - **Age and scanner mix.** Among volunteers from [two cities](aging-results.md), 14 of 120 older participants and none of the 180 scored younger participants crossed the cutoff. No clinical reference was available to define errors. In a [repeat-scan study](technical-results.md) of 20 volunteers, 18 of 165 acquisitions failed coverage checks. All 147 successful scores were below threshold. This gives little information about decisions near the cutoff.
 - **Heatmaps.** The last feature grid is 16 × 16 × 16. Cortex displays an upsampled, score-specific gradient-weighted field. Removing the learned spatial term left all 11 reused decisions unchanged. Under [two alternative feature references](reference-results.md), the same scores produced different maps. In the eight cases with adequate positive AD support, the mean Dice overlap of the highest tenth with the original map was 0.620 with a foreground reference and 0.268 with a tissue-specific reference. [Intervention tests](native-results.md) measure sensitivity to an edit. They cannot show disease location or tissue injury. A missing positive map must stay missing.
 - **Numerical sensitivity.** Recalculating the installed decision threshold after each possible [omission of one or two calibration records](cutoff-band-results.md) preserved both validation mistakes. In a different [out-of-fold audit](centering-results.md), one prediction exactly at its own threshold changed during single-volume scoring. Treat a borderline call with particular caution. Use the same numerical path throughout an independent evaluation.
-- **Storage and geometry.** [Packaged orientation tests](orientation-results.md) check whether changing storage alone can move the output. Agreement in those tests cannot establish performance on oblique acquisitions, malformed metadata, other conditions or unseen equipment.
+- **Storage and geometry.** A repeated nonconstant frame, a uniform interior plane or conflicting position indices can block reconstruction even when files are readable. Review the [limits of these checks](series-review.md). [Packaged orientation tests](orientation-results.md) check whether changing storage alone can move the output. Agreement in those tests cannot establish performance on oblique acquisitions, malformed metadata, other conditions or unseen equipment.
 
 ## Before any broader use
 

@@ -1,6 +1,6 @@
 # Frame storage and the packaged Cortex result
 
-**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. All trials used the same private Cortex 1.4 build and its original WHV-P1 E selection. No model selection, training or assessment on new participants.
+**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. The first trials used one private Cortex 1.4 build and its original WHV-P1 E selection. The 1.5 repetition below kept that selection. No model selection, training or assessment on new participants.
 
 ## Replaying the previous research outputs
 
@@ -37,6 +37,12 @@ Every trial retained the recovered pixels, expected physical directions, tissue 
 | Relative discrepancy in integrated mask volume | 1.366e-7 |
 
 A separate program rechecked the release identity, selection, method digests, schedule and all 32 private receipts, including counts in every axis and encoding group and the maximum errors. Earlier tests of the full image worker reran segmentation on [two training acquisitions](dicom-evidence.md) with two encodings each.
+
+## Repetition with Cortex 1.5
+
+The new inspection step identified exact repetitions in the original **synthetic** test image. Comparing all nonuniform planes found five pairs of identical arrays across the three axes. The artificial pattern repeated every 57 units. We kept this input as a rejection check for each format and made a second pattern with period 149, longer than any axis. It contained no duplicate nonuniform planes. All four positive tests recovered the original data and produced the three expected displays. No participant image or acceptance rule was changed to pass the test.
+
+With version 1.5, we repeated the eleven previous tensor checks and the 96 orientation trials. An independent comparison found identical numerical results for all 32 training records, the 11 replays and every aggregate above, including 14,335 active tissue planes and 288 map displays. Version-specific software receipts were checked separately. The repeated measurements do not increase the sample size.
 
 ## Limits
 

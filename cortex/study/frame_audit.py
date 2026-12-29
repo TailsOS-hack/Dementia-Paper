@@ -1,4 +1,4 @@
-"""WHV-E2. Run as a script with the verified Cortex 1.4 Python interpreter.
+"""WHV-E2. Run as a script with the verified Cortex 1.5 Python interpreter.
 
 No network, no DICOM on disk and no new clinical predictions. Array reindexing
 uses the original pilot anatomy only after the canonical pixels match exactly.
@@ -38,7 +38,7 @@ from cortex.study import prepare
 
 require=fx.check
 LIMIT=1.e-6
-OUTPUT='frame-audit'
+OUTPUT='frame-audit-15'
 MODULES=(anatomy,cutoff,dicom_io,geometry,inference,map_comparison,networks,readout,scan,scene,
          sensitivity,prepare)
 
@@ -96,8 +96,8 @@ def runtime():
         require(Path(module.__file__).resolve().is_relative_to(RESOURCES/'runtime'),
                 'Unexpected numerical library')
     info=RESOURCES.parent/'Info.plist'
-    require(plistlib.loads(info.read_bytes())['CFBundleShortVersionString']=='1.4',
-            'Use the Cortex 1.4 build under review')
+    require(plistlib.loads(info.read_bytes())['CFBundleShortVersionString']=='1.5',
+            'Use the Cortex 1.5 build under review')
     data=components(RESOURCES)
     for rel,d in data.items():
         if rel.endswith('.py'):
@@ -350,7 +350,7 @@ def trial(v,labels,x,net,card,ref,assignment):
                 views=sorted(actual['fields']),errors=errors)
 
 
-def generated():
+def generated(period=149):
     """A clean, asymmetrical, simulated 1 mm input. No scanner or participant rows."""
     z,y,x=np.ogrid[-65:67,-67:69,-69:71]
     radius=z*z+.96*y*y+.92*x*x
@@ -362,7 +362,9 @@ def generated():
         label[(x-sign*24)**2+(y-10)**2+.53*(z-1)**2<8**2]=pair[3]
         label[(x-sign*22)**2+(y+7)**2+.64*(z+3)**2<6**2]=pair[4]
     signal=np.where(np.isin(label,(2,41)),807,np.where(np.isin(label,(4,43)),172,486))
-    volume=np.where(label>0,signal+((z+3*x+8*y)%57),0).astype('f')
+    # Use a prime period longer than the largest dimension. The old pattern
+    # repeated several mirror-image sections exactly along each axis.
+    volume=np.where(label>0,signal+((z+3*x+8*y)%period),0).astype('f')
     return volume,label
 
 

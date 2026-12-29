@@ -62,7 +62,22 @@ class TestImport(unittest.TestCase):
         nib.save(nib.Nifti1Image(values, affine), self.nii)
         make_demo(self.nii, self.dcm)
         with zipfile.ZipFile(self.dcm) as z:
-            return [dcmread(io.BytesIO(z.read(f))) for f in z.namelist()]
+            docs=[dcmread(io.BytesIO(z.read(f))) for f in z.namelist()]
+        # These invented ramps exercise the strict original-acquisition API.
+        # Separately test that the educational atlas exporter marks derivatives.
+        with zipfile.ZipFile(self.dcm,'w',compression=zipfile.ZIP_DEFLATED) as z:
+            for index,d in enumerate(docs):
+                self.assertEqual(d.ImageType[:2],['DERIVED','SECONDARY'])
+                d.ImageType=['ORIGINAL','PRIMARY','M']
+                z.writestr(f'ramp/{index}.dcm',save(d))
+        return docs
+
+    def test_derivative_is_view_only(self):
+        example=self.root/'derived.zip'
+        make_demo(self.nii,example)
+        self.assertEqual(dicom_io.read_scan(example)[2]['inspection'],['derived'])
+        with self.assertRaises(DicomError):
+            load_volume(example)
 
     def write(self, docs=None, extra=None):
         with zipfile.ZipFile(self.changed, "w", compression=zipfile.ZIP_DEFLATED) as z:

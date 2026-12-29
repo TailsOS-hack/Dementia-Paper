@@ -563,3 +563,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Implemented the [weak-response analysis and replay](weak-verification.md). Seven synthetic tests with 51 subtests passed, including sign, orientation, projection, precision and saturated-score checks. The development analysis is running.
 - Reviewed [two clinical resources in the United Kingdom](clinical-scanners.md) for technical and workflow evaluation. An absent diagnosis cannot define a control. The Scottish comparison used scans more than a year before diagnosis. Its published flow requires a clarification of 100 studies or people. Neither source was accessed at the participant level.
+
+## 29 December 2026 UTC · Cortex 1.5 and the unchanged P1 classifier
+
+- Hardened the [local study reader](series-review.md) for conflicting identifiers, split acquisitions, contrast and repeated or blank frames. The application still allows appropriate original-frame review. Fixed the current-frame indication while hidden. Rechecked all 189 positions, four import routes, three references, playback and clearing.
+- [Worker checks](dicom-evidence.md) on two training inputs with two encodings each reproduced the earlier reports. All 96 orientation trials plus 11 earlier validation tensors matched the [previous numerical results](orientation-results.md). Updated the positive artificial input and kept its earlier repeated planes as a rejection test. The full local suite through the L11 reporting change passed 1,006 tests and 497 subtests. Three upstream binding deprecation warnings remained.
+- Added results for the unchanged pilot in [two development groups](model-card.md), including false alarms, missed cases and unavailable scans. No model, operating threshold or clinical test population changed. The new inspection rules require independent evaluation on routine clinical exports.

@@ -74,6 +74,26 @@ async function main(){
     for(const [i,data] of updated.slices.entries())assert.notEqual(data,original.slices[i]);
    }
   }
+  // A covered WebKit window can defer animation frames. Both directions
+  // must update controls and accessible text within the input event.
+  const linked=await p.evaluate(()=>{
+   const chart=document.querySelector('#traceFrame');
+   const source=document.querySelector('.tile[data-axis="3"] input');
+   const caption=document.querySelector('.tile[data-axis="3"] small');
+   const errors=[];
+   for(let k=1;k<=189;k++){
+    const changed=k%2?chart:source;
+    changed.value=String(k);
+    changed.dispatchEvent(new Event('input',{bubbles:true}));
+    const title='Frame '+k+' of 189';
+    if(+chart.value!==k||+source.value!==k||caption.textContent!==k+' / 189'||
+       !chart.getAttribute('aria-valuetext')?.startsWith(title+' · ')||
+       document.querySelector('#traceDetails b')?.textContent!==title)errors.push(k);
+   }
+   return errors;
+  });
+  assert.deepEqual(linked,[]);
+  console.log('Linked all 189 original frames immediately in both directions.');
   await click('#clear');
   await one('#empty').waitFor({state:'visible'});
   assert.equal(await one('#mapTabs button').count(),0);

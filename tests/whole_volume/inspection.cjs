@@ -32,12 +32,36 @@ async function main(){
   await p.goto(base);
   await one('#traceFrame').waitFor({state:'visible'});
   const slider='.tile[data-axis="3"] input';
-  for(const [name,n,only,needle] of [['projection',7,true,/Projection/],['contrast',7,false,/contrast administration/],
-       ['parts',3,true,/split acquisition/],['processed',7,false,/reconstruction/]]){
+  const cases=[['projection',7,true,/Projection/],['contrast',7,false,/contrast administration/],
+       ['parts',3,true,/split acquisition/],['processed',7,false,/reconstruction/],
+       ['derived',7,false,/derived or secondary/],['stack',7,true,/Slice numbers/],
+       ['timing',7,false,/Acquisition settings differ/],['diffusion',7,false,/reconstruction/],
+       ['repeated',7,true,/Identical image content/],['blank',7,true,/uniform frame/]];
+  assert.equal(cases.length,10);
+  for(const [name,n,only,needle] of cases){
+   const count=sent;
    await click('#open');
    await one('#consent').check();
+   await p.evaluate(selector=>{
+    const slot=document.querySelector('#empty'),tiles=[...document.querySelectorAll('.tile')];
+    window.statusChanges=[];
+    window.statusObserver=new MutationObserver(()=>{
+     const s=document.querySelector(selector);
+     const clear=tiles.every(t=>t.querySelector('input').disabled&&t.querySelector('input').max==='1'
+         &&t.querySelector('small').textContent===''&&t.querySelector('canvas').width===1);
+     window.statusChanges.push([slot.hidden,clear,s.max,s.disabled,s.closest('.tile').querySelector('small').textContent]);
+    });
+    window.statusObserver.observe(slot,{attributes:true,attributeFilter:['hidden']});
+   },slider);
    await one('#files').setInputFiles({name:'synthetic.dcm',mimeType:'application/dicom',buffer:fixture(name)});
    await p.getByText(needle).first().waitFor({state:'visible'});
+   // Observe the transition before the next paint, even when the previous
+   // example had 189 frames. A delayed update must not conceal stale controls.
+   const states=await p.evaluate(()=>{window.statusObserver.disconnect();return window.statusChanges});
+   assert.deepEqual(states[0],[false,true,'1',true,'']);
+   const first=states.find(row=>row[0]);
+   assert.deepEqual(first.slice(0,4),[true,false,String(n),false]);
+   assert(first[4].endsWith(' / '+n));
    assert.equal(await one('.score,#traceFrame,#mapTabs button,.roi').count(),0);
    assert.equal(await one('#heatToggle').isDisabled(),true);
    assert.equal(await one('#surface').isDisabled(),true);
@@ -72,12 +96,14 @@ async function main(){
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    await p.setViewportSize({width:1440,height:924});
+   assert.equal(sent-count,1);
    console.log('Verified',name,n,'frames, withheld result, navigation and 4 widths.');
   }
-  assert.equal(sent,4);
+  assert.equal(sent,cases.length);
   await click('#clear');
   await one('#empty').waitFor({state:'visible'});
   assert.equal(await one('#notices').innerText(),'');
+  assert.equal(await one('.tile input[disabled][max="1"]').count(),4);
   await click('#emptyDemo');
   await one('#traceFrame').waitFor({state:'visible'});
   assert.equal(await one('#mapTabs button').count(),3);

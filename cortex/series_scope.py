@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from itertools import chain
+import math
 
 # PS3.6 tag (0020,9168) is newer than the bundled pydicom dictionary.
 TOTAL_FRAMES=0x00209168
@@ -25,12 +26,18 @@ PROJECTIONS={'MIN_IP','MAX_IP','MIP','MINIP','VOLUME_RENDER','SURFACE_RENDER',
 PROCESSED={'MPR','RESAMPLED','SUBTRACTION','ADDITION','DIVISION','MULTIPLICATION',
            'MAXIMUM','MINIMUM','MEAN','ADC','DIFFUSION','PERFUSION','DYNAMIC',
            'ANGIO','CARDIAC','FLUOROSCOPY','SPECTROSCOPY','PHASE','MIXED',
-           'REAL','IMAGINARY','T2','T2_STAR','FLUID_ATTENUATED'}
+           'REAL','IMAGINARY','T2','T2_STAR','FLUID_ATTENUATED',
+           'DWI','ASL','DTI','T1_MAP','T2_MAP','TOF','EPI','TRACEW','B0_MAP'}
 BOLUS={'POST_CONTRAST','POSTCONTRAST','CONTRAST_ENHANCED'}
-ORIGINAL_ONLY={'projection','parts'}
+ORIGINAL_ONLY={'projection','parts','stack','repeated','blank'}
 WARNINGS={
     'projection':'Projection, localizer or uncertain geometry. Inspect original frames only. Choose the original 3D T1 series for reconstruction.',
     'parts':'Cortex cannot verify every part of this split acquisition. Inspect the received frames only. Obtain the complete original series.',
+    'stack':'Slice numbers are incomplete or inconsistent with the stack. Inspect the received frames only. Obtain the original complete series.',
+    'repeated':'Identical image content at different slice positions. Inspect original frames only. Check the original export for copied or missing frames.',
+    'blank':'A uniform frame lies between frames with varying signal. Inspect original frames only. Check for missing data in the original export.',
+    'derived':'A derived or secondary image is marked in this series. Use the original 3D T1 acquisition for scoring.',
+    'timing':'Acquisition settings differ or are incomplete across images. Select a single consistent 3D T1 series for scoring.',
     'contrast':'The headers indicate possible contrast administration. Use a verified pre-contrast 3D T1 series for scoring.',
     'processed':'This sequence or reconstruction is outside the model’s scope. Use the original structural 3D T1 series for scoring.',
 }
@@ -66,6 +73,105 @@ def contrast_frame(ds):
             text(ds,'ContrastBolusAgentPhase') not in ('','PRE_CONTRAST'))
 
 
+TIMING=(('RepetitionTime',),('FlipAngle',),('InversionTime','InversionTimes'))
+ACQUISITION=('MRTimingAndRelatedParametersSequence','MRModifierSequence')
+EXCLUDED=('MRDiffusionSequence','MRArterialSpinLabelingSequence','FunctionalMRSequence')
+TAGS.extend([*ACQUISITION,*EXCLUDED,'ArterialSpinLabelingContrast',
+             'PhaseContrast','TimeOfFlightContrast','DiffusionBValue','DiffusionDirectionality',
+             'EchoPlanarPulseSequence','ScanningSequence',
+             'RepetitionTime','FlipAngle','InversionTime','InversionTimes','FrameContentSequence',
+             'MRImageFrameTypeSequence','InStackPositionNumber','StackID'])
+
+
+def nonstructural(item):
+    """Presence of an explicit alternative sequence outweighs a generic T1 label."""
+    # A classic structural export can carry a lone zero b-value. A diffusion
+    # macro, directionality, EP flag or diffusion label still blocks a score.
+    if 'DiffusionBValue' in item:
+        try:
+            if float(item.DiffusionBValue)!=0:
+                return True
+        except (TypeError,ValueError,OverflowError):
+            return True
+    return (any(key in item for key in EXCLUDED) or 'EP' in codes(item,'ScanningSequence')
+            or text(item,'DiffusionDirectionality') not in ('','NONE')
+            or text(item,'ArterialSpinLabelingContrast') not in ('','NONE','NO')
+            or any(text(item,key) in ('YES','Y') for key in
+                   ('PhaseContrast','TimeOfFlightContrast','EchoPlanarPulseSequence')))
+
+
+def settings(item):
+    """Numbers only, across standard locations. Invalid or conflicting values block scoring."""
+    result=[[] for _ in TIMING]
+    if item is None:
+        return result
+    check=[item]
+    for key in ACQUISITION:
+        if key in item:
+            items=item.get(key)
+            if not items or len(items)!=1:
+                raise ValueError('Unexpected acquisition parameters')
+            check.append(items[0])
+    for source in check:
+        for i,keys in enumerate(TIMING):
+            for key in keys:
+                if key in source and source.get(key) not in (None,''):
+                    value=float(source.get(key))
+                    if not math.isfinite(value) or value<0:
+                        raise ValueError('Invalid acquisition setting')
+                    result[i].append(value)
+    return result
+
+
+def parameters(ds,shared,local):
+    """Resolve each frame, including settings inherited from object and shared groups."""
+    combined=[]
+    for tags in zip(settings(ds),settings(shared),settings(local),strict=True):
+        found=[n for values in tags for n in values]
+        if found and not math.isclose(max(found),min(found),rel_tol=1e-5,abs_tol=1e-4):
+            raise ValueError('Conflicting timing fields')
+        combined.append(found[-1] if found else None)
+    return tuple(combined)
+
+
+def uniform(frames):
+    """Absence throughout is different from absence for a subset of frames."""
+    for column in zip(*frames,strict=True):
+        known=[v for v in column if v is not None]
+        if known and (len(known)!=len(column) or
+                      not math.isclose(max(known),min(known),rel_tol=1e-5,abs_tol=1e-4)):
+            return False
+    return True
+
+
+def ordinal(ds,shared,local):
+    """Accept at most one declared index and require the stack identifier in that item."""
+    values=[]
+    for item in (ds,shared,local):
+        if item is None:
+            continue
+        for group in chain((item,),item.get('FrameContentSequence',())):
+            if 'StackID' in group or 'InStackPositionNumber' in group:
+                n=group.get('InStackPositionNumber')
+                if type(n) is not int or n<=0 or not text(group,'StackID'):
+                    return 0
+                values.append(n)
+    if not values:
+        return None
+    return values[0] if len(values)==1 else 0
+
+
+def single_stack(values,order):
+    """Conservative screen. Use measured positions for ordering, not frame or file order."""
+    if not any(v is not None for v in values):
+        return True
+    if order is None or len(order)!=len(values):
+        return False
+    sequence=[values[i] for i in order]
+    expected=list(range(1,len(sequence)+1))
+    return sequence==expected or sequence==expected[::-1]
+
+
 def risks(ds):
     """Review object, shared and every frame. Never trust a single leading frame."""
     result=set()
@@ -77,6 +183,10 @@ def risks(ds):
         for src in chain((item,),item.get('MRImageFrameTypeSequence',())):
             terms=codes(src,'ImageType')|codes(src,'FrameType')
             method=text(src,'VolumeBasedCalculationTechnique')
+            if terms&{'DERIVED','SECONDARY'}:
+                result.add('derived')
+            if nonstructural(src):
+                result.add('processed')
             if (terms&PROJECTIONS or text(src,'VolumetricProperties') not in ('','VOLUME') or
                     method not in ('','NONE','MPR')):
                 result.add('projection')
@@ -145,13 +255,33 @@ class Review:
     """Transient metadata only, discarded before returning pixels."""
     parts: list=field(default_factory=list,repr=False)
     issues: set=field(default_factory=set)
+    values: list=field(default_factory=list,repr=False)
+    stack: list=field(default_factory=list,repr=False)
 
     def add(self,ds,n):
         self.parts.append(describe_part(ds,n))
         self.issues.update(risks(ds))
+        shared=ds.get('SharedFunctionalGroupsSequence',())
+        common=shared[0] if shared else None
+        frames=ds.get('PerFrameFunctionalGroupsSequence',())
+        # The geometry reader separately validates frame cardinality.
+        if len(shared)>1 or (frames and len(frames)!=n):
+            self.issues.add('stack')
+            return
+        for index in range(n):
+            local=frames[index] if frames else None
+            self.stack.append(ordinal(ds,common,local))
+            try:
+                self.values.append(parameters(ds,common,local))
+            except (TypeError,ValueError,OverflowError):
+                self.issues.add('timing')
 
-    def reasons(self):
+    def reasons(self,order=None):
         flags=self.issues.copy()
+        if not single_stack(self.stack,order):
+            flags.add('stack')
+        if not uniform(self.values):
+            flags.add('timing')
         if not complete(self.parts):
             flags.add('parts')
         return [key for key in WARNINGS if key in flags]

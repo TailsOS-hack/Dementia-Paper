@@ -27,6 +27,22 @@ def measurement():
 
 
 class AuditTests(TestCase):
+    def test_phantom_respects_repeat_screen_in_each_encoding(self):
+        # Period 57 produced identical mirror sections in every direction.
+        # Keep that input as a rejection control alongside the valid one.
+        for period, expected in [(57,['repeated']), (149,[])]:
+            v,_ = audit.generated(period)
+            for axis,rotation,encoding in [(0,5,0),(1,6,1),(2,4,2),(2,7,3)]:
+                with self.subTest(period=period,axis=axis,encoding=encoding):
+                    basis = audit.fx.rotations(axis)[rotation]
+                    raw,m,meta = audit.dicom_io.read_scan(audit.fx.encode(v,basis,encoding))
+                    self.assertEqual(meta['inspection'],expected)
+                    if expected:
+                        with self.assertRaisesRegex(ValueError,'Geometry or sequence'):
+                            audit.fx.verify_pixels(v,basis,raw,m,meta)
+                    else:
+                        audit.fx.verify_pixels(v,basis,raw,m,meta)
+
     def test_complete_aggregation(self):
         outputs=[[row(job) for job in jobs] for jobs in audit.fx.schedule()]
         outputs[0][0]['errors']['profile']=9.e-7

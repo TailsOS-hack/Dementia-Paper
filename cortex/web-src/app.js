@@ -1,6 +1,6 @@
 import {zipSync} from "fflate";
 import {$,all,state,percent,el,text,ramp,color,unpack,chooseMap,address,labelAt,move,cutInfo,clamp} from "./data.js";
-import {initSlices,clearSlices,drawSlices} from "./slices.js";
+import {initSlices,clearSlices,drawSlices,prepareSlices} from "./slices.js";
 import {initVolume,mount3D,dispose3D,syncVolume,redraw3D} from "./volume.js";
 import {installProfile,syncProfile} from './profile.js';
 const main=document.querySelector('main'),session=document.querySelector('meta[name=cortex-session]').content;
@@ -42,10 +42,13 @@ function updateFocus(){
 }
 let tick=null;
 function refresh(){
+ // WebKit may defer drawing in an occluded window. Keep linked controls
+ // and accessible descriptions current even before the next paint.
+ if(state.scene){prepareSlices();syncProfile()}
  if(tick)return;
  tick=requestAnimationFrame(()=>{
   tick=null;if(!state.scene)return;
-  drawSlices();syncVolume();updateFocus();syncProfile();
+  drawSlices();syncVolume();updateFocus();
  });
 }
 function chooseRegion(id,center=true){
@@ -281,6 +284,7 @@ function display(data){
  discard();const s=state.scene=unpack(data);
  Object.assign(state,{point:s.dims.map(v=>Math.floor(v/2)),selected:null,solo:false,fine:false,showPoint:false,cut:false,reverse:false,
    heat:!!s.heat&&!s.illustration,opacity:.72,cross:true,brightness:0,contrast:1});
+ prepareSlices();
  $('empty').hidden=true;main.classList.toggle('flat',s.mode==='flat');
  resetVisuals();$('clear').disabled=false;
  $('playStack').disabled=s.mode==='legacy'||s.original[0]<2;$('surface').disabled=!s.regions.length;

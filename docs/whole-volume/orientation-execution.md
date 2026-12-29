@@ -23,7 +23,11 @@ codesign --verify "$APP"
   cortex/study/frame_audit.py --synthetic
 ```
 
-This mode constructs asymmetric artificial labels and intensity values on a 132 × 136 × 140 grid. It exercises the sealed E model and the app’s preparation, explanation, sensitivity, display and decision code in all four formats. It has no path to a participant, no source images and no real decision. The package and weights are private. Package availability and access are separate from repository access.
+Use version 1.5 with the matching source. The 1.5 comparison writes into its own audit directory to preserve the 1.4 records. Keep separate outputs for each distinct build or change in the test software.
+
+This mode constructs asymmetric artificial labels and intensity values on a 132 × 136 × 140 grid. It exercises the sealed E model and the app’s preparation, explanation, sensitivity, display and decision code in all four formats. It has no path to a participant, no source images and no real decision. The valid synthetic pattern has a period of 149, longer than the longest grid edge. An earlier pattern with period 57 created exact copies of varying planes across the center of the object. The [test suite](../../tests/whole_volume/test_frame_audit.py) keeps that input as a negative control for each of the same four representations. The reader must withhold reconstruction for that control. The valid input must reach the numerical comparison.
+
+The package and weights are private. Package availability and access are separate from repository access.
 
 ## Restricted engineering comparison
 
