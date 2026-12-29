@@ -137,3 +137,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Defined [X5](reference-bounds.md) after the initial X4 observations, before computing the new bounds. It distinguishes a position that can change sign in isolation from a contrast that can reverse under one reference shared by all people. All limits apply only to the stated family of representations. The original display and score do not change.
 - Added independent scalar checks of all 256 endpoint combinations on synthetic inputs, channel-by-channel sign and magnitude tests and a direct automatic differentiation check at an interior choice. Updated the separate Dallas test calculation to use scalar sums after platform matrix multiplication emitted warnings in test code. The statistical implementation is unchanged. All 204 tests passed with runtime warnings treated as errors.
+
+## 29 December 2026 · Initial X5 results and verification
+
+- The estimated fraction of the most highlighted tenth that could reverse sign averaged 74.4% on the 11 validation scans and 45.7% across the 20 repeat-study volunteers. Requiring both magnitudes to exceed 1% of peak reduced these to 14.2% and 20.8%. A single shared choice across all scans could not reverse the mean contrast with the remaining foreground in either sample. [Full account and denominators](reference-bounds-results.md).
+- A separate NumPy forward calculation directly enumerated all 256 extreme choices at each originally selected position on the 11 scans. Both sign fractions matched exactly. The largest discrepancy between the two implementations for the shared lower and upper contrast limits was below 0.000007. The primary standard-condition motion sample remains separate.
