@@ -1,4 +1,4 @@
-"""WHV-E2. Run as a script with the verified Cortex 1.7 Python interpreter.
+"""WHV-E2. Run as a script with the verified Cortex 1.8 Python interpreter.
 
 No network, no DICOM on disk and no new clinical predictions. Array reindexing
 uses the original pilot anatomy only after the canonical pixels match exactly.
@@ -38,7 +38,7 @@ from cortex.study import prepare
 
 require=fx.check
 LIMIT=1.e-6
-OUTPUT='frame-audit-17'
+OUTPUT='frame-audit-18'
 MODULES=(anatomy,cutoff,dicom_io,geometry,inference,intervention,map_comparison,networks,readout,scan,scene,
          sensitivity,prepare)
 
@@ -78,9 +78,9 @@ def components(where):
                 'Bad release digest or resource name')
         entries[rel]=d
     files={q.relative_to(root).as_posix() for q in root.rglob('*') if q.is_file()}
-    require(files==set(entries) and len(files)==34 and
+    require(files==set(entries) and len(files)==35 and
             {'weights/release.json','weights/candidate.pt','atlas/synthseg-2.0.onnx',
-             'fine/synthseg2pc_only.onnx','intervention.py'}<=files,'Unexpected release files')
+             'fine/synthseg2pc_only.onnx','intervention.py','series_menu.py'}<=files,'Unexpected release files')
     return entries
 
 
@@ -97,8 +97,8 @@ def runtime():
                 'Unexpected numerical library')
     info=RESOURCES.parent/'Info.plist'
     spec=plistlib.loads(info.read_bytes())
-    require((spec['CFBundleShortVersionString'],spec['CFBundleVersion'])==('1.7','11'),
-            'Use the Cortex 1.7 build under review')
+    require((spec['CFBundleShortVersionString'],spec['CFBundleVersion'])==('1.8','12'),
+            'Use the Cortex 1.8 build under review')
     data=components(RESOURCES)
     for rel,d in data.items():
         if rel.endswith('.py'):

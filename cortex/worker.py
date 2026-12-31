@@ -28,7 +28,11 @@ def main():
     try:
         scene=build(payload,which,update)
     except SeriesSelectionRequired as exc:
-        send(choices=exc.choices)
+        from cortex.series_menu import choices
+        try:
+            send(choices=choices(payload,exc.choices))
+        except DicomError as error:
+            send(error=str(error))
         return
     except DicomError as exc:
         send(error=str(exc))

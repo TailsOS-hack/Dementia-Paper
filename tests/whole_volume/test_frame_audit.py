@@ -171,14 +171,14 @@ class AuditTests(TestCase):
             base=Path(tmp).resolve()
             rows=[]
             for k in ['weights/release.json','weights/candidate.pt','atlas/synthseg-2.0.onnx',
-                      'fine/synthseg2pc_only.onnx','intervention.py']+[f'file{i}.py' for i in range(29)]:
+                      'fine/synthseg2pc_only.onnx','intervention.py','series_menu.py']+[f'file{i}.py' for i in range(29)]:
                 out=base/'cortex'/k
                 out.parent.mkdir(parents=True,exist_ok=True)
                 out.write_text('synthetic')
                 rows.append(audit.digest(out)+'  '+k+'\n')
             manifest=base/'CORTEX-SHA256.txt'
             manifest.write_text(''.join(rows))
-            self.assertEqual(len(audit.components(base)),34)
+            self.assertEqual(len(audit.components(base)),35)
             for extra in [rows[0],audit.digest(out)+'  ../test\n']:
                 manifest.write_text(''.join(rows)+extra)
                 with self.assertRaises(ValueError):

@@ -1,6 +1,6 @@
 # Frame storage and the packaged Cortex result
 
-**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. The first trials used one private Cortex 1.4 build and its original WHV-P1 E selection. The 1.5 and 1.6 repetitions below kept that selection. No model selection, training or assessment on new participants.
+**WHV-E2 · engineering results, 29 December 2026 UTC.** The [protocol](orientation-challenge.md) and [implementation](orientation-execution.md) preceded this comparison. The first trials used one private Cortex 1.4 build and its original WHV-P1 E selection. The subsequent repetitions below kept that selection. No model selection, training or assessment on new participants.
 
 ## Replaying the previous research outputs
 
@@ -47,6 +47,10 @@ With version 1.5, we repeated the eleven previous tensor checks and the 96 orien
 ## Repetition with Cortex 1.6
 
 The 1.6 release added an experiment that blurs copies of the processed inputs. We repeated the 96 storage trials and 11 tensor checks. The independent comparison checked the new software identity and compared every numerical record against both earlier builds. All counts and error measures matched. This includes 19,952 stored planes, all 14,335 tissue planes with detectable response and 288 map displays. The trial does not rerun the blur experiments on these 96 inputs. See the [separate whole-worker comparison](dicom-evidence.md).
+
+## Repetition with the Cortex 1.7 candidate
+
+The [build 11 source](https://github.com/TailsOS-hack/Dementia-Paper/tree/4377c744939d312ac47fb1ec2e56e6ed9e6fced6) added a nominal thickness check and a grayscale page view of all original and reconstructed slices. We verified 34 packaged resources, the same 11 earlier output records and all 96 training-image encodings. A separate calculation checked each record against the previous builds. Across 19,952 stored planes, all 14,335 with tissue had a detectable response. All 288 overlays remained available. The maximum discrepancies for reported scores, logits and signed fields were zero. The independent scalar check from the logits differed from the reported score by at most 6.42 × 10⁻⁸ in the 96 trials. These results describe the engineering test under its original definition of a response. They cannot establish that each plane changed the decision.
 
 ## Limits
 

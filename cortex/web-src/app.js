@@ -343,6 +343,30 @@ function dialog(id,title){
 function finish(){cancel();$('overlay').hidden=true;$('open').focus()}
 function open(){cancel();dialog('upload','Open DICOM');text('uploadError','');$('consent').checked=false}
 function error(msg){dialog('failed','Could not finish');text('reason',msg)}
+const seriesWarnings=new Map([
+ ['privacy','Blocked by a privacy flag. Use an approved de-identified export.'],
+ ['contrast','Possible contrast use'],['thickness','Thickness missing, inconsistent or above 2 mm'],
+ ['projection','Check geometry or localizer'],['parts','Split acquisition needs review'],
+ ['derived','Derived or secondary image'],['processed','Check sequence or processing'],
+ ['timing','Inconsistent acquisition settings'],['dimensions','Varying image dimensions'],
+ ['extent','Fewer than 64 samples on an axis'],['mixed','Sequence varies across files'],
+ ['unverified','Header review incomplete']
+]);
+function seriesChoice(item){
+ const button=el('button'),specs=[item.sequence],notes=Array.isArray(item.hints)?item.hints:['unverified'];
+ button.type='button';
+ if(Number.isFinite(item.nominal)&&item.nominal>0)specs.push(item.nominal+' mm thick');
+ specs.push('Spacing checked on import');
+ button.append(el('b','',item.label),el('span','seriesSpec',specs.join(' · ')));
+ if(notes.length){
+  button.classList.add('flagged');
+  if(notes.includes('privacy'))button.setAttribute('aria-disabled','true');
+  button.append(el('span','seriesAlert',notes.map(v=>seriesWarnings.get(v)||'Check header').join(' · ')));
+ }else{
+  button.append(el('span','seriesReview','Confirm coverage and contrast timing'));
+ }
+ return button;
+}
 function loading(title){dialog('working','Processing locally');text('step',title);$('progress').value=1}
 async function example(name){
  cancel();const id=token;discard();loading('Opening the anatomical reference');
@@ -364,10 +388,13 @@ async function run(blob,series=''){
    if(status.error)throw Error(status.error);
    if(status.choices){
     dialog('selectSeries','Choose one T1 series');
-    const box=$('selectSeries');box.replaceChildren(el('p','','Each acquisition stays separate. Select the full 3D T1 series.'));
+    const box=$('selectSeries');
+    box.replaceChildren(el('p','','Choose the original 3D T1 acquired before contrast. These are preliminary header checks. If the choices look alike, export one verified series.'));
+    box.closest('.dialog').scrollTop=0;
     for(const item of status.choices){
-     const b=el('button');b.append(el('b','',item.label),el('span','micro',item.sequence+' · '+(item.spacing?item.spacing.join(' × ')+' mm':'Spacing checked on import')));
-     b.onclick=()=>{box.replaceChildren();run(blob,item.id)};box.append(b)
+     const b=seriesChoice(item);
+     if(b.getAttribute('aria-disabled')!=='true')b.onclick=()=>{box.replaceChildren();run(blob,item.id)};
+     box.append(b);
     }
     return;
    }
@@ -447,13 +474,22 @@ function setup(){
  document.addEventListener('click',()=>{$('exampleMenu').hidden=true;$('examples').setAttribute('aria-expanded','false')});
  $('reference').onclick=$('emptyDemo').onclick=()=>example('reference');$('legacy').onclick=()=>example('legacy');
  $('folder').onclick=()=>$('directory').click();$('choose').onclick=$('drop').onclick=()=>$('files').click();
- $('drop').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('files').click()};
+ $('drop').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('files').click()}};
  $('consent').onchange=()=>{if($('consent').checked&&redrop)openFiles(redrop)};
  for(const k of ['files','directory'])$(k).onchange=()=>{const files=[...$(k).files];$(k).value='';openFiles(files)};
  window.ondrop=dropped;window.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
  window.ondragleave=()=>$('drop').classList.remove('over');
  window.addEventListener('keydown',e=>{
   if($('mapExperiment').open||$('sheet').open)return;
+  if(e.key==='Tab'&&!$('overlay').hidden){
+   const items=[...$('overlay').querySelectorAll('button,input,select,a[href],[tabindex]')].filter(
+    n=>n.tabIndex>=0&&!n.disabled&&n.getClientRects().length>0);
+   const i=items.indexOf(document.activeElement),end=items.length-1;
+   if(end>=0&&(i<0||(e.shiftKey?i===0:i===end))){
+    e.preventDefault();items[e.shiftKey?end:0].focus();
+   }
+   return;
+  }
   if(e.key==='Escape'){if(!$('overlay').hidden)finish();else if(main.classList.contains('big'))expandPanel('volume');else if(state.selected){state.selected=null;state.solo=false;refresh()}}
  });
  window.addEventListener('pagehide',()=>{cancel();discard()});

@@ -795,3 +795,9 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added a [first-attempt workflow rehearsal](arrival-study.md). Its incomplete-reference bounds matched literal enumeration in 1,296 synthetic scenarios. The workflow retains unresolved ratings, missing attempts, wrong choices and hospitals without exports.
 - Selected every option under every order of three artificial Enhanced MR objects. All 12 unsuitable choices stopped before anatomy. The menu could not distinguish them from the third option by sequence, plane count or dimensions alone. No clinical images or scores entered these checks.
+
+## 31 December 2026 UTC · Stored orientations and preliminary series review
+
+- Verified [all 96 orientation challenges](orientation-results.md) and the 11 earlier validation records with Cortex 1.7 build 11. The scores and signed fields reproduced. Repeating earlier inputs adds no independent clinical evidence.
+- Added [preliminary warnings and privacy blocking](series-menu.md) for mixed uploads in the 1.8 candidate. Checked 80 calibration series from 2,412 objects in both file orders. Every previously marked privacy refusal was signalled. The user still selects a series. Each selection goes through the unchanged full reader.
+- Verified that a simulated prior score disappears before selection. Tested keyboard and pointer use at five widths. The candidate still requires the separate packaged checks before local release.
