@@ -129,6 +129,8 @@ The [Ontario Neurodegenerative Disease Research Initiative longitudinal release]
 
 The [J-ADNI review](jadni.md) links the public clinical, demographic and scanner definitions to questions for an independent custodian. Separate the visit diagnosis from enrollment, image quality from clinical findings and repeated scans from independent people. Only public documentation was reviewed. The images and participant data require controlled access.
 
+The [Brain/MINDS aging review](brain-minds.md) identifies a separate controlled 3 T DICOM release for a small technical and MCI study. Treat the English and Japanese population descriptions together with the registered cognitive and amyloid criteria. The public material gives no basis for counting a clinical AD dementia group or assuming complete demographic fields.
+
 ## Australian DICOM evaluation
 
 The [AIBL review](aibl.md) separates the historical ADNI collaboration subset from broader study access. It identifies potential selection by imaging availability, two field strengths, clinical table checks and an opportunity to test complete scanner exports. Clinical and site eligibility remain unverified.

@@ -809,3 +809,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 ## 31 December 2026 UTC · Read earlier results in context
 
 - Added a [guide to the study](README.md) and a source notice to twelve earlier reports covering the original three-group intake, checks and performance. Compared each file with its archived version before publication. The numerical accounts beneath the notices are unchanged. The [source conflict](release-findings.md) remains unresolved.
+
+## 31 December 2026 UTC · Scan size and a secondary study lead
+
+- Recorded the [separate volume memory study](volume-memory.md) after identifying four compact-field failures among 40 images. The original measurements remain separate.
+- Reviewed [Brain/MINDS aging](brain-minds.md) for a possible DICOM and mild cognitive impairment study. Population wording and the available demographic fields require clarification. No access was requested.
