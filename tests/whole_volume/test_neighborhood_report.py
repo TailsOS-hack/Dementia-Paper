@@ -106,6 +106,40 @@ class NeighborhoodChecks(TestCase):
         with self.assertRaises(ValueError):
             probe.frame(np.zeros((4,4)))
 
+    def test_float32_rounding_at_a_midpoint(self):
+        # Both orders use double precision. Adding two half-ULPs separately
+        # can change which side of a float32 midpoint survives the final cast.
+        q=np.zeros((10,64,64,64),dtype='f')
+        q[1]=1.
+        small=2.**-53
+        first=[1.,0.,small,small,2.**-24,0.,0.,0.]
+        second=[1.,0.,2.**-24,0.,small,0.,small,0.]
+        q[0,:2,:2,:2]=np.reshape(first,(2,2,2))
+        q[0,:2,:2,2:4]=np.reshape(second,(2,2,2))
+        reduced=n.integrate(q,np.zeros(8))
+        observed,check=audit.integration(q,reduced)
+        start=np.float32(.125)
+        self.assertEqual(observed[0,0,0,0],np.nextafter(start,np.float32(1.)))
+        self.assertEqual(observed[0,0,0,1],start)
+        self.assertEqual(check['serial_different'],1)
+        self.assertEqual(check['adjacent'],1)
+        self.assertEqual(check['maximum'],np.spacing(start))
+        self.assertEqual(audit.roundoff_summary([check])['cells'],10*32**3)
+        reduced[0,0,0,0]=start
+        with self.assertRaisesRegex(ValueError,'Independent integration mismatch'):
+            audit.integration(q,reduced)
+
+    def test_mixed_scales_and_signs(self):
+        g=np.random.default_rng(6023)
+        q=np.zeros((10,64,64,64),dtype='f')
+        q[0]=np.ldexp(g.uniform(-1,1,q.shape[1:]),g.integers(-75,3,q.shape[1:]))
+        q[1]=1.
+        expected=n.integrate(q,np.zeros(8))
+        np.testing.assert_array_equal(audit.eight(q),expected)
+        q[0,0,0,0]=np.nan
+        with self.assertRaises(ValueError):
+            audit.eight(q)
+
     def test_two_grid_constructions(self):
         x=image()
         q=np.repeat(np.repeat(np.repeat(x,2,axis=1),2,axis=2),2,axis=3)

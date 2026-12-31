@@ -668,3 +668,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added the [private offline intake and segmentation workflow](paired-anatomy-execution.md). It links each T1 to the specified field and run, checks physical coordinates and pixels using two readers, and keeps failed segmentations in the audit.
 - Synthetic tests cover ambiguous exports, swapped files, replay changes, axis order, units, origin shifts and reversals. No classification or clinical threshold is part of this check.
+
+## 31 December 2026 UTC · Independent reconstruction of the neighborhood input
+
+- The original serial reconstruction stopped on three single-precision differences in 84,541,440 values. The [rounding investigation](neighborhood-rounding.md) records the discrepancy and how the explicit eight-offset calculation now reproduces the frozen summation order.
+- Kept strict array equality, retained the serial calculation as an additional diagnostic and added tests for two distinct midpoint cases and a deliberate input alteration. No model was refit or reselected for this correction.

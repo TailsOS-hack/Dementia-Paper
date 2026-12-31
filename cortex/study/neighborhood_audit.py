@@ -79,11 +79,56 @@ def assignments(rows,record,whole,cuts):
 
 
 def eight(source_grid):
-    require(source_grid.shape==(10,64,64,64), 'Wrong size for independent integration')
+    """Reconstruct the frozen double-precision order with explicit offsets.
+
+    The inner reduction combines two neighboring columns first. Accumulate
+    the four resulting pairs in row order. A single float32 rounding follows.
+    """
+    require(source_grid.shape==(10,64,64,64) and source_grid.dtype==np.float32
+            and np.isfinite(source_grid).all(), 'Invalid independent integration input')
     total=np.zeros((10,32,32,32),dtype='d')
-    for a,b,c in itertools.product(range(2),repeat=3):
-        total+=source_grid[:,a::2,b::2,c::2]
+    for a,b in itertools.product(range(2),repeat=2):
+        segment=source_grid[:,a::2,b::2,:]
+        total+=np.add(segment[...,0::2],segment[...,1::2],dtype='d')
     return (total/8.).astype('f')
+
+
+def integration(source_grid,frozen):
+    """Require exact reconstruction. Retain the earlier serial check as a diagnostic."""
+    observed=eight(source_grid)
+    require(frozen.shape==observed.shape and frozen.dtype==observed.dtype
+            and np.array_equal(frozen,observed), 'Independent integration mismatch')
+    serial=np.zeros_like(observed,dtype='d')
+    for a,b,c in itertools.product(range(2),repeat=3):
+        serial+=source_grid[:,a::2,b::2,c::2]
+    older=(serial/8.).astype('f')
+    changed=np.argwhere(older!=observed)
+    peak=0.
+    adjacent=0
+    for key in changed:
+        k,x,y,z=map(int,key)
+        u=older[k,x,y,z]
+        v=observed[k,x,y,z]
+        peak=max(peak,abs(float(u)-float(v)))
+        adjacent+=int(np.nextafter(u,v)==v)
+        # Independently bound summation error for the eight exact binary32
+        # inputs. The final binary32 conversion adds at most half a spacing.
+        values=source_grid[k,2*x:2*x+2,2*y:2*y+2,2*z:2*z+2].ravel().tolist()
+        center=math.fsum(values)/8.
+        bound=8*np.finfo(float).eps*(math.fsum(map(abs,values))/8.)
+        for w in (u,v):
+            require(abs(float(w)-center)<=bound+abs(float(np.spacing(w)))/2.,
+                    'Unexplained summation discrepancy')
+    return observed,dict(cells=observed.size,serial_different=len(changed),
+                         adjacent=adjacent,maximum=peak)
+
+
+def roundoff_summary(checks):
+    return dict(scans=len(checks),cells=sum(d['cells'] for d in checks),
+                serial_different=sum(d['serial_different'] for d in checks),
+                adjacent=sum(d['adjacent'] for d in checks),
+                scans_changed=sum(d['serial_different']>0 for d in checks),
+                maximum=max(d['maximum'] for d in checks))
 
 
 def inputs(g,kind):
@@ -331,6 +376,7 @@ def check(root):
     require(study.version(root)==stamp==read(out/'method.json') and stamp['draws']==10000,
             'Method changed before audit')
     count=rules=verified=0
+    roundoff=[]
     for repeat,name in enumerate(('first','second')):
         item=record[name]
         fitted,old=lock.destinations(root,bool(repeat))
@@ -343,11 +389,12 @@ def check(root):
         params={str(m):{k:[net.state_dict() for net in lock.members(fitted,proof,m,k)]
                         for k in MODELS} for m in range(1,7)}
         cases=[]
+        checks=[]
         for i,(r,token) in enumerate(zip(rows,item['cases'],strict=True)):
             require((token is not None)==r['accepted'], 'Unexpected spatial receipt')
             if token is not None:
-                g=eight(source.tensor(root,r))
-                require(np.array_equal(x[i],g), 'Independent integration mismatch')
+                g,diagnostic=integration(source.tensor(root,r),x[i])
+                checks.append(diagnostic)
                 one=verify_probe(data,i,params,g,r,raw['scores'][i],raw['corrections'][i],token)
                 cases.append(one)
                 count+=1
@@ -357,11 +404,13 @@ def check(root):
                 cases.append(None)
             if (i+1)%20==0:
                 print('L13 · independent inference',name,i+1,'of',len(rows),flush=True)
+        roundoff.append(roundoff_summary(checks))
         verified+=metrics(rows,raw['scores'],frozen['calibrations'],cases,item,stamp['draws'])
+    require(roundoff[0]==roundoff[1], 'Input reconstruction differed across runs')
     gates(record)
     require(digest(path)==identifier and study.version(root)==stamp, 'Study changed during recalculation')
     # 3 conditions x 3 source-excluding fits x 3 seeds, then 13 changes x 3 seeds per scan.
-    report=dict(input=identifier,verifier=digest(Path(__file__)),estimates=verified,calibrations=rules,
+    report=dict(input=identifier,roundoff=roundoff[0],verifier=digest(Path(__file__)),estimates=verified,calibrations=rules,
                 signed_fields=count*3,perturbations=count*13,forward_passes=count*(27+39),
                 recalculation=digest(Path(audit.__file__)),intervals=digest(Path(stats.__file__)))
     cache.store(out/'recheck.json',report)
