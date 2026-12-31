@@ -767,3 +767,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Set out [one paired test of temporal cortical volume share](cortical-study.md) before generating the participant inputs for this comparison. Both neural models retain the whole scan. Match training, calibration and coverage. Keep the additional anatomical controls separate.
 - The public template reproduced the previously stored 68-region field exactly on the local CPU. This is a software check. The revised release verification must pass before any participant analysis.
+
+## 31 December 2026 UTC · Integrity review completed
+
+- Repeated the [release inventory, numerical checks and quarantine](release-findings.md). Both searches agreed on nine disjoint pairs. All 18 records remain excluded. The source label conflict is unresolved.
+- Kept both failed verification attempts and the original research results. The revised study rosters and previous model receipt passed their checks. The next comparisons keep the original failure-aware denominators.
