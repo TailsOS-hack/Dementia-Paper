@@ -752,3 +752,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Prespecified the [scanner phantom comparison](phantom-input.md) after checking the original directory and before downloading the example DICOM objects. The experiment assesses import, physical geometry, ordering and incomplete series.
 - Reviewed [additional European resources](european-access.md) for linked demographic, clinical and imaging information. Original scan availability and permitted linkage need confirmation before either resource can be used.
+
+## 31 December 2026 UTC · Independent scanner decoding
+
+- Completed the [nonhuman DICOM comparison](phantom-results.md). Reordering preserved all 80 decisions. Two GDCM reading modes confirmed the geometry and all 79,691,776 decoded values in 17 inspection-only stacks. The reader refused all 34 damaged exports.
+- Retained 35 series refusals, including 29 for a negative identity-removal flag. No header was overridden. There was no clinical evaluation or model execution.
