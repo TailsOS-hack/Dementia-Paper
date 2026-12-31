@@ -708,3 +708,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [neighborhood analysis](neighborhood-results.md) reproduced 34,056 network outputs and 3,200 reported estimates across two runs. Local context failed the required improvement in ranking. The [source conflict](release-integrity.md) limits interpretation even though these calculations reproduced.
 - Added [separate transfer and technical checks](group-evaluation.md) for the adaptive training experiment. The clinical comparison retains rejected images in both class denominators and recomputes each model's worst rate inside each resample.
+
+## 31 December 2026 UTC · Check the full T1 release
+
+- Added a [reproducible inventory and comparison](release-comparison.md). The remaining 68 sessions are for numerical integrity checks only. Segmentation and predictions are excluded for that group.
+- The release-wide review now requires a second reconstruction of the file list, array digests and pair matches. A disagreement keeps the revised study on hold.
