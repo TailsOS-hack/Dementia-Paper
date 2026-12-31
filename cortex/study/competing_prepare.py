@@ -10,7 +10,7 @@ import numpy as np
 
 from cortex import anatomy, geometry, scan
 from cortex.study import (brainlat_prepare as prep, competing_release as group,
-                          harmony_prepare, overlap)
+                          harmony_prepare, overlap, quarantine)
 from cortex.study.brainlat_release import packed, store
 from cortex.study.cache import private
 from cortex.study.overlap import read
@@ -21,7 +21,8 @@ OUT = 'competing-volumes'
 
 
 def signature(root):
-    return dict(version='WHV-L15', source=digest(root/group.OUTPUT/'audit.json'),
+    return dict(version='WHV-L15/L17', source=digest(root/group.OUTPUT/'audit.json'),
+                integrity=quarantine.signature(root),
                 atlas=anatomy.MODEL_DIGEST, method=digest(Path(__file__)),
                 libraries={m.__name__: digest(Path(m.__file__)) for m in
                            (anatomy, geometry, scan, prep, group, harmony_prepare, overlap)})
@@ -29,10 +30,8 @@ def signature(root):
 
 def inputs(root):
     links = group.validate(root)
-    # A cross-source match requires review before using any model.
-    require(not any(s['previous'] for _, s in links), 'Review earlier image match before processing')
-    return [dict(index=r['index'], center=r['center'], issues=s['issues'], digest=s['digest'],
-                 pixel=s.get('pixel'), receipt=s['receipt']) for r, s in links]
+    _, blocked, _ = quarantine.verified(root)
+    return quarantine.competing(links, blocked)
 
 
 def prepare_one(root, origin):

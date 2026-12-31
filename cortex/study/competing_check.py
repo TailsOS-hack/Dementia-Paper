@@ -12,7 +12,8 @@ import torch
 
 from cortex import networks
 from cortex.study import (brainlat_audit as audit, brainlat_release as src,
-                          competing_release as group, competing_score as run, overlap)
+                          competing_release as group, competing_score as run, overlap,
+                          release_recheck as check)
 from cortex.study.overlap import read
 from cortex.study.prepare import digest, require
 
@@ -44,7 +45,18 @@ def identifiers(root):
     return result
 
 
+def held_archives(root):
+    blocks = check.verified(root)
+    entries = read(root/check.rem.OUT/'index.json')['records']
+    copies = Counter(r['pixel'] for r in entries)
+    held = {r['source'] for r in entries if copies[r['pixel']] > 1}
+    require(held == {r['source'] for r in entries if r['index'] in blocks[r['store']]},
+            'Review and duplicate signals disagree')
+    return held
+
+
 def confirm_sources(root, ids):
+    held = held_archives(root)
     previous = read(root/'bl-development/audit.json')['scans']
     past = audit.earlier(root)
     objects = Counter(x for x, _ in past)
@@ -58,7 +70,8 @@ def confirm_sources(root, ids):
             pixels[v['pixel']] += 1
     images = root/group.OUTPUT/'images'
     for source, v in links:
-        require(ids[source['archive']]['group'] == 'FTD' and not v['previous'],
+        require(ids[source['archive']]['group'] == 'FTD' and
+                (not v['previous'] or source['archive'] in held),
                 'Changed source or unresolved overlap')
         proof = src.verify(source, images)
         problems = []
@@ -75,6 +88,7 @@ def confirm_sources(root, ids):
             geom = audit.frame(audit.verify_header(path))
             problems.extend(k for k in ('axes', 'spacing', 'mm') if not geom[k])
         require(problems == v['issues'], 'Incorrect rejection')
+    return held
 
 
 def matches(left, right, restrict):
@@ -200,7 +214,10 @@ def verify(root):
     doc = read(out/'summary.json')
     require(doc['method'] == run.signature(root) == read(out/'method.json'), 'Output not bound')
     ids = identifiers(root)
-    confirm_sources(root, ids)
+    held = confirm_sources(root, ids)
+    historical = run.previous(root)
+    old = read(root/'center-development/index.json')['records']
+    lost = Counter()
     ref = read(root/'run/lock.json')['arms']['E']
     file = root/'run/frozen/E.pt'
     require(not file.is_symlink() and digest(file) == ref['sha256'] and
@@ -226,6 +243,16 @@ def verify(root):
         require(row['key'] == meta['archive'] and all(row[k] == v for k, v in expected.items())
                 and row['group'] == kind and row['accepted'] is r['accepted'] and
                 row['tensor'] == r.get('tensor'), 'Wrong binding')
+        blocked = meta['archive'] in held
+        if blocked:
+            require(not row['accepted'] and 'tensor' not in r, 'Score on a disputed input')
+        if kind != 'FTD':
+            then = old[r['i']]
+            require(then['origin']['index'] == meta['index'] and
+                    row['accepted'] == (then['accepted'] and not blocked),
+                    'Earlier availability changed outside review')
+            if then['accepted'] and blocked:
+                lost[row['center'], kind] += 1
         if r['accepted']:
             folder = 'competing-volumes' if kind == 'FTD' else 'center-development'
             f = root/folder/f"{r['i']:03}.npy"
@@ -240,6 +267,7 @@ def verify(root):
         rows.append(row)
     require(not ids and len(errors) > 0, 'Unresolved study inputs')
     sim = confirm_results(rows, doc['cutoff'], doc['summary'])
+    run.compare(doc['summary'], historical, cal['threshold'], lost)
     check = dict(audit=digest(Path(__file__)), summary=digest(out/'summary.json'),
                  records=len(rows), verified_scores=len(errors), max_roundoff=max(errors),
                  distribution=sim)

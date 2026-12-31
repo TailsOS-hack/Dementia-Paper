@@ -713,3 +713,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added a [reproducible inventory and comparison](release-comparison.md). The remaining 68 sessions are for numerical integrity checks only. Segmentation and predictions are excluded for that group.
 - The release-wide review now requires a second reconstruction of the file list, array digests and pair matches. A disagreement keeps the revised study on hold.
+
+## 31 December 2026 UTC · Preserve denominators in the revised comparison
+
+- The [revised competing dementia procedure](competing-execution.md) requires the release-wide check. It verifies the old totals, masks disputed inputs and never assigns them a prediction.
+- The [refit procedure](reconciled-training.md) repeats all neural and regional comparisons twice. An omitted source is also a check on the training process. When exclusions affect only omitted records, the fit must reproduce its original training history and weights.

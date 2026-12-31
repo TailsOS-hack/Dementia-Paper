@@ -10,7 +10,8 @@ import torch
 from cortex import inference, networks
 from cortex.study import (brainlat_prepare as prep, center_train as train,
                           competing_prepare as volumes, competing_release as group,
-                          competing_statistics as stats, freeze)
+                          competing_statistics as stats, freeze, quarantine, center_audit, center_report,
+                          center_statistics)
 from cortex.study.brainlat_release import packed, store
 from cortex.study.cache import private
 from cortex.study.overlap import read
@@ -19,6 +20,7 @@ from cortex.study.prepare import digest, require
 
 OUT = 'competing-scores'
 PRIOR = 'center-training/results/clinical.json'
+CHECK = 'center-training/results/recheck.json'
 EXPECTED = {('COB', 'AD'): 22, ('COB', 'CN'): 45, ('CLB', 'AD'): 107, ('CLB', 'CN'): 75,
             ('COB', 'FTD'): 80, ('CLB', 'FTD'): 35}
 
@@ -38,7 +40,8 @@ def model(root):
 def signature(root):
     return dict(study='WHV-L15', plan=digest(group.PLAN), pilot=digest(root/'run/lock.json'),
                 other=digest(root/volumes.OUT/'index.json'), original=digest(root/prep.INPUT/'index.json'),
-                previous=digest(root/PRIOR), program=digest(Path(__file__)),
+                previous=digest(root/PRIOR), previous_audit=digest(root/CHECK),
+                integrity=quarantine.signature(root), program=digest(Path(__file__)),
                 modules={m.__name__: digest(Path(m.__file__)) for m in
                          (group, volumes, stats, prep, train, networks, inference, freeze)})
 
@@ -51,7 +54,7 @@ def sources(root):
                 'Competing source changed')
         rows.append(('FTD', meta, r))
     old = group.src.roster(root/group.SOURCE)
-    for r in prep.validate(root):
+    for r in quarantine.records(root):
         o = r['origin']
         if o['center'] == 'Besga':
             continue
@@ -75,17 +78,37 @@ def predict(network, x):
     return dict(p=value, call=value >= network.threshold, raw=raw[0].tolist(), error=err)
 
 
-def compare(summary, earlier, cutoff):
+def previous(root):
+    check = read(root/CHECK)
+    prior = read(root/PRIOR)
+    meta = prior['method']
+    require(check['source'] == digest(root/PRIOR) and check['method'] == meta and
+            check['code'] == digest(Path(center_audit.__file__)) and
+            meta['pilot'] == digest(root/'run/lock.json') and
+            meta['code'] == digest(Path(center_report.__file__)) and
+            meta['statistics'] == digest(Path(center_statistics.__file__)) and
+            meta['lock'] == digest(root/'center-training/lock.json') and
+            check['records'] == 281 and check['benchmark_scores'] == 226 and
+            check['verified_summaries'] == 5014, 'Unverified historical P1 comparison')
+    return prior
+
+
+def compare(summary, earlier, cutoff, losses):
     for c in stats.CENTERS:
-        prior = earlier['results'][c]['detail']['P1']
-        rule = prior['threshold']
-        a = summary['centers'][c]['groups']['AD']
-        b = summary['centers'][c]['groups']['CN']
-        require(rule['threshold'] == cutoff and
-                [rule[k] for k in ('tp', 'fn', 'ad_failures', 'fp', 'tn', 'cn_failures')] ==
-                [a[k] for k in ('flagged', 'below', 'missing')] +
-                [b[k] for k in ('flagged', 'below', 'missing')],
-                'Original L1 counts not reproduced')
+        rule = earlier['results'][c]['detail']['P1']['threshold']
+        require(rule['threshold'] == cutoff, 'Incorrect reference cutoff')
+        for label, positive, negative in [('AD', 'tp', 'fn'), ('CN', 'fp', 'tn')]:
+            now = summary['centers'][c]['groups'][label]
+            n = rule[label.lower()]
+            missing = rule[label.lower()+'_failures']
+            loss = losses[c, label]
+            require(type(loss) is int and loss >= 0 and
+                    n == EXPECTED[c, label] == now['planned'] and
+                    n == rule[positive]+rule[negative]+missing and
+                    now['missing'] == missing+loss and
+                    0 <= now['flagged'] <= rule[positive] and 0 <= now['below'] <= rule[negative] and
+                    now['flagged']+now['below']+now['missing'] == n,
+                    'Change exceeds the reviewed exclusions')
 
 
 def run(root):
@@ -116,7 +139,8 @@ def run(root):
         if (i+1) % 20 == 0 or i+1 == len(source):
             print('L15 · fixed model replay', i+1, 'of', len(source), flush=True)
     summary = stats.summarize(rows, network.threshold, EXPECTED)
-    compare(summary, read(root/PRIOR), network.threshold)
+    removed = quarantine.losses([r for kind, _, r in source if kind != 'FTD'])
+    compare(summary, previous(root), network.threshold, removed)
     require(signature(root) == method, 'Method drift')
     payload = dict(method=method, cutoff=network.threshold, summary=summary,
                    hashes=[digest(out/f'{i:03}.json') for i in range(len(rows))])

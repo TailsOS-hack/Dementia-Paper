@@ -129,7 +129,9 @@ class Preparation(TestCase):
             f.assert_not_called()
 
     def test_earlier_overlap_stops_before_input(self):
-        with patch.object(prep.group, 'validate', return_value=[({}, dict(previous=True))]):
+        links = [(dict(index=0), dict(previous=True))]
+        with patch.object(prep.group, 'validate', return_value=links), \
+                patch.object(prep.quarantine, 'verified', return_value=[set()]*3):
             with self.assertRaisesRegex(ValueError, 'earlier image'):
                 prep.inputs(Path('.'))
 
