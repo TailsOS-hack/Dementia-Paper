@@ -22,7 +22,7 @@
 ## Other questions
 
 - The [MCI analysis](michigan-results.md) and its [selection checks](michigan-sensitivity-results.md) examine a separate clinical group. The [other dementia study](competing-dementia.md) asks about responses to a competing diagnosis.
-- [Age and scanner effects](aging-results.md), [repeated MRI](repeatability.md), [head motion](motion.md), [aging over visits](dallas.md) and [anatomical agreement](paired-anatomy.md) test different failure modes. Volunteer scans and scanner calibration objects are technical evidence.
+- [Age and scanner effects](aging-results.md), [repeated MRI](repeatability.md), [head motion](motion.md), [aging over visits](dallas.md) and [anatomical agreement](paired-anatomy-results.md) test different failure modes. Volunteer scans and scanner calibration objects are technical evidence.
 - [Different training weights](group-risk.md), [local features](neighborhood-results.md) and [temporal anatomy](cortical-study.md) are separate development experiments. Running another model does not update the app.
 - [Source eligibility](data-eligibility.md) distinguishes promising published cohorts from actual access. [Clinical feasibility](clinical-access-checks.md) and [denominator checks](clinical-denominators.md) describe what needs verification before acquisition.
 

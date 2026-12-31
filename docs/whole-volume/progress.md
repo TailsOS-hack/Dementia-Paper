@@ -814,3 +814,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Recorded the [separate volume memory study](volume-memory.md) after identifying four compact-field failures among 40 images. The original measurements remain separate.
 - Reviewed [Brain/MINDS aging](brain-minds.md) for a possible DICOM and mild cognitive impairment study. Population wording and the available demographic fields require clarification. No access was requested.
+
+## 31 December 2026 UTC · Paired anatomical measurements
+
+- Completed the [3 T and 7 T comparison](paired-anatomy-results.md) and verified 864 sets of voxel counts and 63 aggregate measurements. Four inputs exceeded the original processing limits. The 16 paired measurements concern anatomy in young adults. The estimated hippocampal volumes were larger than the manual tracings on average.
+- Added [separate rolling-buffer software](volume-memory-execution.md) for the size-limit study. The original masks, comparisons and local app remain unchanged.
