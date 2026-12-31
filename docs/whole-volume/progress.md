@@ -747,3 +747,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Two implementations agreed on [108 structural T1 headers](portable-results.md). All 97 coarse acquisitions stopped before resampling and all 11 finer ones reached the first step. We counted sessions because the number of low-field directories differed from the reported volunteer total.
 - This technical result uses no labels, participant intensities, segmentation or classifier. Header checks cannot establish completeness or clinical suitability.
+
+## 31 December 2026 UTC · Verification beyond a simulated file
+
+- Prespecified the [scanner phantom comparison](phantom-input.md) after checking the original directory and before downloading the example DICOM objects. The experiment assesses import, physical geometry, ordering and incomplete series.
+- Reviewed [additional European resources](european-access.md) for linked demographic, clinical and imaging information. Original scan availability and permitted linkage need confirmation before either resource can be used.
