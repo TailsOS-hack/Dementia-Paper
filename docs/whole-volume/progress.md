@@ -742,3 +742,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - A 64-plane synthetic series with 1 mm between centers and a nominal 5 mm thickness reached the anatomy stage in 1.6. New [reader and display rules](series-resolution.md) keep readable thick series available for inspection and withhold classification. Use the original 1.6 release for 1.6 replication.
 - The viewer describes a model preference, displays the score in points and explains the unresolved issue in development data. No weights, calibration, threshold or historical result changed. The reader, geometry and codec checks passed 52 tests with 132 subtests. Packaging and release checks are separate.
+
+## 31 December 2026 UTC · Header review across three protocols
+
+- Two implementations agreed on [108 structural T1 headers](portable-results.md). All 97 coarse acquisitions stopped before resampling and all 11 finer ones reached the first step. We counted sessions because the number of low-field directories differed from the reported volunteer total.
+- This technical result uses no labels, participant intensities, segmentation or classifier. Header checks cannot establish completeness or clinical suitability.
