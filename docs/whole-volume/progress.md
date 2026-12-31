@@ -805,3 +805,7 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 ## 31 December 2026 UTC · Checking demographic denominators before acquisition
 
 - Compared published enrollment, diagnosis and imaging counts for the [Shanghai Memory Study and BioFIND](clinical-denominators.md). The first has demographic totals to reconcile. The second could support a separate MCI study subject to authorization and scan checks. Neither contributes training or test data.
+
+## 31 December 2026 UTC · Read earlier results in context
+
+- Added a [guide to the study](README.md) and a source notice to twelve earlier reports covering the original three-group intake, checks and performance. Compared each file with its archived version before publication. The numerical accounts beneath the notices are unchanged. The [source conflict](release-findings.md) remains unresolved.

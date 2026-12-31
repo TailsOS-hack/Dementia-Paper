@@ -1,5 +1,7 @@
 # WHV-L1 · archive audit and attainable precision
 
+> **Scope update · 31 December 2026.** This initial review covered the original development selection. A [later comparison across the larger release](release-findings.md) found the same image under conflicting diagnoses. Use the [revised exclusion rules](release-integrity.md) when interpreting these counts.
+
 **29 December 2026 UTC.** The [intake](brainlat-screen.md) and [allocation](brainlat-development.md) were fixed before verifying the complete image set. This report precedes fitting any BrainLat model. Use for noncommercial research with attribution to [Prado et al.](https://doi.org/10.1038/s41597-023-02806-8) and [Cerri et al.](https://doi.org/10.1038/s41597-026-07688-0). Only the PT010 component of the [pinned distribution](https://huggingface.co/datasets/FOMO-MRI/FOMO260K/tree/2a317d7e545b5afd55fb80f33b295775d998b85b/PT010_BrainLat) was used. No historical clinical test image was processed.
 
 ## Three distinct counts

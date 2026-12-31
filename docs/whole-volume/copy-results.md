@@ -1,5 +1,7 @@
 # Numerical copies in the development archive
 
+> **Scope update · 31 December 2026.** This initial review covered the original development selection. A [later comparison across the larger release](release-findings.md) found the same image under conflicting diagnoses. Use the [revised exclusion rules](release-integrity.md) when interpreting these counts.
+
 **WHV-L1D, first pass · 29 December 2026 UTC.** [Plan](center-copies.md) · [implementation](../../cortex/study/center_copies.py) · [exact pixel checks](center-intake.md)
 
 The raw-image comparison flagged one pair. Both records were already in quarantine because they contained an identical image. No additional pair exceeded the review threshold. Most images differed in dimensions, which limits what this comparison can establish.

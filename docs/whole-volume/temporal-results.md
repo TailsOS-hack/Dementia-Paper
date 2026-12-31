@@ -1,5 +1,7 @@
 # Does a finer view of both hippocampal regions improve ranking?
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L11 · exploratory development results, 29 December 2026 UTC.** Adding a second view of the estimated tissue around the hippocampi improved ranking relative to the specified whole-brain model V. The coarse view captured much of that gain. The paired comparison could not establish an advantage from the finer resolution itself. The finer version failed one of the conditions for another study. The [Cortex application model](model-card.md) remains unchanged.
 
 ## What we compared

@@ -1,5 +1,7 @@
 # WHV-L1 and L2 · coverage, numerical copies and image grids
 
+> **Scope update · 31 December 2026.** This initial review covered the original development selection. A [later comparison across the larger release](release-findings.md) found the same image under conflicting diagnoses. Use the [revised exclusion rules](release-integrity.md) when interpreting these counts.
+
 **Development data, 29 December 2026 UTC.** We measured availability before classifier assessment. The results below concern the [fixed development groups](brainlat-development.md). They are distinct from the earlier validation sample and the protected clinical tests. The two additional groups use PT010 BrainLat from the [specified FOMO260K release](brainlat-development.md). Credit [Prado et al.](https://doi.org/10.1038/s41597-023-02806-8) and [Cerri et al.](https://doi.org/10.1038/s41597-026-07688-0). We selected one T1 source per record, checked group coding and coordinates, and transformed eligible images into common inputs for noncommercial research. See the [clinical reference review](clinical-reference.md) for limitations.
 
 ## Which planned records could supply a whole-brain input?

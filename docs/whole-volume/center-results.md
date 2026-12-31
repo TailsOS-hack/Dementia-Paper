@@ -1,5 +1,7 @@
 # Training across three contributing groups
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L1 · exploratory development results, 29 December 2026 UTC.** Training on every axial position increased the number of slices with a measurable response. It did not improve how well the model ranked AD cases above controls. The 3D model with estimated anatomy ranked cases more accurately than the full axial stack. A much simpler classifier using regional volumes came close. No candidate met the requirements for a strong performance claim. The [study protocol](protocol.md), independent test and [Cortex classifier](model-card.md) are unchanged.
 
 ## The primary comparison was unavailable

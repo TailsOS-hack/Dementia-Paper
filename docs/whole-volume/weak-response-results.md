@@ -1,5 +1,7 @@
 # When a tissue-bearing slice has almost no influence on a score
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L1S · Exploratory development evidence, 29 December 2026 UTC.** The three-center study fitted E without the center being evaluated. This is the architecture used in the research app, with different weights and calibration. The [question and measurement rules](weak-planes.md) followed the first count of low-activity slices. No test group, class comparison or new model selection enters this analysis.
 
 ## What passed through the model

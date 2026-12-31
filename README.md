@@ -2,11 +2,13 @@
 
 ## Whole-volume research branch
 
-[Protocol and comparison](docs/whole-volume/protocol.md) · [Cohort criteria](docs/whole-volume/data-eligibility.md) · [Prior failures](docs/whole-volume/previous-cohorts.md) · [Progress](docs/whole-volume/progress.md)
+[Study guide](docs/whole-volume/README.md) · [Protocol and comparison](docs/whole-volume/protocol.md) · [Cohort criteria](docs/whole-volume/data-eligibility.md) · [Prior failures](docs/whole-volume/previous-cohorts.md) · [Progress](docs/whole-volume/progress.md)
 
 **Important historical result.** The frozen nine-slice Round 2 ensemble called all 19 binary Harvard cases AD, including all 10 controls. It called all 15 OpenNeuro binary cases CN. Both balanced accuracies were 50%. The retained tables below represent a subset of the evidence. The whole-volume pilot is development research only. Clinical utility and external robustness remain unproven.
 
-**Whole-volume development results.** The [three-group comparison](docs/whole-volume/center-results.md) includes every planned record, including 23 without a usable volume. These failures prevented the primary decision comparison. Using a secondary rule, the 3D model with estimated anatomy reached 70.9% balanced accuracy and the all-position axial model reached 54.1%. A simple regional-volume model ranked cases about as well as the 3D model. All three contributing groups were used for development.
+**Source warning.** A [later review](docs/whole-volume/release-findings.md) found the same MRI under conflicting diagnoses. The original three-group comparisons are provisional. The [separate retraining study](docs/whole-volume/reconciled-training.md) excludes disputed images and preserves the planned denominators. The Cortex pilot trained on a separate source. Its additional evaluation used the affected release.
+
+**Original whole-volume development results.** The [three-group comparison](docs/whole-volume/center-results.md) includes every planned record, including 23 without a usable volume. These failures prevented the primary decision comparison. Using a secondary rule, the 3D model with estimated anatomy reached 70.9% balanced accuracy and the all-position axial model reached 54.1%. A simple regional-volume model ranked cases about as well as the 3D model. All three contributing groups were used for development.
 
 [Cortex reader](cortex/README.md) · [Current model and limitations](docs/whole-volume/model-card.md) · [How the 3D map was tested](docs/whole-volume/map-intervention-results.md) · [Data and permissions](docs/whole-volume/brainlat-development.md)
 

@@ -1,5 +1,7 @@
 # Missing coverage and the original scan margin check
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L8 · Technical results, 29 December 2026 UTC.** The [exploratory study design](boundary-study.md) followed an initial count of scan exclusions. This analysis concerns the geometry of estimated tissue. It contains no disease prediction, new clinical group, reference diagnosis or direct measurement of anatomical coverage.
 
 ## Original fields

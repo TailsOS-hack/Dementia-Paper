@@ -1,5 +1,7 @@
 # Can a different cutoff fix the misses?
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **Exploratory development evidence · 29 December 2026 UTC.** Three secondary analyses of the [three-group study](center-results.md) ask how the cutoff, the proportion of AD in the sample and the choice of matched controls affect the results. Every analysis uses the same development records. No cutoff or model in Cortex has changed.
 
 ## WHV-L4 · Limits of changing a cutoff

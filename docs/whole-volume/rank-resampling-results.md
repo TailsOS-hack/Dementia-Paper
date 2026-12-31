@@ -1,5 +1,7 @@
 # Resampling the endpoints for missing rankings
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L14 · retrospective sensitivity analysis, 29 December 2026 UTC.** We previously reported how missing records could change the ranking of two fitted models in the [observed groups](ambiguity-results.md). We then asked how much the endpoints of that range would change if the records themselves appeared at different frequencies. We knew the endpoints when we proposed this [follow-up](rank-resampling.md).
 
 Under the least favorable assignment for the 3D model E against the full axial model B, the mean AUROC difference was still positive in the planned records. The 2.5th percentile of that endpoint across resamples was negative. The fixed-record result therefore needs a qualification about sampling. In the smaller population that passed intake, the entire central interval for the lower endpoint remained positive. Neither calculation makes a claim about another hospital.

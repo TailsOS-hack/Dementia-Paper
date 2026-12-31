@@ -1,5 +1,7 @@
 # Three ways of representing a whole scan and one test of combining models
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **Development results · 29 December 2026 UTC.** We asked whether a pretrained transformer, local tissue measurements or shape summaries provided useful information beyond simpler regional measurements. We then tested whether a combination could improve performance in the weakest group. **No approach passed its conditions for advancement.** The studies used the same 281 planned records as the [three-group comparison](center-results.md). All 23 failed inputs stayed in the denominator where a decision was needed. The [installed model](model-card.md) remains unchanged.
 
 ## Which comparisons were possible?

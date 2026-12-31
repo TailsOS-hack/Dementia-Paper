@@ -1,5 +1,7 @@
 # Does concentrating a heatmap on selected anatomy help?
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **WHV-L1 · development analysis, 29 December 2026 UTC.** The network built to give extra weight to tissue around the hippocampi, amygdalae and inferior ventricular horns concentrated more of its positive map there. Removing that local term improved the model’s ranking on these groups. The maps do not show a disease location.
 
 The [three-group models](center-results.md) were trained and calibrated without the group being assessed. E combines a 3D network with eight tissue fractions. V changes the training weights and regional measurements and uses separate global and locally weighted features. These are research refits. The [Cortex pilot model](model-card.md) has different weights. We used the same 281 development records, with 258 usable images and 23 retained failures.

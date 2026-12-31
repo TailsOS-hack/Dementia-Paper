@@ -1,5 +1,7 @@
 # When scans fail or two labels remain plausible
 
+> **Provisional results · 31 December 2026.** A [subsequent check](release-findings.md) found the same image under conflicting diagnoses in the source release. This report retains the original development assignments. The [revised analysis](reconciled-evaluation.md) excludes disputed images.
+
 **Exploratory development results, 29 December 2026 UTC.** An unavailable scan and an ambiguous score present different problems. The first comparison examined the dependence of a ranking on the scans we could process. The second asked how often a set of possible labels stayed useful in a different group. We did not change a threshold, reinterpret a failed scan as a control or open an independent test.
 
 ## How much of the ranking could the missing scans change?
