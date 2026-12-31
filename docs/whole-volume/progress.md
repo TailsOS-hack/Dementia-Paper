@@ -790,3 +790,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 ## 31 December 2026 UTC · Planning for missing results at clinical sites
 
 - Reviewed [Amsterdam, Swedish and Ontario clinical sources](clinical-access-checks.md), including the limits of each reference assessment and access route. Checked the four illustrative per-class error limits by a separate exact binomial sum. No individual data were requested or added.
+
+## 31 December 2026 UTC · Distinguishing correct series selection from a displayed result
+
+- Added a [first-attempt workflow rehearsal](arrival-study.md). Its incomplete-reference bounds matched literal enumeration in 1,296 synthetic scenarios. The workflow retains unresolved ratings, missing attempts, wrong choices and hospitals without exports.
+- Selected every option under every order of three artificial Enhanced MR objects. All 12 unsuitable choices stopped before anatomy. The menu could not distinguish them from the third option by sequence, plane count or dimensions alone. No clinical images or scores entered these checks.
