@@ -727,3 +727,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 ## 31 December 2026 UTC · A resolution check before model input
 
 - Specified a [technical study of stored spacing](portable-resolution.md) using public acquisition descriptions and T1 headers from a volunteer study. Examine whether the first geometry rule can distinguish coarse acquisitions from fine ones. Use artificial arrays and stop before segmentation. No clinical endpoint is involved.
+
+## 31 December 2026 UTC · Investigate similar scans separately
+
+- The [first release-wide check](release-comparison.md) did not satisfy exact agreement. Additional closely matching images appear outside the planned study groups. This discovery keeps the revised analysis on hold.
+- Recorded an [additional review](release-flags.md) with another full search, different numerical checks and explicit stop conditions for any new overlap with a planned record.
