@@ -673,3 +673,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The original serial reconstruction stopped on three single-precision differences in 84,541,440 values. The [rounding investigation](neighborhood-rounding.md) records the discrepancy and how the explicit eight-offset calculation now reproduces the frozen summation order.
 - Kept strict array equality, retained the serial calculation as an additional diagnostic and added tests for two distinct midpoint cases and a deliberate input alteration. No model was refit or reselected for this correction.
+
+## 31 December 2026 UTC · Paired magnetic field measurements
+
+- Implemented the [second anatomical comparison](paired-anatomy-execution.md). Rigid alignment uses image intensities alone. Preserve direct and reverse fits, incomplete coverage and estimates under six fixed offsets.
+- Independently count corresponding voxels by lookup and recompute intervals from resampling frequencies. Full-cohort bounds retain any observed side of an incomplete image pair. No clinical inference or change to the supplied viewer is part of this study.

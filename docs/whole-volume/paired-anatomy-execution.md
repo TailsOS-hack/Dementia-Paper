@@ -22,3 +22,31 @@ python -m cortex.study.paired_masks "$PRIVATE" segment
 ## Scope
 
 The 3 T and 7 T images are repeated acquisitions from the same people. Rigid alignment is a separate operation and can be a source of measurement error. Nothing in these instructions verifies scanner interchangeability, clinical performance or the location of disease.
+
+## Alignment and comparison
+
+Use the same private root as above. Verify the complete reference archive before processing. These commands perform the alignment, calculate the comparison after both sets of inputs are ready, and then verify the saved measurements.
+
+```sh
+python -m cortex.study.paired_alignment "$PRIVATE"
+python -m cortex.study.paired_comparison "$PRIVATE"
+python -m cortex.study.paired_anatomy_audit "$PRIVATE"
+```
+
+### Fit using images alone
+
+The [alignment program](../../cortex/study/paired_alignment.py) takes the image used for the 1 mm T1 display and the supplied 7 T T2 intensity image used for manual delineation. The [rigid fit](../../cortex/study/paired_rigid.py) sees no segmentation. Use block means near 1 mm spacing for the fit, with centers placed at the mean coordinates of the block. Map the 0.2 and 99.8 percentiles of alternate samples to zero and one and clip the extremes. Use the physical center of each image to initialize a rotation and translation. Convert explicitly between coordinates ordered superior, anterior, right and the left, posterior, superior convention of SimpleITK.
+
+At factors of 4, 2 and 1 the physical Gaussian smoothing scales are 2, 1 and 0.5 mm. Use 48 bins for Mattes mutual information and linear interpolation. Sample roughly 110,000 points per level up to a fraction of 0.85, with one worker and separate seeds starting at 26075713. Use one regular-step gradient descent fit per direction. Stop each level after at most 120 iterations with a starting step of 2, a minimum of 0.02 and a relaxation factor of 0.6. Reversing the images initiates a new fit. For each pair, apply both transformations in turn to the display center and six axial offsets of 40 mm. Report the largest return displacement. A missing transformation or displacement over 3 mm sets a warning. This checks consistency only. Two incorrect transformations can agree.
+
+### Compare and audit
+
+The [region calculation](../../cortex/study/paired_regions.py) keeps the estimated and traced masks on their respective original grids. Transfer each estimated mask to the manual grid using the forward transformation and nearest-neighbor sampling. A prediction extending beyond the reference field makes the result unavailable. Count only intersections on matching sides. Pool counts over sides before computing the bilateral Dice coefficient. Divide the intersection by the manual count for the fraction covered and by the transferred count for the fraction inside. Compute relative volume differences on each structure's own grid using the physical voxel volume.
+
+On the same records, use the inverse of the **forward** fit to measure overlap in the other sampling direction. Also apply the six fixed offsets of ±2 mm in physical coordinates. Compare mean, minimum and maximum across the shifts for people with all six results. Show each shift individually. A shift is never used to improve the fit.
+
+The [cohort calculation](../../cortex/study/paired_comparison.py) gives the mean across usable people for each field, and the mean within-person difference on available pairs. For each measure draw 10,000 samples with replacement of the same size, keeping pairs together. Take the 2.5th and 97.5th percentiles. In addition, compute the lowest and highest possible Dice means over all 20 people by setting only missing values to zero or one. For the difference, retain the known side of an incomplete pair and complete its missing side at each extreme. These ranges answer a missing-data question, separate from sampling uncertainty.
+
+The [audit](../../cortex/study/paired_anatomy_audit.py) reads the original mask files, converts the axes separately and enumerates destination centers. It looks up source membership by index without the original resampler. Check all counts, physical volumes, failed comparisons, and the 21 measures in each of three analyses. Recompute intervals using resampling frequencies and sorted means. Verify the signed-difference limits by subtracting the separate field limits in opposite directions.
+
+The synthetic exercises include reversed axes, rotated grids, deliberately changed inputs, missing fits, known translations, loss at the image boundary, and different voxel volumes for the same physical structure. Keep each original warning and failed case in the flow even if a conditional subset looks stronger.
