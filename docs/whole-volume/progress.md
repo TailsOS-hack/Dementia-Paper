@@ -688,3 +688,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added the [local workflow and independent verification](competing-execution.md) for the competing dementia challenge. The research software retains rejected scans and compares predictions with the original rule.
 - Tested missing demographics, duplicated records, score ties and failures. The interval check compares the simulation and convolution with a separate integer calculation. This milestone contains methods and synthetic tests only.
+
+## 31 December 2026 UTC · Training for performance in the weakest group
+
+- Recorded the [adaptive weighting experiment](group-risk.md) before any such fit. It changes which training errors receive the most weight while retaining the original 3D models, inputs, exposure and comparison groups.
+- Specify both repeat training and acquisition checks. A change in this training objective cannot recover excluded scans or establish performance in an independent hospital.
