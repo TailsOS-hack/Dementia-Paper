@@ -781,3 +781,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - All 42 first-pass [adaptive fits](group-training.md) completed with matching first epochs. A separate calculation checked 222,912 training exposures. They include repeated epochs and are not independent people. The second installation is repeating the historical experiment on its original, disputed roster solely for reproducibility. The [revised roster](release-findings.md) excludes conflicts.
 - Added [explicit cortical scoring, signed maps and independent checks](cortical-evaluation.md). The additional field requires a complete reconstruction. No prediction can be made from a regional measurement alone in either whole-volume arm.
+
+## 31 December 2026 UTC · Empty margins can hide missing anatomy
+
+- Completed the [paired preparation replay](coverage-replay-results.md) and separate check. All 96 shortened inputs stopped. All 96 matched inputs with zero padding passed. No altered input received a disease score. The descriptive candidate flagged all 96 padded versions and none of the 32 intact training images.
+- Defined a [different-scanner and low-noise experiment](coverage-transfer.md) before generating the new measurements. The results cannot change the original intake criteria.
