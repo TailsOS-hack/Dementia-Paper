@@ -683,3 +683,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Recorded the [competing dementia analysis](competing-dementia.md) after reviewing the public inventory, before retrieving or scoring the FTD scans. The fixed design tests whether the existing two-group research classifier could be misleading on a third group.
 - Keep all 115 planned records outside training and the binary comparisons. No change to the installed model, MCI analysis or independent evaluation.
+
+## 31 December 2026 UTC · Checking an out-of-scope prediction
+
+- Added the [local workflow and independent verification](competing-execution.md) for the competing dementia challenge. The research software retains rejected scans and compares predictions with the original rule.
+- Tested missing demographics, duplicated records, score ties and failures. The interval check compares the simulation and convolution with a separate integer calculation. This milestone contains methods and synthetic tests only.
