@@ -1,6 +1,8 @@
 # Cortex 1.6 model card
 
-**Research only · WHV-P1 E · 29 December 2026 UTC.** This is the three-network classifier in the local Cortex 1.6 research build. Version 1.6 adds a comparison of highlighted and matched regions. It retains the 1.5 classifier, input checks, score calibration and decision rule. Other experiments on this branch do not change the installed weights. There is no independent clinical validation. Do not use the result to diagnose or exclude a condition, estimate a person's risk, decide who receives care, guide treatment or predict progression from mild cognitive impairment (MCI).
+**Research only · WHV-P1 E · 29 December 2026 UTC.** **Review in progress.** The [release review](release-integrity.md) found a conflict in data used for additional evaluations. Treat the BrainLat comparisons below as provisional historical results. The pilot training group was separate. For changes since this build see [section thickness and model scores](series-resolution.md).
+
+This is the three-network classifier in the local Cortex 1.6 research build. Version 1.6 adds a comparison of highlighted and matched regions. It retains the 1.5 classifier, input checks, score calibration and decision rule. Other experiments on this branch do not change the installed weights. There is no independent clinical validation. Do not use the result to diagnose or exclude a condition, estimate a person's risk, decide who receives care, guide treatment or predict progression from mild cognitive impairment (MCI).
 
 ## Task and intended use
 

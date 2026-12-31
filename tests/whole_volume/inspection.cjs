@@ -36,8 +36,9 @@ async function main(){
        ['parts',3,true,/split acquisition/],['processed',7,false,/reconstruction/],
        ['derived',7,false,/derived or secondary/],['stack',7,true,/Slice numbers/],
        ['timing',7,false,/Acquisition settings differ/],['diffusion',7,false,/reconstruction/],
-       ['repeated',7,true,/Identical image content/],['blank',7,true,/uniform frame/]];
-  assert.equal(cases.length,10);
+       ['repeated',7,true,/Identical image content/],['blank',7,true,/uniform frame/],
+       ['thickness',64,false,/Slice thickness/]];
+  assert.equal(cases.length,11);
   for(const [name,n,only,needle] of cases){
    const count=sent;
    await click('#open');
@@ -63,6 +64,11 @@ async function main(){
    assert.deepEqual(first.slice(0,4),[true,false,String(n),false]);
    assert(first[4].endsWith(' / '+n));
    assert.equal(await one('.score,#traceFrame,#mapTabs button,.roi').count(),0);
+   if(name==='thickness'){
+    const facts=await one('#facts').innerText();
+    assert.ok(facts.includes('Grid spacing')&&facts.includes('Outside requirements'));
+    assert.ok((await one('#notices').innerText()).includes('2 mm'));
+   }
    assert.equal(await one('#heatToggle').isDisabled(),true);
    assert.equal(await one('#surface').isDisabled(),true);
    assert.equal(await one('#playStack').isDisabled(),false);

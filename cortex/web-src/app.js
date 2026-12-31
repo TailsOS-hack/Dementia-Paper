@@ -183,6 +183,8 @@ function cutoffDetails(a,b){
  fact(b,'Cutoff sensitivity',r.near?'Near a boundary':values[r.minimum]);
  b.append(el('p','','The cutoff used 32 calibration records. This check asks how few could be left out to change the class. It covers every single record and pair, keeping the trained models fixed. Even an unchanged class can be wrong.'));
 }
+// Keep model output in points throughout. Reserve percentages for actual fractions.
+const points=p=>(100*p).toFixed(1);
 function describe(){
  const s=state.scene,raw=s.source,a=s.analysis,template=s.mode==='template',old=s.mode==='legacy',flat=s.mode==='flat',counts=s.coverage;
  const stack=flat&&s.original[0]>1;
@@ -192,13 +194,13 @@ function describe(){
  const intro=el('div','intro');
  const container=$('summary');container.replaceChildren(intro);
  if(a){
-  intro.append(el('span','cap','Research prediction'),el('h1','',a.target==='AD'?'Alzheimer’s dementia class':'Cognitively normal class'));
-  const sc=el('div','score',percent(a.p));sc.append(el('strong','','AD model score'));intro.append(sc);
+  intro.append(el('span','cap','Research prediction'),el('h1','',a.target==='AD'?'Model favors AD':'Model favors controls'));
+  const sc=el('div','score',points(a.p));sc.append(el('strong','','AD score · 0–100'));intro.append(sc);
   const scale=el('div','scale'),bar=el('div'),cut=el('i');bar.style.width=percent(a.p);cut.style.left=percent(a.threshold);scale.append(bar,cut);intro.append(scale);
-  fact(intro,'Decision threshold',percent(a.threshold));
+  fact(intro,'Decision threshold',points(a.threshold));
   if(Math.abs(a.p-a.threshold)<.001)intro.append(el('p','motionNote','Very close to the threshold. The class uses unrounded scores.'));
   fact(intro,'Model',a.version+' · '+a.arm+' · 3 seeds');
-  intro.append(el('p','','In two other development groups the model identified 78 of 129 AD cases. It missed 34 and gave no result for 17. Among 120 controls it flagged 15 and withheld 6 results. Age can affect the score. This is not a diagnosis or personal risk estimate.'));
+  intro.append(el('p','','This score compares two research labels. It cannot diagnose Alzheimer’s disease, rule it out or estimate personal risk. The model missed cases and flagged controls in development. A label conflict is under review.'));
   if(!raw.confirmed_3d||raw.sequence!=='T1')intro.append(el('p','motionNote','The headers do not confirm both 3D and T1. Verify the original acquisition before interpreting this output.'));
   cutoffNote(a,intro);
   if(a.members?.changes)intro.append(el('p','motionNote','Unstable decision. Removing a single ensemble member can change the class.'));
@@ -218,7 +220,10 @@ function describe(){
  $('facts').replaceChildren();$('explain').replaceChildren();
  const f=section($('facts'),flat?'Image details':'Scan details');
  fact(f,'Source matrix',raw.columns+' × '+raw.rows+' × '+s.original[0]);
- if(raw.source_spacing_mm&&!stack)fact(f,'Spacing',raw.source_spacing_mm.map(x=>+x.toFixed(2)).join(' × ')+' mm');
+ if(raw.source_spacing_mm&&!stack)fact(f,'Grid spacing',raw.source_spacing_mm.map(x=>+x.toFixed(2)).join(' × ')+' mm');
+ if(!old&&!template&&raw.inspection?.includes('thickness'))fact(f,'Slice thickness','Outside requirements');
+ else if(!old&&!template&&Number.isFinite(raw.nominal_thickness_mm)&&raw.nominal_thickness_mm>0)
+  fact(f,'Slice thickness',(+raw.nominal_thickness_mm.toFixed(3)||'<0.001')+' mm');
  if(!flat)fact(f,'Display',s.dims.slice().reverse().join(' × ')+' · RAS');
  if(counts){
   fact(f,'Coverage check',counts.covered===counts.brain?'Passed':'Incomplete');
@@ -226,7 +231,7 @@ function describe(){
   fact(f,'Background only',String(counts.background));
   fact(f,'Estimated intracranial volume',s.metrics.ml+' mL');
   fact(f,'Model input','64 × 64 × 64');
-  f.append(el('p','','Every brain-bearing plane has geometric support. The fixed grid reduces detail.'));
+  f.append(el('p','','All planes with estimated brain tissue contribute to the model grid. The grid reduces detail. This check cannot detect anatomy already missing from the scan.'));
  }
  if(template)fact(f,'Classification','Withheld for template');
  if(s.anatomy)fact(f,'Labels','SynthSeg estimates');
@@ -256,7 +261,7 @@ function describe(){
  installProfile($('explain'),(a||s.illustration)?.profile);
  if(a?.members){
   const b=section($('explain'),'Decision stability');
-  fact(b,'Score range',percent(a.members.low)+' – '+percent(a.members.high));
+  fact(b,'Score range',points(a.members.low)+' – '+points(a.members.high));
   fact(b,'Class changes',a.members.changes+' of 3');
   b.append(el('p','','Each check leaves out one trained model and keeps the same threshold. The range does not measure clinical confidence.'));
   cutoffDetails(a,b);

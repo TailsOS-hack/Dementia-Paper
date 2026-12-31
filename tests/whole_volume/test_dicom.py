@@ -119,9 +119,21 @@ class TestImport(unittest.TestCase):
         a = self.affine.copy()
         a[:3, :3] = rot @ np.diag([0.875, 1.625, 2.25])
         docs = self.generate(self.data, a)
+        thick = self.write(docs[::-1])
+        native, frame, meta = dicom_io.read_scan(thick)
+        self.assertTrue(meta["oblique"])
+        self.assertIn("thickness", meta["inspection"])
+        np.testing.assert_allclose(meta["source_spacing_mm"], [0.875, 1.625, 2.25], atol=2.0e-6)
+        # make_demo reverses the two in-plane axes to store DICOM LPS pixels.
+        np.testing.assert_array_equal(native, self.data[::-1, ::-1, :].T)
+        np.testing.assert_allclose(np.linalg.norm(frame[:3,:3], axis=0), [2.25,1.625,.875], atol=2.0e-6)
+        with self.assertRaises(DicomError):
+            load_volume(thick)
+        a[:3, :3] = rot @ np.diag([0.875, 1.625, 1.875])
+        docs = self.generate(self.data, a)
         vol, _, meta = load_volume(self.write(docs[::-1]))
         self.assertTrue(meta["oblique"])
-        np.testing.assert_allclose(meta["source_spacing_mm"], [0.875, 1.625, 2.25], atol=2.0e-6)
+        np.testing.assert_allclose(meta["source_spacing_mm"], [0.875, 1.625, 1.875], atol=2.0e-6)
         exp = resample_to_output(
             nib.load(self.nii), voxel_sizes=(1.5,) * 3, order=1, mode="constant", cval=0
         )

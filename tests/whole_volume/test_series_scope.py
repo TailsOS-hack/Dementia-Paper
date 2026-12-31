@@ -109,6 +109,9 @@ def synthetic(kind):
         pixels=d.pixel_array.copy()
         pixels[4]=pixels[1] if kind=='repeated' else 0
         d.PixelData=pixels.tobytes()
+    elif kind=='thickness':
+        d=manufactured(64)
+        d.SharedFunctionalGroupsSequence[0].PixelMeasuresSequence[0].SliceThickness=5.
     elif kind=='processed':
         d.VolumeBasedCalculationTechnique='MPR'
     else:
@@ -191,7 +194,7 @@ class Scope(unittest.TestCase):
     def test_each_mode(self):
         for name in gate.WARNINGS:
             meta,a=self.inspect(synthetic(name),name,'flat' if name in gate.ORIGINAL_ONLY else 'view')
-            self.assertEqual(len(a['original']),3 if name=='parts' else 7)
+            self.assertEqual(len(a['original']),{'parts':3,'thickness':64}.get(name,7))
             if meta['mode']=='flat':
                 np.testing.assert_array_equal(a['original'],a['display'])
 

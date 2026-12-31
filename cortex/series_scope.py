@@ -37,6 +37,7 @@ WARNINGS={
     'repeated':'Identical image content at different slice positions. Inspect original frames only. Check the original export for copied or missing frames.',
     'blank':'A uniform frame lies between frames with varying signal. Inspect original frames only. Check for missing data in the original export.',
     'derived':'A derived or secondary image is marked in this series. Use the original 3D T1 acquisition for scoring.',
+    'thickness':'Slice thickness is missing, inconsistent or above 2 mm. You can inspect the scan. For scoring, select an original 3D T1 series with verified thin slices.',
     'timing':'Acquisition settings differ or are incomplete across images. Select a single consistent 3D T1 series for scoring.',
     'contrast':'The headers indicate possible contrast administration. Use a verified pre-contrast 3D T1 series for scoring.',
     'processed':'This sequence or reconstruction is outside the model’s scope. Use the original structural 3D T1 series for scoring.',
@@ -142,6 +143,28 @@ def uniform(frames):
                       not math.isclose(max(known),min(known),rel_tol=1e-5,abs_tol=1e-4)):
             return False
     return True
+
+
+def thickness(ds, shared, local):
+    """Resolve nominal thickness separately from distance between slice centers."""
+    found = []
+    for item in (ds, shared, local):
+        if item is None:
+            continue
+        measures = item.get('PixelMeasuresSequence', ())
+        if measures is None or len(measures) > 1:
+            raise ValueError('Uncertain pixel measures')
+        for group in chain((item,),measures):
+            value = group.get('SliceThickness')
+            if value is None or value == '':
+                continue
+            mm = float(value)
+            if not 0 < mm <= 2.0:
+                raise ValueError('Unsupported nominal slice thickness')
+            found.append(mm)
+    if not found or not math.isclose(min(found),max(found),rel_tol=1e-5,abs_tol=1e-4):
+        raise ValueError('Unverified slice thickness')
+    return found[0]
 
 
 def ordinal(ds,shared,local):
@@ -257,6 +280,7 @@ class Review:
     issues: set=field(default_factory=set)
     values: list=field(default_factory=list,repr=False)
     stack: list=field(default_factory=list,repr=False)
+    thicknesses: list=field(default_factory=list,repr=False)
 
     def add(self,ds,n):
         self.parts.append(describe_part(ds,n))
@@ -272,6 +296,10 @@ class Review:
             local=frames[index] if frames else None
             self.stack.append(ordinal(ds,common,local))
             try:
+                self.thicknesses.append((thickness(ds,common,local),))
+            except (TypeError,ValueError,OverflowError):
+                self.issues.add('thickness')
+            try:
                 self.values.append(parameters(ds,common,local))
             except (TypeError,ValueError,OverflowError):
                 self.issues.add('timing')
@@ -280,6 +308,8 @@ class Review:
         flags=self.issues.copy()
         if not single_stack(self.stack,order):
             flags.add('stack')
+        if not uniform(self.thicknesses):
+            flags.add('thickness')
         if not uniform(self.values):
             flags.add('timing')
         if not complete(self.parts):

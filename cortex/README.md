@@ -2,6 +2,8 @@
 
 WHV-P1 is an independent local feasibility pilot under the [whole-volume amendment](../docs/whole-volume/protocol.md). It does not execute or relax the clinical Round 3 gates. The new experiment uses only the Besga historical development partition. The [ON-Harmony scanner substudy](../docs/whole-volume/repeatability.md) is a separate, unlabeled technical evaluation.
 
+The current source adds a [section thickness check and a 0–100 model display](../docs/whole-volume/series-resolution.md). A [conflict in additional evaluation data](../docs/whole-volume/release-integrity.md) leaves the original three-group results provisional. The fitted pilot remains a research model.
+
 Start with the [Cortex 1.6 model card](../docs/whole-volume/model-card.md) for input requirements, fitted model, errors, heatmap limits and research-only use. The [packaged orientation comparison](../docs/whole-volume/orientation-results.md) tests the link between DICOM storage, anatomical coordinates and the displayed overlays.
 
 ## Environment

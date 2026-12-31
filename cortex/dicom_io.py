@@ -565,6 +565,8 @@ def _assemble(group, key, choice, opener, sizes, native=False):
         oblique=bool(np.min(np.max(abs(np.vstack([base_ori,normal])), axis=1))<0.99999)
         return volume,sar,dict(series=choice["id"],slices=nz,rows=ny,columns=nx,
             source_spacing_mm=sizes3,modality="MR",oblique=oblique,flat=False,
+            nominal_thickness_mm=(review.thicknesses[0][0] if
+                "thickness" not in flags and len(review.thicknesses)==nz else None),
             confirmed_3d="3D" in acquisition_types,explicit_2d="2D" in acquisition_types,
             sequence=choice["sequence"],inspection=reasons)
     _check(not reasons,'Use a complete original pre-contrast structural 3D T1 series.')

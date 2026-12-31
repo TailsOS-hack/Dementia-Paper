@@ -30,6 +30,7 @@ async function main(){
    assert.ok(!meta.analysis&&meta.illustration);
    const ad=check?.minimum!==2;
    meta.mode='scan';
+   meta.source.nominal_thickness_mm=1.375;
    meta.analysis={...meta.illustration,arm:'E',version:'UI test',identity:'synthetic',
      threshold:.6,p:ad ? .63 : .59,target:ad?'AD':'CN',cutoff:check,
      members:{low:ad ? .61 : .52,high:ad ? .65 : .597,changes:0}};
@@ -54,8 +55,11 @@ async function main(){
    assert.equal(detail.includes('Cutoff sensitivity'),Boolean(c));
    if(label)assert.ok(detail.includes(label));
    if(warning)assert.ok(summary.includes(warning));
-   assert.ok(summary.includes(c?.minimum===2?'59.0%':'63.0%'));
-   assert.ok(summary.includes(c?.minimum===2?'Cognitively normal class':'Alzheimer’s dementia class'));
+   assert.ok(summary.includes(c?.minimum===2?'59.0':'63.0'));
+   assert.ok(!summary.includes('%')&&summary.includes('AD score · 0–100'));
+   assert.ok(summary.includes('personal risk')&&summary.includes('conflict'));
+   assert.ok(summary.includes(c?.minimum===2?'Model favors controls':'Model favors AD'));
+   assert.ok((await one('#facts').innerText()).includes('1.375 mm'));
    await one('#mapTabs [data-key=tissue]').click();
    assert.equal(await one('#summary').innerText(),summary);
    for(const width of [320,420,950,1440]){

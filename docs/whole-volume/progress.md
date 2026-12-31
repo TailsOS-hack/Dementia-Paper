@@ -737,3 +737,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added the [second search and verification procedure](release-review.md). It compares every flag with the initial report and requires the additional matches to be outside the analysis populations.
 - The revised clinical calculations now require the separate review receipt and verify both the planned assignments and the exclusions. These checks do not establish independent clinical validity.
+
+## 31 December 2026 UTC · Separate slice thickness from spacing
+
+- A 64-plane synthetic series with 1 mm between centers and a nominal 5 mm thickness reached the anatomy stage in 1.6. New [reader and display rules](series-resolution.md) keep readable thick series available for inspection and withhold classification. Use the original 1.6 release for 1.6 replication.
+- The viewer describes a model preference, displays the score in points and explains the unresolved issue in development data. No weights, calibration, threshold or historical result changed. The reader, geometry and codec checks passed 52 tests with 132 subtests. Packaging and release checks are separate.
