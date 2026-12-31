@@ -703,3 +703,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - An exact image match across incompatible source assignments triggered the planned hold before any competing-dementia classification. This affects interpretation of the earlier three-group development records. The installed pilot used a separate training source.
 - Recorded a [release-wide numerical check and refit plan](release-integrity.md) before expanding the audit. Preserve original results, quarantine every affected record in the separate analysis, and withhold any clinical claim. No attempt to determine identity or a correct diagnosis is part of this work.
+
+## 31 December 2026 UTC · Whole-volume context and comparison checks
+
+- The [neighborhood analysis](neighborhood-results.md) reproduced 34,056 network outputs and 3,200 reported estimates across two runs. Local context failed the required improvement in ranking. The [source conflict](release-integrity.md) limits interpretation even though these calculations reproduced.
+- Added [separate transfer and technical checks](group-evaluation.md) for the adaptive training experiment. The clinical comparison retains rejected images in both class denominators and recomputes each model's worst rate inside each resample.
