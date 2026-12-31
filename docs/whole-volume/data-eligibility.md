@@ -152,3 +152,7 @@ The [European release review](european-access.md) distinguishes original AddNeur
 ## Biomarker-supported groups and combined clinical labels
 
 [Amsterdam, BioFINDER-2 and Ontario Parallel Pathways](clinical-access-checks.md) illustrate three different challenges. MRI may inform the clinical workup, biomarker selection changes the control population and a combined AD/MCI code cannot support either endpoint. Published counts support planning only.
+
+## Shanghai and two-site MCI feasibility
+
+The [demographic denominator review](clinical-denominators.md) distinguishes diagnostic subgroups, enrollment, MRI availability and eligibility. It records unresolved arithmetic in the Shanghai study and limits on the number of BioFIND participants with MRI in each group. No study access was obtained.

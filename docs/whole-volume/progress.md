@@ -801,3 +801,7 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 - Verified [all 96 orientation challenges](orientation-results.md) and the 11 earlier validation records with Cortex 1.7 build 11. The scores and signed fields reproduced. Repeating earlier inputs adds no independent clinical evidence.
 - Added [preliminary warnings and privacy blocking](series-menu.md) for mixed uploads in the 1.8 candidate. Checked 80 calibration series from 2,412 objects in both file orders. Every previously marked privacy refusal was signalled. The user still selects a series. Each selection goes through the unchanged full reader.
 - Verified that a simulated prior score disappears before selection. Tested keyboard and pointer use at five widths. The candidate still requires the separate packaged checks before local release.
+
+## 31 December 2026 UTC · Checking demographic denominators before acquisition
+
+- Compared published enrollment, diagnosis and imaging counts for the [Shanghai Memory Study and BioFIND](clinical-denominators.md). The first has demographic totals to reconcile. The second could support a separate MCI study subject to authorization and scan checks. Neither contributes training or test data.
