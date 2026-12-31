@@ -148,3 +148,7 @@ The [HABS-HD review](habs-hd.md) examines a study of diverse communities in Texa
 ## Original MRI availability and visit timing in Europe
 
 The [European release review](european-access.md) distinguishes original AddNeuroMed scans from ANMerge measurements and separates the AMYPAD MRI sample from broader study releases. Access and record linkage remain unverified. Consider the 1.5 T clinical sample only after both are confirmed. Keep the non-dementia imaging population separate from the primary comparison.
+
+## Biomarker-supported groups and combined clinical labels
+
+[Amsterdam, BioFINDER-2 and Ontario Parallel Pathways](clinical-access-checks.md) illustrate three different challenges. MRI may inform the clinical workup, biomarker selection changes the control population and a combined AD/MCI code cannot support either endpoint. Published counts support planning only.

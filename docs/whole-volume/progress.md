@@ -786,3 +786,7 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Completed the [paired preparation replay](coverage-replay-results.md) and separate check. All 96 shortened inputs stopped. All 96 matched inputs with zero padding passed. No altered input received a disease score. The descriptive candidate flagged all 96 padded versions and none of the 32 intact training images.
 - Defined a [different-scanner and low-noise experiment](coverage-transfer.md) before generating the new measurements. The results cannot change the original intake criteria.
+
+## 31 December 2026 UTC · Planning for missing results at clinical sites
+
+- Reviewed [Amsterdam, Swedish and Ontario clinical sources](clinical-access-checks.md), including the limits of each reference assessment and access route. Checked the four illustrative per-class error limits by a separate exact binomial sum. No individual data were requested or added.
