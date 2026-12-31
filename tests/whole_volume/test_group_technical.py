@@ -1,5 +1,7 @@
 """Artificial evidence only. No access to clinical scans or volunteers."""
 from copy import deepcopy
+from itertools import combinations
+from statistics import mean, stdev
 from unittest import TestCase
 
 from cortex.study import group_technical as study
@@ -45,13 +47,50 @@ class TechnicalDrift(TestCase):
                         self.assertEqual(stats['raw_drift']['estimate'], 0.)
                         item = stats['relative']
                         if name == 'within':
-                            # No unique reference scan for these unordered repeats.
+                            # One volunteer has valid later pairs but no usable first run.
                             self.assertIsNone(item['estimate'])
                             self.assertIsNone(item['ci'])
                             self.assertEqual(item['valid'], 0)
                         else:
                             self.assertEqual(item['estimate'], 0.)
                             self.assertTrue(item['constant'])
+
+    def test_within_scanner_uses_one_first_run_for_each_contributor(self):
+        # Restrict the synthetic roster to before the deliberately missing
+        # run-one record. All pairs are used, but the SD uses one value per person.
+        rows, rules, groups = repeated('harmony', n=6)
+        data = study.original.evaluate(rows, 'harmony', groups, 71)
+        verified = study.recount.technical(rows, data, 'harmony', rules, 71)
+        self.assertEqual(verified['summaries'], 102)
+        within = data['conditions']['within']
+        self.assertEqual((within['contributing'], within['pairs']), (3, 45))
+        for arm in ('E', 'V'):
+            first, changes = [], []
+            for indices in groups['within'].values():
+                visits = [rows[i] for i in indices]
+                self.assertEqual(visits[0]['run'], 1)
+                raw = [v['scores'][arm]['raw'] for v in visits]
+                first.append(raw[0])
+                changes.append(mean(abs(r-l) for l, r in combinations(raw, 2)))
+            result = within['analysis']['models'][arm]
+            self.assertAlmostEqual(result['reference_sd']['estimate'], stdev(first))
+            self.assertAlmostEqual(result['relative']['estimate'], mean(changes) / stdev(first))
+        self.assertNotIn('within', study.EXPOSURES)
+
+    def test_lost_first_run_does_not_erase_later_pairs(self):
+        rows, rules, groups = repeated('harmony', n=6)
+        initial = groups['within'][0][0]
+        del rows[initial]['scores']
+        del rows[initial]['error']
+        data = study.original.evaluate(rows, 'harmony', groups, 71)
+        study.recount.technical(rows, data, 'harmony', rules, 71)
+        within = data['conditions']['within']
+        self.assertEqual((within['contributing'], within['pairs']), (3, 40))
+        for arm in ('E', 'V'):
+            v = within['analysis']['models'][arm]
+            self.assertIsNone(v['relative']['estimate'])
+            self.assertIsNone(v['reference_sd']['estimate'])
+            self.assertIsNotNone(v['raw_drift']['estimate'])
 
     def test_evidence_must_match_the_frozen_baseline(self):
         data = example('motion')

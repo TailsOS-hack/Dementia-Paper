@@ -819,3 +819,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Completed the [3 T and 7 T comparison](paired-anatomy-results.md) and verified 864 sets of voxel counts and 63 aggregate measurements. Four inputs exceeded the original processing limits. The 16 paired measurements concern anatomy in young adults. The estimated hippocampal volumes were larger than the manual tracings on average.
 - Added [separate rolling-buffer software](volume-memory-execution.md) for the size-limit study. The original masks, comparisons and local app remain unchanged.
+
+## 31 December 2026 UTC · Training emphasis and scanner comparisons
+
+- Reported the [original group weighting comparison](group-results.md). All 42 new neural fits reproduced. The minimum rate for E stayed at 45.5%, and its mean balanced accuracy decreased slightly. These are provisional research estimates. We kept the original source assignments in this study.
+- The normalized difference in movement across scanners was 0.0063 for adaptive minus fixed E. Recounted the scanner pairs, reference spread, ratios and paired intervals. Corrected [a description of repeated scans on one scanner](group-evaluation.md) and added synthetic cases with and without an initial score. The numerical procedure and decision criteria did not change.
