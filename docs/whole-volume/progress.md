@@ -772,3 +772,7 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Repeated the [release inventory, numerical checks and quarantine](release-findings.md). Both searches agreed on nine disjoint pairs. All 18 records remain excluded. The source label conflict is unresolved.
 - Kept both failed verification attempts and the original research results. The revised study rosters and previous model receipt passed their checks. The next comparisons keep the original failure-aware denominators.
+
+## 31 December 2026 UTC · Matching the neural training runs
+
+- Added the [paired cortical training implementation](cortical-training.md) and an independent calculation of training exposures, objective values and control-model optima. The input audit and second run remain required before score comparison.
