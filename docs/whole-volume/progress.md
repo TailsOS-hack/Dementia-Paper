@@ -678,3 +678,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Implemented the [second anatomical comparison](paired-anatomy-execution.md). Rigid alignment uses image intensities alone. Preserve direct and reverse fits, incomplete coverage and estimates under six fixed offsets.
 - Independently count corresponding voxels by lookup and recompute intervals from resampling frequencies. Full-cohort bounds retain any observed side of an incomplete image pair. No clinical inference or change to the supplied viewer is part of this study.
+
+## 31 December 2026 UTC · A different dementia at the same centers
+
+- Recorded the [competing dementia analysis](competing-dementia.md) after reviewing the public inventory, before retrieving or scoring the FTD scans. The fixed design tests whether the existing two-group research classifier could be misleading on a third group.
+- Keep all 115 planned records outside training and the binary comparisons. No change to the installed model, MCI analysis or independent evaluation.
