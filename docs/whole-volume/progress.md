@@ -757,3 +757,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Completed the [nonhuman DICOM comparison](phantom-results.md). Reordering preserved all 80 decisions. Two GDCM reading modes confirmed the geometry and all 79,691,776 decoded values in 17 inspection-only stacks. The reader refused all 34 damaged exports.
 - Retained 35 series refusals, including 29 for a negative identity-removal flag. No header was overridden. There was no clinical evaluation or model execution.
+
+## 31 December 2026 UTC · Reviewing full and trimmed images
+
+- The two numerical searches agreed. A further check stopped because the verifier interpreted a missing flag as a missing measurement. The [clarification](release-margin.md) describes the difference and retains the original threshold, exclusions and stop conditions.
+- On a local check of the disputed numerical pattern, integer arithmetic confirmed that identical outer padding explains the threshold crossing. No identity or diagnosis can be resolved from this calculation. The complete review must still pass before any revised training.

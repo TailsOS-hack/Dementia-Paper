@@ -13,6 +13,7 @@ import numpy as np
 from cortex.study import (brainlat_prepare as prepared, brainlat_release as src,
                           release_integrity as source, release_recheck as strict,
                           release_remainder as rem, release_projection as repeat)
+from cortex.study import release_arithmetic as arithmetic
 from cortex.study.overlap import read
 from cortex.study.prepare import digest, require
 
@@ -66,22 +67,26 @@ def physical(left,right,views):
     a,b = [np.ascontiguousarray(im.get_fdata(dtype=np.float32).T) for im in (left,right)]
     x,y = repeat.interior(a),repeat.interior(b)
     v = repeat.direct(a,b)
-    require(v['equal'] < v['total'] and v['distance'] <= repeat.LIMIT and
-            (x.shape==y.shape) == ('trimmed' in views),
-            'Numerical relationship or cropped view is unresolved')
+    require(v['equal'] < v['total'] and v['distance'] <= repeat.LIMIT and 'full' in views,
+            'Numerical relationship is unresolved')
     trimmed = repeat.direct(x,y) if x.shape==y.shape else None
-    require(trimmed is None or trimmed['distance']<=repeat.LIMIT,
-            'Trimmed pair did not confirm')
-    return dict(full=v,trimmed=trimmed)
+    flagged = trimmed is not None and trimmed['distance']<=repeat.LIMIT
+    require(flagged == ('trimmed' in views),'Trimmed pair did not confirm')
+    margin = None
+    if trimmed is not None and not flagged:
+        margin = arithmetic.verify(a,b,x,y)
+    return dict(full=v,trimmed=trimmed,margin=margin)
 
 
 def evidence(root,entries,extra):
     detail = []
+    second = read(root/rem.OUT/'second-search.json')['report']
     for row in extra:
         a,b = (entries[i] for i in row['pair'])
         images = [nib.as_closest_canonical(strict.previous.verify_header(source.location(root,v)))
                   for v in (a,b)]
         result = physical(*images,row['views'])
+        arithmetic.recorded(result,row,second)
         detail.append(dict(**row,**result))
     return detail
 
@@ -103,7 +108,9 @@ def version(root):
     f = root/rem.OUT/'second-search.json'
     require(not f.is_symlink(), 'Linked second search')
     return dict(search=repeat.identity(root), source=digest(f), code=digest(Path(__file__)),
-                membership=digest(Path(prepared.__file__)), prior=digest(Path(strict.__file__)))
+                membership=digest(Path(prepared.__file__)), prior=digest(Path(strict.__file__)),
+                supplement=digest(Path(arithmetic.__file__)),
+                clarification=digest(rem.PLAN.with_name('release-margin.md')))
 
 
 def inputs(root):
@@ -139,12 +146,12 @@ def verified(root):
             doc['comparisons']==comb(587,2) and doc['exact']==len(pairs) and
             doc['unavailable']==held and len(doc['extra'])==len(extra),
             'Inconsistent resolution')
+    second = read(root/rem.OUT/'second-search.json')['report']
     for item,flag in zip(doc['extra'],extra,strict=True):
+        arithmetic.recorded(item,flag,second)
         require(all(item[k]==v for k,v in flag.items()) and
                 item['full']['equal'] < item['full']['total'] and
-                0 <= item['full']['distance'] <= repeat.LIMIT and
-                (item['trimmed'] is None) == ('trimmed' not in flag['views']) and
-                (item['trimmed'] is None or 0 <= item['trimmed']['distance'] <= repeat.LIMIT),
+                0 <= item['full']['distance'] <= repeat.LIMIT,
                 'Unverified additional pair')
     return [frozenset(v) for v in held]
 
