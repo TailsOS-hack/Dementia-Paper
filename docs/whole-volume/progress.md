@@ -762,3 +762,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The two numerical searches agreed. A further check stopped because the verifier interpreted a missing flag as a missing measurement. The [clarification](release-margin.md) describes the difference and retains the original threshold, exclusions and stop conditions.
 - On a local check of the disputed numerical pattern, integer arithmetic confirmed that identical outer padding explains the threshold crossing. No identity or diagnosis can be resolved from this calculation. The complete review must still pass before any revised training.
+
+## 31 December 2026 UTC · A specific cortical input
+
+- Set out [one paired test of temporal cortical volume share](cortical-study.md) before generating the participant inputs for this comparison. Both neural models retain the whole scan. Match training, calibration and coverage. Keep the additional anatomical controls separate.
+- The public template reproduced the previously stored 68-region field exactly on the local CPU. This is a software check. The revised release verification must pass before any participant analysis.
