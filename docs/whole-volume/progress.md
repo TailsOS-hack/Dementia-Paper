@@ -723,3 +723,7 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added the [paired assessment, map and acquisition checks](reconciled-evaluation.md). Compare all eligible inputs and every failure at the original planned positions. Missing decision rules remain unavailable.
 - The map test compares high-activation regions with low-activation and randomized controls, separately for intensity and all input channels. A second calculation uses the repeated weights. These are research checks of model behavior.
+
+## 31 December 2026 UTC · A resolution check before model input
+
+- Specified a [technical study of stored spacing](portable-resolution.md) using public acquisition descriptions and T1 headers from a volunteer study. Examine whether the first geometry rule can distinguish coarse acquisitions from fine ones. Use artificial arrays and stop before segmentation. No clinical endpoint is involved.
