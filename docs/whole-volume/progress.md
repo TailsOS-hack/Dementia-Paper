@@ -698,3 +698,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Added the [adaptive fit and history checks](group-training.md). The first epoch is tested against the original run, before any group-specific update. A separate calculation reconstructs weights and losses.
 - Tests include incomplete groups, deliberate changes to saved histories and a check that changing excluded people's data leaves synthetic fitted weights unchanged. No research performance results are reported in this update.
+
+## 31 December 2026 UTC · Source conflict under review
+
+- An exact image match across incompatible source assignments triggered the planned hold before any competing-dementia classification. This affects interpretation of the earlier three-group development records. The installed pilot used a separate training source.
+- Recorded a [release-wide numerical check and refit plan](release-integrity.md) before expanding the audit. Preserve original results, quarantine every affected record in the separate analysis, and withhold any clinical claim. No attempt to determine identity or a correct diagnosis is part of this work.
