@@ -718,3 +718,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [revised competing dementia procedure](competing-execution.md) requires the release-wide check. It verifies the old totals, masks disputed inputs and never assigns them a prediction.
 - The [refit procedure](reconciled-training.md) repeats all neural and regional comparisons twice. An omitted source is also a check on the training process. When exclusions affect only omitted records, the fit must reproduce its original training history and weights.
+
+## 31 December 2026 UTC · Assess the revised models under the same rules
+
+- Added the [paired assessment, map and acquisition checks](reconciled-evaluation.md). Compare all eligible inputs and every failure at the original planned positions. Missing decision rules remain unavailable.
+- The map test compares high-activation regions with low-activation and randomized controls, separately for intensity and all input channels. A second calculation uses the repeated weights. These are research checks of model behavior.
