@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from cortex.study import brainlat_prepare as prep, release_recheck as review
+from cortex.study import brainlat_prepare as prep, release_resolution as review
 from cortex.study.prepare import digest, require
 
 
@@ -12,7 +12,7 @@ REASON = 'source_conflict'
 
 
 def signature(root):
-    record = root/review.rem.OUT/'recheck.json'
+    record = root/review.rem.OUT/review.RECEIPT
     require(record.is_file() and not record.is_symlink(), 'No independent integrity receipt')
     return dict(proof=digest(record), method=digest(Path(__file__)),
                 comparison=digest(Path(review.__file__)), plan=digest(review.rem.PLAN))

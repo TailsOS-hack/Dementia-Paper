@@ -98,10 +98,10 @@ class Exclusion(TestCase):
                    for k, (s, p) in enumerate([('a', 'x'), ('b', 'y'), ('c', 'x')])]
         with patch.object(check, 'read', return_value=dict(records=entries)), \
                 patch.object(check.check, 'verified', return_value=[{7}, set(), {7}]):
-            self.assertEqual(check.held_archives(Path('.')), {'a', 'c'})
+            self.assertEqual(check.held_archives(Path('.'),{'a','b','c'}), {'a', 'c'})
             entries[1]['pixel'] = 'x'
             with self.assertRaises(ValueError):
-                check.held_archives(Path('.'))
+                check.held_archives(Path('.'),{'a','b','c'})
 
     def test_historical_agreement(self):
         summary, old = times()

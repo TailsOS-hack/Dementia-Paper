@@ -732,3 +732,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - The [first release-wide check](release-comparison.md) did not satisfy exact agreement. Additional closely matching images appear outside the planned study groups. This discovery keeps the revised analysis on hold.
 - Recorded an [additional review](release-flags.md) with another full search, different numerical checks and explicit stop conditions for any new overlap with a planned record.
+
+## 31 December 2026 UTC · Cross-check release flags
+
+- Added the [second search and verification procedure](release-review.md). It compares every flag with the initial report and requires the additional matches to be outside the analysis populations.
+- The revised clinical calculations now require the separate review receipt and verify both the planned assignments and the exclusions. These checks do not establish independent clinical validity.

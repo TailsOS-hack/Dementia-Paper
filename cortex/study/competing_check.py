@@ -13,7 +13,7 @@ import torch
 from cortex import networks
 from cortex.study import (brainlat_audit as audit, brainlat_release as src,
                           competing_release as group, competing_score as run, overlap,
-                          release_recheck as check)
+                          release_resolution as check)
 from cortex.study.overlap import read
 from cortex.study.prepare import digest, require
 
@@ -45,18 +45,19 @@ def identifiers(root):
     return result
 
 
-def held_archives(root):
+def held_archives(root, planned):
     blocks = check.verified(root)
     entries = read(root/check.rem.OUT/'index.json')['records']
     copies = Counter(r['pixel'] for r in entries)
     held = {r['source'] for r in entries if copies[r['pixel']] > 1}
-    require(held == {r['source'] for r in entries if r['index'] in blocks[r['store']]},
-            'Review and duplicate signals disagree')
-    return held
+    blocked = {r['source'] for r in entries if r['index'] in blocks[r['store']]}
+    require(held <= blocked and not (blocked-held).intersection(planned),
+            'Review and duplicate signals disagree inside the planned comparison')
+    return blocked
 
 
 def confirm_sources(root, ids):
-    held = held_archives(root)
+    held = held_archives(root,set(ids))
     previous = read(root/'bl-development/audit.json')['scans']
     past = audit.earlier(root)
     objects = Counter(x for x, _ in past)

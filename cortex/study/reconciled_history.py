@@ -42,9 +42,12 @@ def assignments(root, rows):
     archive = {r['source'] for r in inventory if signal[r['pixel']] > 1}
     catalog = run.q.review.src.roster(root/'bl-development')
     held = {i for i,r in enumerate(catalog) if r['archive'] in archive}
+    blocked = run.q.verified(root)[0]
+    selected = {r['origin']['index'] for r in old if r['origin']['center'] != 'Besga'}
     require(len(old) == 281 and len(catalog) == 404 and len(inventory) == 587 and
-            held == run.q.verified(root)[0], 'Reconstructed assignment differs')
-    return old, confirm_roster(old, rows, held)
+            len(selected) == 249 and held <= blocked and (blocked-held).isdisjoint(selected),
+            'Reconstructed assignment differs on a planned record')
+    return old, confirm_roster(old, rows, blocked)
 
 
 def members(rows, mask):

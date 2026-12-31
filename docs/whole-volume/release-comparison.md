@@ -25,6 +25,8 @@ The [first analysis](../../cortex/study/release_integrity.py) checks the 1,173 o
 
 The [independent check](../../cortex/study/release_recheck.py) reconstructs membership from the T1 file table, reopens the images, recalculates oriented arrays, visits all 171,991 pairs of release sessions and compares the actual bytes in each flagged pair. The transformed checks must flag the same pairs as the direct comparison, in both views. A new pilot match, earlier-source match, unsupported alias or transformed-only flag requires a separate investigation. Passing this check establishes agreement about the screened image copies. It cannot identify a person, rule out repeated visits or resolve a clinical label.
 
-The final receipt lists every member of every flagged pair by its position in the correct private inventory. A later analysis must verify that receipt and skip these records before processing images. The original reports stay intact.
+The original agreement condition failed on this release. Read the [specific investigation and further verification](release-review.md) before any revised analysis.
+
+If the original check passes, its final receipt lists every member of every flagged pair by its position in the correct private inventory. A later analysis must verify that receipt and skip these records before processing images. The original reports stay intact.
 
 Synthetic tests cover [the inventory](../../tests/whole_volume/test_release_remainder.py) and [the comparison](../../tests/whole_volume/test_release_integrity.py).
