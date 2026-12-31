@@ -78,6 +78,16 @@ async function main(){
    assert.equal(await one('#summary h1').innerText(),only?'Original frames only':'Inspection only');
    assert.equal(await one(slider).getAttribute('max'),String(n));
    assert.ok(!/SIMULATED_ONLY|synthetic[.]dcm|No usable positive/.test(await one('body').innerText()));
+   assert.ok(await one('#overview').isVisible());
+   assert.equal(await one('#sheetGrid canvas').count(),0);
+   await click('#overview');
+   assert.equal(await one('#sheetAxis').isDisabled(),only);
+   assert.equal(await one('#sheetAxis').inputValue(),'3');
+   if(!await one('#sheetLast').isDisabled())await click('#sheetLast');
+   await click('#sheetGrid [data-frame="'+n+'"]');
+   assert.equal(await one(slider).inputValue(),String(n));
+   await p.waitForFunction(()=>document.querySelectorAll('#sheetGrid canvas').length===0);
+   assert.equal(await one('#heatToggle').isChecked(),false);
    await p.evaluate(s=>{
     const el=document.querySelector(s);
     window.frameSequence=[];

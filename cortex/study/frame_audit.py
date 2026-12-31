@@ -1,4 +1,4 @@
-"""WHV-E2. Run as a script with the verified Cortex 1.6 Python interpreter.
+"""WHV-E2. Run as a script with the verified Cortex 1.7 Python interpreter.
 
 No network, no DICOM on disk and no new clinical predictions. Array reindexing
 uses the original pilot anatomy only after the canonical pixels match exactly.
@@ -38,7 +38,7 @@ from cortex.study import prepare
 
 require=fx.check
 LIMIT=1.e-6
-OUTPUT='frame-audit-16'
+OUTPUT='frame-audit-17'
 MODULES=(anatomy,cutoff,dicom_io,geometry,inference,intervention,map_comparison,networks,readout,scan,scene,
          sensitivity,prepare)
 
@@ -96,8 +96,9 @@ def runtime():
         require(Path(module.__file__).resolve().is_relative_to(RESOURCES/'runtime'),
                 'Unexpected numerical library')
     info=RESOURCES.parent/'Info.plist'
-    require(plistlib.loads(info.read_bytes())['CFBundleShortVersionString']=='1.6',
-            'Use the Cortex 1.6 build under review')
+    spec=plistlib.loads(info.read_bytes())
+    require((spec['CFBundleShortVersionString'],spec['CFBundleVersion'])==('1.7','11'),
+            'Use the Cortex 1.7 build under review')
     data=components(RESOURCES)
     for rel,d in data.items():
         if rel.endswith('.py'):

@@ -1,3 +1,4 @@
+import {bindOverview,clearOverview,openOverview} from './overview.js';
 import {zipSync} from "fflate";
 import {$,all,state,percent,el,text,ramp,color,unpack,chooseMap,address,labelAt,move,cutInfo,clamp} from "./data.js";
 import {initSlices,clearSlices,drawSlices,prepareSlices} from "./slices.js";
@@ -6,6 +7,7 @@ import {attachExperiment,clearExperiment,showExperiment} from './experiment.js';
 import {installProfile,syncProfile} from './profile.js';
 const main=document.querySelector('main'),session=document.querySelector('meta[name=cortex-session]').content;
 const icons={
+ grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
  info:'M12 11v6m0-10v.2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
  trash:'M4 6h16M7 6l1 14h8l1-14M9 6V3h6v3',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',
  book:'M12 5c-3-2-6-2-10-1v15q6-2 10 1 4-3 10-1V4c-4-1-7-1-10 1v15',
@@ -204,7 +206,7 @@ function describe(){
   if(!raw.confirmed_3d||raw.sequence!=='T1')intro.append(el('p','motionNote','The headers do not confirm both 3D and T1. Verify the original acquisition before interpreting this output.'));
   cutoffNote(a,intro);
   if(a.members?.changes)intro.append(el('p','motionNote','Unstable decision. Removing a single ensemble member can change the class.'));
-  intro.append(el('p','motionNote','Check the original slices for blur, repeated edges and missing anatomy. Severe motion can pass the coverage check. Set the result aside if image quality is uncertain.'));
+  intro.append(el('p','motionNote','Review the original slices for blur and missing anatomy. Severe motion and empty padding can pass the checks. Set the result aside if quality is uncertain.'));
  }else{
   intro.append(el('span','badge'+(template?' teal':''),template?'Public template':old?'Sparse archive':flat?'Preview only':'No prediction'));
   intro.append(el('h1','',template?'Reference anatomy':old?'Nine-slice example':stack?'Original frames only':flat?'One image received':'Inspection only'));
@@ -217,6 +219,11 @@ function describe(){
   }
   container.append(nums);
  }
+ if(s.original[0]>1&&!old){
+  const review=el('button','wide sheetOpen','Review all slices');
+  review.type='button';review.setAttribute('aria-haspopup','dialog');review.setAttribute('aria-controls','sheet');
+  review.onclick=()=>openOverview(review);container.append(review);
+ }
  $('facts').replaceChildren();$('explain').replaceChildren();
  const f=section($('facts'),flat?'Image details':'Scan details');
  fact(f,'Source matrix',raw.columns+' × '+raw.rows+' × '+s.original[0]);
@@ -226,12 +233,12 @@ function describe(){
   fact(f,'Slice thickness',(+raw.nominal_thickness_mm.toFixed(3)||'<0.001')+' mm');
  if(!flat)fact(f,'Display',s.dims.slice().reverse().join(' × ')+' · RAS');
  if(counts){
-  fact(f,'Coverage check',counts.covered===counts.brain?'Passed':'Incomplete');
+  fact(f,'Model grid coverage',counts.covered===counts.brain?'All tissue planes':'Incomplete');
   fact(f,'Brain frames used',counts.covered+' / '+counts.brain);
   fact(f,'Background only',String(counts.background));
   fact(f,'Estimated intracranial volume',s.metrics.ml+' mL');
   fact(f,'Model input','64 × 64 × 64');
-  f.append(el('p','','All planes with estimated brain tissue contribute to the model grid. The grid reduces detail. This check cannot detect anatomy already missing from the scan.'));
+  f.append(el('p','','The model grid combines planes and reduces detail. Even full grid coverage can miss a cropped scan with empty borders.'));
  }
  if(template)fact(f,'Classification','Withheld for template');
  if(s.anatomy)fact(f,'Labels','SynthSeg estimates');
@@ -293,6 +300,7 @@ function display(data){
  prepareSlices();
  $('empty').hidden=true;main.classList.toggle('flat',s.mode==='flat');
  resetVisuals();$('clear').disabled=false;
+ $('overview').hidden=s.mode==='legacy'||s.original[0]<2;
  $('playStack').disabled=s.mode==='legacy'||s.original[0]<2;$('surface').disabled=!s.regions.length;
  $('heatToggle').checked=state.heat;$('opacity').disabled=$('heatToggle').disabled=!s.heat;
  document.querySelector('.heatrow').classList.toggle('off',!s.heat);
@@ -305,7 +313,7 @@ function display(data){
  $('overlay').hidden=true;
 }
 function discard(){
- clearExperiment();dispose3D();clearSlices();state.scene=null;state.selected=null;
+ clearOverview();clearExperiment();dispose3D();clearSlices();state.scene=null;state.selected=null;
  $('mapTabs').replaceChildren();$('mapRef').hidden=true;
  text('heatCaption','Open a study to explore model attribution.');
  for(const id of ['summary','facts','explain','notices','regions','where','coords','selection','measure','caseInfo','pickTag'])$(id).replaceChildren();
@@ -326,6 +334,7 @@ function cancel(){
  job=null;
 }
 function dialog(id,title){
+ if($('sheet').open)$('sheet').close();
  if($('mapExperiment').open)$('mapExperiment').close();
  $('overlay').hidden=false;$('exampleMenu').hidden=true;text('dialogTitle',title);
  for(const k of ['info','working','failed','upload','selectSeries'])$(k).hidden=k!==id;
@@ -413,6 +422,16 @@ function setup(){
  for(const b of all('[data-tab]'))b.onclick=()=>{if(main.classList.contains('big'))expandPanel('volume');panel(b.dataset.tab)};
  for(const b of all('[data-expand]'))b.onclick=()=>expandPanel(b.dataset.expand);
  $('open').onclick=$('emptyOpen').onclick=$('retry').onclick=$('replace').onclick=open;
+ bindOverview((axis,point)=>{
+  if(main.classList.contains('big'))expandPanel('slices');
+  state.heat=false;state.selected=null;state.solo=false;state.cut=false;
+  $('heatToggle').checked=false;$('cut').checked=false;
+  state.brightness=0;state.contrast=1;
+  $('brightness').value=0;$('contrast').value=100;
+  ramp($('brightness'));ramp($('contrast'));
+  move(point);panel('slices');refresh();
+  requestAnimationFrame(()=>document.querySelector('.tile[data-axis="'+axis+'"] canvas')?.focus());
+ });
  attachExperiment(mapNames,(point,axis)=>{
   move(point);
   state.selected=null;state.solo=false;state.cross=true;state.heat=true;state.cut=true;
@@ -434,7 +453,7 @@ function setup(){
  window.ondrop=dropped;window.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
  window.ondragleave=()=>$('drop').classList.remove('over');
  window.addEventListener('keydown',e=>{
-  if($('mapExperiment').open)return;
+  if($('mapExperiment').open||$('sheet').open)return;
   if(e.key==='Escape'){if(!$('overlay').hidden)finish();else if(main.classList.contains('big'))expandPanel('volume');else if(state.selected){state.selected=null;state.solo=false;refresh()}}
  });
  window.addEventListener('pagehide',()=>{cancel();discard()});
@@ -456,7 +475,9 @@ function setup(){
  $('axis').onchange=cut;
  $('heatToggle').onchange=()=>{state.heat=$('heatToggle').checked;refresh()};
  $('head').onchange=refresh;
- for(const input of all('input[type=range]:not(.tileBase input):not(#expRange)')){
+ // The experiment, frame overview and tile sliders own their event handlers.
+ for(const id of ['depth','density','brightness','contrast','opacity']){
+  const input=$(id);
   input.oninput=()=>{
    ramp(input);
    if(input.id==='depth'){cut();return}

@@ -263,3 +263,51 @@ main.big{grid-template-columns:1fr}main.big .pane:not(.bigPane){display:none}mai
  .expLeft{padding:6px}
  .expContent{padding:9px}
 }
+
+/* Grayscale review of the complete acquisition. */
+#overview{color:var(--a);border:1px solid #2b504f;background:#102324}
+#slices .paneTitle h2{white-space:nowrap}
+.sheetOpen{color:var(--a);border:1px solid #2b504f;background:#102324;margin-top:12px}
+#sheet{width:min(924px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;margin:auto;background:var(--pane);color:var(--text);border:1px solid #384958;border-radius:16px;box-shadow:0 20px 90px #0009;padding:0;overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet::backdrop{background:rgba(1,5,10,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sheet .expHeader{flex-shrink:0}
+#sheetAxis{height:32px;font-size:13px}
+.sheetBody{display:flex;flex-direction:column;min-height:0;padding:13px 21px 0}
+#sheetHint,.sheetReadout,#sheetPosition{font-size:12px;color:#adbfce;line-height:1.5}
+.sheetReadout{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0}
+#sheetCount{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+#sheetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;overscroll-behavior:contain;gap:7px;min-height:0;max-height:65vh;padding:3px}
+#sheetGrid button{border-radius:9px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-items:stretch;grid-template-rows:minmax(0,1fr) 23px;padding:0;gap:0;border:1px solid #263848;background:#010305;height:clamp(113px,19vh,190px);width:100%}
+#sheetGrid button:focus-visible{outline:2px solid #f8d69b;outline-offset:1px}
+#sheetGrid button:hover,#sheetGrid button[aria-current=true]{border-color:var(--a)}
+.sheetTile canvas{height:100%;width:100%;object-fit:contain;pointer-events:none}
+.sheetNumber{display:flex;align-items:center;justify-content:space-between;padding:0 9px;font-weight:540;font-size:12px;font-variant-numeric:tabular-nums;height:100%;background:#101d29;color:#c4d4df}
+.sheetTile[aria-current=true] .sheetNumber{background:#153c38;color:var(--a)}
+.sheetNumber span{font-size:10px}
+.sheetControls{display:flex;align-items:center;padding:13px 21px;gap:8px;flex-shrink:0}
+.sheetControls>div{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:0 9px}
+#sheetPage{width:100%;display:block;margin:0}
+#sheetPosition{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheetControls button{height:34px;min-width:33px;font-size:12px;padding:0 9px}
+#sheetPrev,#sheetNext{font-size:21px}
+@media(max-width:660px){
+ #sheet .expHeader{gap:7px;padding:10px 12px}
+ #sheet .expHeader h2{font-size:17px}#sheet .expKicker{font-size:9px}
+ .sheetBody{padding:9px 10px 0}#sheetGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #sheetGrid button{height:clamp(106px,15vh,174px)}
+ .sheetControls{padding:9px 11px;gap:5px}.sheetControls>div{padding:0 3px}
+ .sheetReadout{margin:6px 0;gap:2px}
+}
+@media(max-width:390px){
+ #sheet .expHeader{padding:9px 10px;gap:3px}#sheet .expHeader h2{font-size:15px}
+ #sheet .expKicker{letter-spacing:0}.sheetControls button{padding:0 6px;min-width:29px}
+ #sheetAxis{max-width:94px;font-size:12px}
+ #sheetGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:520px){
+ #sheet .expHeader{padding:6px 10px}
+ #sheet .expKicker{display:none}#sheetSides{font-size:10px}
+ #sheetHint{font-size:11px}.sheetBody{padding:6px 10px 0}
+ .sheetControls{padding:6px 10px}.sheetReadout{margin:3px 0}
+}

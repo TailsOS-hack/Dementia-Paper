@@ -57,7 +57,7 @@
   </div>
  </section>
  <section class="pane" id="slices">
-  <div class="paneTitle"><h2>Linked slices</h2><span class="grow"></span><button id="playStack" disabled class="quiet" title="Play original slices in order" data-icon="play"><span>Play all</span></button><button id="cross" class="icon on" aria-label="Toggle crosshairs" title="Crosshairs" data-icon="cross"></button><button class="icon" data-expand="slices" aria-label="Expand slices" title="Expand" data-icon="expand"></button></div>
+  <div class="paneTitle"><h2>Linked slices</h2><span class="grow"></span><button id="overview" class="icon" aria-label="Review all slices" aria-controls="sheet" aria-haspopup="dialog" title="Review all slices" data-icon="grid" hidden></button><button id="playStack" disabled class="quiet" title="Play original slices in order" data-icon="play"><span>Play all</span></button><button id="cross" class="icon on" aria-label="Toggle crosshairs" title="Crosshairs" data-icon="cross"></button><button class="icon" data-expand="slices" aria-label="Expand slices" title="Expand" data-icon="expand"></button></div>
   <div id="tiles"></div>
   <div class="sliceBase"><div class="point"><span id="locDot"></span><b id="where">No point selected</b><span class="grow"></span><span id="coords"></span></div>
    <div class="row"><label for="brightness">Brightness</label><input id="brightness" type="range" value="0" min="-100" max="100"><button class="icon" id="lightReset" title="Reset image settings" aria-label="Reset image settings" data-icon="reset"></button></div>
@@ -87,7 +87,7 @@
 <div class="overlay" id="overlay" hidden>
  <section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" class="dialog">
  <div class="row"><h1 id="dialogTitle">Open DICOM</h1><span class="grow"></span><button class="icon" id="close" data-icon="x" aria-label="Close dialog"></button></div>
- <div id="upload"><p>Select a complete <b>3D T1 brain MRI</b>. Cortex processes files on this Mac. Scoring requires a consistent slice thickness of 2 mm or less. You can still inspect readable images.</p>
+ <div id="upload"><p>Select a complete <b>3D T1 brain MRI</b>. Cortex processes files on this Mac. Scoring requires a consistent slice thickness of 2 mm or less. Empty borders can hide missing anatomy. Check the original series before using a score.</p>
   <div id="drop" tabindex="0" role="button"><span data-icon="upload"></span><b>Drop a ZIP, DICOM files or a folder</b><span>Single images open in preview mode</span></div>
   <label class="consent"><input id="consent" type="checkbox"><span>I have permission to use these de-identified research images. They contain no identifying text or recognizable faces. For scoring, I verified a complete, original 3D T1 series acquired before any contrast injection.</span></label>
   <div class="row"><button id="folder" class="quiet" data-icon="folder">Choose folder</button><button class="primary" id="choose" data-icon="upload">Choose files</button></div>
@@ -100,7 +100,7 @@
  <p>The WHV-P1 pilot used 32 development participants for training and 11 for validation. It distinguishes two source labels, Alzheimer’s dementia and cognitively normal. The locked 3D model used MRI intensity and estimated tissue volumes. It classified 9 of 11 development scans correctly. The matched nine-slice model classified 10 of 11 correctly. A scan appeared under conflicting labels in a separate development dataset. We are rechecking those results. The pilot weights did not use that dataset. There is no independent clinical validation. The model cannot diagnose disease, estimate personal risk or assess mild cognitive impairment.</p>
  <p>The AD score runs from 0 to 100. A score at or above the decision threshold favors the Alzheimer’s dementia label. Lower scores favor the control label. Age and scanner differences can affect the score. In a separate aging study, older volunteers averaged 22 points higher than younger volunteers. Check slice thickness and grid spacing separately. Closely spaced images can still come from thick slices.</p>
  <p>Grad-CAM estimates where model features support the displayed class. It cannot locate disease. Some map patterns persisted after training with shuffled labels. The model relied heavily on tissue measurements in development tests. Use Test this map to compare changes to highlighted and matched blocks on temporary copies. The original score stays fixed. The public template illustrates the response to an average brain. The separate archived example has only nine sampled planes.</p>
- <p>Check the scan with the heatmap off. Use Play all to step through the original slices in order. Watch for motion blur, repeated edges and missing anatomy. A coverage check can pass on a scan with severe artifacts. If image quality is uncertain, set the prediction aside.</p>
+ <p>Check the scan with the heatmap off. Use Play all to step through the original slices in order. Watch for motion blur, repeated edges and missing anatomy. Open Review all slices for a grayscale overview. Empty borders can hide a cropped scan even if every exported frame is present. Severe motion can also pass the checks. Set the prediction aside if image quality is uncertain.</p>
  <p>Use the mouse wheel or arrow keys over a slice. Click any view to move the crosshair. Press Escape to return from an expanded view.</p>
  <p class="micro">Template © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. MNI152 2009a via Nilearn. Anatomy estimated with SynthSeg by Billot and colleagues. Three.js powers 3D rendering. Full credits accompany the app.</p></div>
  </section>
@@ -164,6 +164,28 @@
     <p class="expNote" id="expWarning">Artificial changes show a response of this model. A different map reference can change the result. This cannot locate disease.</p>
    </section>
   </div>
+ </div>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle" aria-describedby="sheetHint">
+ <div class="expHeader">
+  <div><div class="expKicker" id="sheetKey">Original frame order</div><h2 id="sheetTitle">Review all slices</h2></div>
+  <span class="grow"></span>
+  <select id="sheetAxis" aria-label="Review direction">
+   <option value="3">Original</option><option value="0">Axial</option><option value="1">Coronal</option><option value="2">Sagittal</option>
+  </select>
+  <button type="button" class="icon" id="sheetClose" data-icon="x" aria-label="Close slice overview"></button>
+ </div>
+ <div class="sheetBody">
+  <p id="sheetHint">Select a slice to open it without the heatmap. Check both ends of the scan. Empty borders can hide missing anatomy.</p>
+  <div class="sheetReadout"><b id="sheetCount" aria-live="polite"></b><span id="sheetSides"></span></div>
+  <div id="sheetGrid" role="group" aria-label="Grayscale thumbnails"></div>
+ </div>
+ <div class="sheetControls">
+  <button type="button" id="sheetFirst" class="quiet" title="First page" aria-label="First page">First</button>
+  <button type="button" id="sheetPrev" class="quiet" title="Previous page" aria-label="Previous page">‹</button>
+  <div><input id="sheetPage" type="range" min="1" max="1" value="1" aria-label="Review page"><span id="sheetPosition"></span></div>
+  <button type="button" id="sheetNext" class="quiet" title="Next page" aria-label="Next page">›</button>
+  <button type="button" id="sheetLast" class="quiet" title="Last page" aria-label="Last page">Last</button>
  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>

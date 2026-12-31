@@ -23,7 +23,7 @@ codesign --verify "$APP"
   cortex/study/frame_audit.py --synthetic
 ```
 
-Use version 1.6 with the matching source. The 1.6 comparison writes to a separate audit directory to preserve the 1.4 and 1.5 records. Keep separate outputs for each distinct build or change in the test software.
+Use the 1.7 candidate (build 11) with the matching source. This comparison writes to a fresh audit directory to preserve the 1.4, 1.5 and 1.6 records. Keep separate outputs for each distinct build or change in the test software.
 
 This mode constructs asymmetric artificial labels and intensity values on a 132 × 136 × 140 grid. It exercises the sealed E model and the app’s preparation, explanation, sensitivity, display and decision code in all four formats. It has no path to a participant, no source images and no real decision. The valid synthetic pattern has a period of 149, longer than the longest grid edge. An earlier pattern with period 57 created exact copies of varying planes across the center of the object. The [test suite](../../tests/whole_volume/test_frame_audit.py) keeps that input as a negative control for each of the same four representations. The reader must withhold reconstruction for that control. The valid input must reach the numerical comparison.
 

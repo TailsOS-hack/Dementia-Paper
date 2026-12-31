@@ -58,6 +58,8 @@ async function main(){
    assert.ok(summary.includes(c?.minimum===2?'59.0':'63.0'));
    assert.ok(!summary.includes('%')&&summary.includes('AD score · 0–100'));
    assert.ok(summary.includes('personal risk')&&summary.includes('conflict'));
+   assert.ok(summary.includes('empty padding')&&summary.includes('Review all slices'));
+   assert.ok((await one('#facts').innerText()).includes('Model grid coverage'));
    assert.ok(summary.includes(c?.minimum===2?'Model favors controls':'Model favors AD'));
    assert.ok((await one('#facts').innerText()).includes('1.375 mm'));
    await one('#mapTabs [data-key=tissue]').click();
