@@ -693,3 +693,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 
 - Recorded the [adaptive weighting experiment](group-risk.md) before any such fit. It changes which training errors receive the most weight while retaining the original 3D models, inputs, exposure and comparison groups.
 - Specify both repeat training and acquisition checks. A change in this training objective cannot recover excluded scans or establish performance in an independent hospital.
+
+## 31 December 2026 UTC · Matched starting points for adaptive training
+
+- Added the [adaptive fit and history checks](group-training.md). The first epoch is tested against the original run, before any group-specific update. A separate calculation reconstructs weights and losses.
+- Tests include incomplete groups, deliberate changes to saved histories and a check that changing excluded people's data leaves synthetic fitted weights unchanged. No research performance results are reported in this update.
