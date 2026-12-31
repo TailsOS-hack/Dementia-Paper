@@ -776,3 +776,8 @@ Public milestones contain reviewed project code, synthetic checks, documentation
 ## 31 December 2026 UTC · Matching the neural training runs
 
 - Added the [paired cortical training implementation](cortical-training.md) and an independent calculation of training exposures, objective values and control-model optima. The input audit and second run remain required before score comparison.
+
+## 31 December 2026 UTC · Preserving the comparison
+
+- All 42 first-pass [adaptive fits](group-training.md) completed with matching first epochs. A separate calculation checked 222,912 training exposures. They include repeated epochs and are not independent people. The second installation is repeating the historical experiment on its original, disputed roster solely for reproducibility. The [revised roster](release-findings.md) excludes conflicts.
+- Added [explicit cortical scoring, signed maps and independent checks](cortical-evaluation.md). The additional field requires a complete reconstruction. No prediction can be made from a regional measurement alone in either whole-volume arm.
